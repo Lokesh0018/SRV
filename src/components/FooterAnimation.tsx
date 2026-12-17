@@ -2,18 +2,19 @@ import React, { useEffect, useId, useRef, useSyncExternalStore } from 'react';
 import '../styles/FooterAnimation.css';
 
 /*
- * Decorative construction landscape behind the footer content.
+ * Decorative construction landscape along the bottom of the footer.
  *
- * Layout rule: the footer text leaves only ~48px free along the bottom edge, so
- * every full-width layer (mountains, skyline, road, vehicle lanes) stays below
- * that line. Taller pieces (sun, crane, excavator, turbines) are placed in
- * "anchor" grids that mirror .footer-grid, so they land in the open space
- * under the Explore column or in the outer gutters and never cross text.
+ * Layers, back to front: sky (sun, drifting clouds, birds), hills, skyline,
+ * middle ground (turbines, the working tower crane and its building), road,
+ * the far lane, the excavator, and the near lane.
  *
  * Vehicles drive on two lanes. Each lane is one SVG holding several identical
  * tiles of the convoy; the SVG translates by exactly one tile per loop, so the
  * convoy is seamless and vehicles in a lane never change spacing (no collisions).
  * Wheel spin periods are derived from lane speed: period = 2πr / v.
+ *
+ * Every animation is transform/opacity only (CSS) or SMIL; all of it pauses
+ * while the footer is off-screen and is dropped under prefers-reduced-motion.
  */
 
 const C = {
@@ -29,8 +30,10 @@ const C = {
   white: '#FFFFFF',
   glass: '#C4E3EC',
   line: '#1C1F24',
-  scene: '#CBD5E1',
-  sceneDk: '#B6C1CE',
+  /* dusk palette for the dark footer: background props recede, vehicles pop */
+  scene: '#46505c',
+  sceneDk: '#5b6572',
+  bird: '#9aa3b0',
 };
 
 const OUTLINE = { stroke: C.line, strokeWidth: 0.8, strokeLinejoin: 'round' as const };
@@ -113,6 +116,16 @@ const Cab: React.FC<{ x: number; w: number; h: number; body?: string; twoTone?: 
   </g>
 );
 
+/** Exhaust stack with three staggered puffs drifting back and up from its tip. */
+const Exhaust: React.FC<{ x: number; top: number; base?: number }> = ({ x, top, base = -14 }) => (
+  <g>
+    <rect x={x - 0.9} y={top} width={1.8} height={base - top} rx={0.6} fill={C.steel} />
+    {[0, 0.6, 1.2].map((d) => (
+      <circle key={d} className="fa-puff fa-anim" cx={x} cy={top - 1.5} r={2} style={{ animationDelay: `${d}s` }} />
+    ))}
+  </g>
+);
+
 const Chassis: React.FC<{ x: number; w: number }> = ({ x, w }) => (
   <rect x={x} y={-14} width={w} height={4} fill={C.char} />
 );
@@ -133,6 +146,7 @@ const DumpTruck: React.FC<VehicleProps> = ({ v }) => (
       <rect x={1} y={-37} width={69} height={3} rx={1} fill={C.orangeDk} {...OUTLINE} />
       <line x1={5} y1={-32} x2={40} y2={-32} stroke={C.white} strokeWidth={0.9} opacity={0.7} />
     </g>
+    <Exhaust x={70.2} top={-42} />
     <Cab x={71} w={27} h={32} />
     <Wheel x={18} r={7} v={v} />
     <Wheel x={32} r={7} v={v} />
@@ -159,6 +173,7 @@ const MixerTruck: React.FC<VehicleProps & { clipId: string }> = ({ v, clipId }) 
       <path d="M11,-31 L5,-25 L4,-20" fill="none" stroke={C.char} strokeWidth={2} strokeLinecap="round" />
     </g>
     <rect x={79} y={-29} width={4} height={15} rx={2} fill={C.pale} stroke={C.line} strokeWidth={0.5} />
+    <Exhaust x={83.4} top={-38} />
     <Cab x={84} w={24} h={31} />
     <Wheel x={16} r={7} v={v} />
     <Wheel x={30} r={7} v={v} />
@@ -202,6 +217,7 @@ const MaterialLorry: React.FC<VehicleProps> = ({ v }) => (
     ))}
     {/* headboard */}
     <rect x={110} y={-36} width={3} height={23} fill={C.char} />
+    <Exhaust x={113.4} top={-41} base={-36} />
     <Cab x={114} w={27} h={33} twoTone />
     <Wheel x={20} r={7} v={v} />
     <Wheel x={34} r={7} v={v} />
@@ -216,6 +232,9 @@ const HeavyHauler: React.FC<VehicleProps> = ({ v }) => (
     <rect x={128} y={-21} width={18} height={5} fill={C.charDk} />
     <rect x={149} y={-15} width={12} height={6} rx={2} fill={C.gray} {...OUTLINE} strokeWidth={0.5} />
     <rect x={158} y={-42} width={2.4} height={27} rx={1} fill={C.steel} />
+    {[0, 0.6, 1.2].map((d) => (
+      <circle key={d} className="fa-puff fa-anim" cx={159.2} cy={-43.5} r={2.2} style={{ animationDelay: `${d}s` }} />
+    ))}
     <Cab x={162} w={34} h={38} />
     {/* lowboy trailer */}
     <path d="M2,-18 H114 L122,-26 H146 V-21 H125 L117,-13 H2 Z" fill={C.char} {...OUTLINE} />
@@ -278,6 +297,7 @@ const WaterTanker: React.FC<VehicleProps> = ({ v }) => (
     ))}
     <line x1={14} y1={-32.5} x2={68} y2={-32.5} stroke={C.white} strokeWidth={1.2} opacity={0.85} />
     <rect x={1} y={-21} width={3} height={4} fill={C.steel} />
+    <Exhaust x={80.5} top={-39} />
     <Cab x={82} w={28} h={32} />
     <Wheel x={18} r={7} v={v} />
     <Wheel x={32} r={7} v={v} />
@@ -336,9 +356,17 @@ const Lane: React.FC<{
 
 const Excavator: React.FC<{ still: boolean }> = ({ still }) => (
   <svg className="fa-excavator" viewBox="-2 -76 140 78" aria-hidden="true">
-    <path d="M100,0 Q118,-15 137,0 Z" fill="#D6D3CE" />
+    <path d="M100,0 Q118,-15 137,0 Z" fill="#3b3732" />
     <circle cx={112} cy={-4} r={1.2} fill={C.gray} />
     <circle cx={122} cy={-6} r={1} fill={C.gray} />
+    {/* dust kicked up as the bucket bites (timed to the 6s dig cycle) */}
+    {[
+      [100, -4, 3, 0],
+      [108, -6, 3.6, 0.15],
+      [116, -4, 2.6, 0.3],
+    ].map(([cx, cy, r, d]) => (
+      <circle key={cx} className="fa-dig fa-anim" cx={cx} cy={cy} r={r} style={{ animationDelay: `${d}s` }} />
+    ))}
     {/* undercarriage */}
     <rect x={0} y={-12} width={62} height={12} rx={6} fill={C.char} {...OUTLINE} />
     <rect x={3} y={-10} width={56} height={8} rx={4} fill={C.charDk} />
@@ -376,9 +404,60 @@ const Excavator: React.FC<{ still: boolean }> = ({ still }) => (
   </svg>
 );
 
-/** Tower crane: lattice mast, jib and counter-jib with tie bars — deliberately no hook or cable. */
-const TowerCrane: React.FC = () => (
-  <svg className="fa-crane" viewBox="0 -120 150 120" aria-hidden="true">
+/* Crane cycle (16s): trolley runs out over the building, lowers an orange
+   beam onto the top floor, hoists back up empty and returns for the next one. */
+const CRANE_T = '0;0.25;0.42;0.5;0.62;0.85;1';
+const CRANE_SPLINES = Array(6).fill('0.45 0 0.55 1').join(';');
+const CraneAnim: React.FC<{ attr: string; values: string; translate?: boolean }> = ({ attr, values, translate }) =>
+  translate ? (
+    <animateTransform
+      attributeName="transform"
+      type="translate"
+      values={values}
+      keyTimes={CRANE_T}
+      calcMode="spline"
+      keySplines={CRANE_SPLINES}
+      dur="16s"
+      repeatCount="indefinite"
+    />
+  ) : (
+    <animate
+      attributeName={attr}
+      values={values}
+      keyTimes={CRANE_T}
+      calcMode="spline"
+      keySplines={CRANE_SPLINES}
+      dur="16s"
+      repeatCount="indefinite"
+    />
+  );
+
+/** Tower crane at work beside a steel frame going up floor by floor. */
+const TowerCrane: React.FC<{ still: boolean }> = ({ still }) => (
+  <svg className="fa-crane" viewBox="0 -122 150 122" aria-hidden="true">
+    {/* building under construction */}
+    <g>
+      {[-16, -32].map((y) => (
+        <rect key={y} x={82} y={y} width={46} height={2.6} fill={C.sceneDk} />
+      ))}
+      {[85, 105, 125].map((x) => (
+        <rect key={x} x={x - 1} y={-32} width={2} height={32} fill={C.sceneDk} />
+      ))}
+      {/* top storey: columns up, last bay still scaffolded */}
+      {[85, 105].map((x) => (
+        <rect key={x} x={x - 1} y={-49} width={2} height={17} fill={C.sceneDk} />
+      ))}
+      <path d="M115,-30 V-50 M128,-30 V-50 M115,-40 H128 M115,-50 H128 M115,-30 L128,-40 M115,-40 L128,-50" stroke={C.scene} strokeWidth={0.8} fill="none" />
+      {/* cross bracing and safety netting */}
+      <path d="M86,-18 L104,-30 M106,-2 L124,-14" stroke={C.scene} strokeWidth={0.8} />
+      <rect x={86} y={-29} width={18} height={11} fill={C.orange} opacity={0.18} />
+      {/* the beam this crane just set down */}
+      <rect x={84} y={-52} width={22} height={3} rx={0.6} fill={C.orange} opacity={still ? 1 : 0}>
+        {!still && <CraneAnim attr="opacity" values="0;0;0;1;1;1;0" />}
+      </rect>
+    </g>
+
+    {/* mast */}
     <rect x={38} y={-4} width={20} height={4} fill={C.sceneDk} />
     <line x1={44} y1={-4} x2={44} y2={-98} stroke={C.sceneDk} strokeWidth={1.6} />
     <line x1={52} y1={-4} x2={52} y2={-98} stroke={C.sceneDk} strokeWidth={1.6} />
@@ -403,6 +482,27 @@ const TowerCrane: React.FC = () => (
     <rect x={42} y={-104} width={12} height={6} fill={C.sceneDk} />
     <rect x={52} y={-103} width={7} height={6} rx={1} fill={C.orange} />
     <rect x={55} y={-101.5} width={3} height={2.6} fill={C.glass} />
+    {/* aviation warning lights */}
+    <circle className="fa-beacon fa-anim" cx={48} cy={-120} r={1.6} />
+    <circle className="fa-beacon fa-anim" cx={146} cy={-105.5} r={1.3} style={{ animationDelay: '0.8s' }} />
+
+    {/* trolley, hoist cable, hook and load */}
+    <g>
+      {!still && <CraneAnim attr="" translate values="0 0;33 0;33 0;33 0;33 0;0 0;0 0" />}
+      <rect x={59} y={-100} width={6} height={3} rx={0.6} fill={C.char} />
+      <line x1={62} y1={-97} x2={62} y2={-80} stroke={C.char} strokeWidth={0.6}>
+        {!still && <CraneAnim attr="y2" values="-80;-80;-58;-58;-80;-80;-80" />}
+      </line>
+      <g>
+        {!still && <CraneAnim attr="" translate values="0 0;0 0;0 22;0 22;0 0;0 0;0 0" />}
+        <path d="M62,-80 V-77.5 Q62,-75.6 63.6,-76.2" fill="none" stroke={C.char} strokeWidth={0.9} strokeLinecap="round" />
+        <g opacity={still ? 0 : 1}>
+          {!still && <CraneAnim attr="opacity" values="1;1;1;0;0;0;1" />}
+          <path d="M62,-77 L53,-74 M62,-77 L71,-74" stroke={C.char} strokeWidth={0.5} />
+          <rect x={51} y={-74} width={22} height={3} rx={0.6} fill={C.orange} stroke={C.line} strokeWidth={0.4} />
+        </g>
+      </g>
+    </g>
   </svg>
 );
 
@@ -437,7 +537,32 @@ const Turbine: React.FC<{ hub: number; dur: number; still: boolean; className?: 
 
 const Cloud: React.FC<{ className: string; w: number }> = ({ className, w }) => (
   <svg className={`fa-cloud fa-anim ${className}`} viewBox="0 0 60 22" style={{ width: w }} aria-hidden="true">
-    <path d="M8,21 Q0,21 1,15 Q2,10 9,11 Q11,3 20,4 Q26,-1 33,4 Q41,1 44,9 Q53,7 56,13 Q60,21 51,21 Z" fill="#EEF2F6" />
+    <path d="M8,21 Q0,21 1,15 Q2,10 9,11 Q11,3 20,4 Q26,-1 33,4 Q41,1 44,9 Q53,7 56,13 Q60,21 51,21 Z" fill="#2a2f37" />
+  </svg>
+);
+
+/** A small flock crossing the sky right to left, wings flapping (SMIL). */
+const FLAP = 'M0,0 Q3,-3.2 6,0 Q9,-3.2 12,0;M0,0 Q3,1.8 6,0 Q9,1.8 12,0;M0,0 Q3,-3.2 6,0 Q9,-3.2 12,0';
+const Birds: React.FC<{ still: boolean }> = ({ still }) => (
+  <svg className="fa-birds fa-anim" viewBox="-2 -6 52 22" aria-hidden="true">
+    {[
+      [0, 6, 1, '0.42s'],
+      [16, 0, 0.8, '0.5s'],
+      [32, 9, 0.7, '0.46s'],
+    ].map(([x, y, k, dur]) => (
+      <path
+        key={x}
+        d="M0,0 Q3,-3.2 6,0 Q9,-3.2 12,0"
+        transform={`translate(${x} ${y}) scale(${k})`}
+        fill="none"
+        stroke={C.bird}
+        strokeWidth={1.3}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        {!still && <animate attributeName="d" values={FLAP} dur={dur as string} repeatCount="indefinite" />}
+      </path>
+    ))}
   </svg>
 );
 
@@ -453,8 +578,8 @@ const ridge = (pts: number[], h: number) => {
 
 const Mountains: React.FC = () => (
   <svg className="fa-wide fa-mountains" viewBox="0 0 2400 46" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-    <path d={ridge(MOUNTAIN_BACK, 46)} fill="#EEF1F5" />
-    <path d={ridge(MOUNTAIN_FRONT, 46)} fill="#E6EAF0" />
+    <path d={ridge(MOUNTAIN_BACK, 46)} fill="#1c1f24" />
+    <path d={ridge(MOUNTAIN_FRONT, 46)} fill="#23272d" />
   </svg>
 );
 
@@ -476,19 +601,30 @@ const Skyline: React.FC = () => (
               <path
                 key={`${off}-${i}`}
                 d={`M${X},40 V${top + 6} ${Array.from({ length: Math.floor(w / 10) }, (_, k) => `L${X + k * 10 + 10},${top} V${top + 6}`).join(' ')} H${X + w} V40 Z`}
-                fill="#DCE2EA"
+                fill="#2b3037"
               />
             );
           case 'silo':
-            return <rect key={`${off}-${i}`} x={X} y={top} width={w} height={h} rx={w / 2} fill="#D5DCE5" />;
+            return <rect key={`${off}-${i}`} x={X} y={top} width={w} height={h} rx={w / 2} fill="#2f353d" />;
           case 'stack':
-            return <rect key={`${off}-${i}`} x={X + w / 2 - 2} y={top} width={4} height={h} fill="#D5DCE5" />;
+            return (
+              <g key={`${off}-${i}`}>
+                <rect x={X + w / 2 - 2} y={top} width={4} height={h} fill="#2f353d" />
+                <circle
+                  className="fa-beacon fa-anim"
+                  cx={X + w / 2}
+                  cy={top - 1.2}
+                  r={1.2}
+                  style={{ animationDelay: `${(i % 3) * 0.7 + off / 1000}s` }}
+                />
+              </g>
+            );
           default:
             return (
               <g key={`${off}-${i}`}>
-                <rect x={X} y={top} width={w} height={h} fill="#DCE2EA" />
+                <rect x={X} y={top} width={w} height={h} fill="#2b3037" />
                 {Array.from({ length: Math.floor((h - 6) / 6) }, (_, r) => (
-                  <rect key={r} x={X + 3} y={top + 4 + r * 6} width={w - 6} height={1.6} fill="#EEF1F5" />
+                  <rect key={r} x={X + 3} y={top + 4 + r * 6} width={w - 6} height={1.6} fill="#f0b46a" fillOpacity={(r + i) % 3 === 0 ? 0.55 : 0.22} />
                 ))}
               </g>
             );
@@ -550,7 +686,15 @@ const FooterAnimation: React.FC = () => {
       aria-hidden="true"
       data-paused=""
     >
-      {/* sky: sun and clouds sit behind the hills */}
+      {/* sky: clouds drifting across the full width, a passing flock */}
+      <div className="fa-sky fa-z-sky">
+        <Cloud className="fa-drift fa-drift-1" w={58} />
+        <Cloud className="fa-drift fa-drift-2" w={40} />
+        <Cloud className="fa-drift fa-drift-3" w={50} />
+        <Birds still={still} />
+      </div>
+
+      {/* sun and its cloud sit behind the hills */}
       <div className="fa-anchors fa-z-sky">
         <div className="fa-slot fa-slot-sun">
           <div className="fa-sun" />
@@ -572,15 +716,15 @@ const FooterAnimation: React.FC = () => {
         <div className="fa-slot fa-slot-gutter-l">
           <div className="fa-prop-row">
             <Turbine hub={58} dur={11} still={still} />
-            <Turbine hub={80} dur={8} still={still} />
+            <Turbine hub={68} dur={8} still={still} />
           </div>
         </div>
         <div className="fa-slot fa-slot-crane">
-          <TowerCrane />
+          <TowerCrane still={still} />
         </div>
         <div className="fa-slot fa-slot-gutter-r">
           <div className="fa-prop-row">
-            <Turbine hub={74} dur={9} still={still} />
+            <Turbine hub={64} dur={9} still={still} />
             <Turbine hub={50} dur={12} still={still} />
           </div>
         </div>

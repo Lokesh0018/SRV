@@ -1,14 +1,17 @@
-/* Decorative footer landscape — sits behind .footer-grid (z 10) and never
-   takes pointer events. Full-width layers stay under ~46px so they clear the
-   footer text; taller props live in .fa-anchors slots that mirror the grid. */
+/* Decorative footer landscape — sits below the footer content and never takes
+   pointer events. Full-width layers run edge to edge; props that need a fixed
+   spot (sun, crane, excavator, turbines) live in .fa-anchors slots aligned to
+   the footer's content width. Motion is transform/opacity only. */
 
 .footer-animation-wrapper {
   position: absolute;
   bottom: 0;
   left: 0;
   width: 100%;
-  height: clamp(100px, 15vw, 140px);
-  overflow: hidden;
+  height: var(--footer-scene-h, clamp(104px, 12vw, 136px));
+  /* visible so the sun can rise above the strip; lanes clip themselves and
+     .footer-main clips the sides */
+  overflow: visible;
   pointer-events: none;
   z-index: 1;
 }
@@ -26,9 +29,9 @@
   grid-template-columns: 2fr 1fr 1.5fr;
   grid-template-rows: 100%;
   column-gap: 3rem;
-  max-width: 75rem;
+  max-width: var(--footer-max, 75rem);
   margin: 0 auto;
-  padding-inline: var(--hp-gutter);
+  padding-inline: var(--footer-gutter, var(--hp-gutter));
 }
 
 .fa-slot {
@@ -42,7 +45,8 @@
 .fa-z-site { z-index: 7; }
 
 /* Desktop placement */
-.fa-slot-sun { grid-column: 2; }
+/* sun always sits in the right corner of the scene (last column, flush right) */
+.fa-slot-sun { grid-column: -2 / -1; }
 .fa-slot-crane,
 .fa-slot-excavator,
 .fa-slot-gutter-l { grid-column: 1; }
@@ -52,14 +56,44 @@
 
 .fa-sun {
   position: absolute;
-  bottom: 60px;
-  left: 50%;
-  width: 56px;
-  height: 56px;
-  margin-left: -28px;
+  bottom: 100px;
+  right: 0;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
-  background: #f7953f;
-  box-shadow: 0 0 22px 2px rgba(247, 149, 63, 0.28);
+  background: radial-gradient(circle at 35% 35%, #ffb36b, #f7953f 60%, #f36a16);
+  box-shadow: 0 0 0 10px rgba(247, 149, 63, 0.08), 0 0 28px 4px rgba(247, 149, 63, 0.3);
+}
+
+/* soft rays, turning slowly */
+.fa-sun::before {
+  content: '';
+  position: absolute;
+  inset: -45%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(rgba(247, 149, 63, 0.28) 0deg 5deg, transparent 5deg 22.5deg);
+  -webkit-mask: radial-gradient(circle, transparent 46%, #000 50%, transparent 70%);
+  mask: radial-gradient(circle, transparent 46%, #000 50%, transparent 70%);
+  animation: fa-rays 48s linear infinite;
+}
+
+/* a glow ring that breathes outwards */
+.fa-sun::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(247, 149, 63, 0.35);
+  animation: fa-pulse 4.5s ease-out infinite;
+}
+
+@keyframes fa-rays {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes fa-pulse {
+  0% { transform: scale(1); opacity: 0.9; }
+  100% { transform: scale(1.7); opacity: 0; }
 }
 
 /* ---------- clouds ---------- */
@@ -72,21 +106,62 @@
 }
 
 .fa-cloud-sun {
-  bottom: 88px;
-  left: calc(50% + 40px);
+  bottom: 122px;
+  right: 34px;
 }
 
 .fa-slot-gutter-l .fa-cloud-gutter {
-  bottom: 104px;
+  bottom: 90px;
   right: calc(100% + 120px);
   animation-duration: 18s;
 }
 
 .fa-slot-gutter-r .fa-cloud-gutter {
-  bottom: 100px;
+  bottom: 86px;
   left: calc(100% + 110px);
   animation-duration: 16s;
   animation-direction: alternate-reverse;
+}
+
+/* full-width sky layer: clouds crossing slowly, staggered by negative delays */
+.fa-sky {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.fa-cloud.fa-drift {
+  left: 0;
+  animation-name: fa-cloud-cross;
+  animation-timing-function: linear;
+  animation-direction: normal;
+  opacity: 0.9;
+}
+
+.fa-drift-1 { bottom: 64px; animation-duration: 140s; animation-delay: -30s; }
+.fa-drift-2 { bottom: 92px; animation-duration: 110s; animation-delay: -75s; opacity: 0.7; }
+.fa-drift-3 { bottom: 48px; animation-duration: 170s; animation-delay: -120s; }
+
+@keyframes fa-cloud-cross {
+  from { transform: translateX(-80px); }
+  to { transform: translateX(calc(100vw + 20px)); }
+}
+
+.fa-birds {
+  position: absolute;
+  left: 0;
+  bottom: 76px;
+  width: 44px;
+  height: auto;
+  overflow: visible;
+  animation: fa-fly 30s linear infinite;
+  animation-delay: -6s;
+}
+
+@keyframes fa-fly {
+  0% { transform: translate(calc(100vw + 40px), 0); }
+  50% { transform: translate(calc(50vw - 20px), -10px); }
+  100% { transform: translate(-80px, 4px); }
 }
 
 @keyframes fa-cloud-drift {
@@ -133,6 +208,49 @@
   height: 106px;
 }
 
+/* ---------- small details: beacons, exhaust, dig dust ---------- */
+
+.fa-beacon {
+  fill: #e5484d;
+  opacity: 0.25;
+  animation: fa-blink 2.4s ease-in-out infinite;
+}
+
+@keyframes fa-blink {
+  0%, 55%, 100% { opacity: 0.25; }
+  65%, 80% { opacity: 1; }
+}
+
+.fa-puff {
+  fill: #7c838d;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fa-puff 1.8s ease-out infinite;
+}
+
+/* drifts back (against travel) and up; mirrored lanes mirror it for free */
+@keyframes fa-puff {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.4); }
+  15% { opacity: 0.85; }
+  100% { opacity: 0; transform: translate(-10px, -9px) scale(1.7); }
+}
+
+.fa-dig {
+  fill: #6b655d;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: fa-dig 6s ease-out infinite;
+}
+
+/* peaks as the bucket bites, mid-way through the 6s dig cycle */
+@keyframes fa-dig {
+  0%, 38% { opacity: 0; transform: translateY(0) scale(0.4); }
+  50% { opacity: 0.9; transform: translateY(-3px) scale(1); }
+  75%, 100% { opacity: 0; transform: translateY(-8px) scale(1.6); }
+}
+
 /* ---------- road + vehicle lanes ---------- */
 
 .fa-road {
@@ -142,10 +260,10 @@
   bottom: 0;
   height: 10px;
   z-index: 5;
-  border-top: 1px solid #e5e7eb;
+  border-top: 1px solid #353a41;
   background:
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.95) 0 16px, transparent 16px 34px) 0 4px / 100% 1.5px no-repeat,
-    #f1f3f5;
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.4) 0 16px, transparent 16px 34px) 0 4px / 100% 1.5px no-repeat,
+    #25282d;
 }
 
 .fa-lane {
@@ -236,8 +354,8 @@
 
 /* ---------- responsive ---------- */
 
-/* Outer gutters are too narrow for props below this width */
-@media (max-width: 1359px) {
+/* Outer gutters (outside the 90rem footer content) are too narrow for props below this width */
+@media (max-width: 1699px) {
   .fa-slot-gutter-l,
   .fa-slot-gutter-r { display: none; }
 }
@@ -252,17 +370,13 @@
 @media (max-width: 1024px) {
   .fa-anchors { grid-template-columns: 1fr 1fr; }
 
-  .fa-slot-sun,
   .fa-slot-crane,
   .fa-slot-excavator { grid-column: 1; }
 
   .fa-sun {
-    left: auto;
-    right: 0;
-    margin-left: 0;
-    bottom: 52px;
-    width: 44px;
-    height: 44px;
+    bottom: 66px;
+    width: 40px;
+    height: 40px;
   }
 
   .fa-cloud-sun { display: none; }
@@ -275,6 +389,7 @@
   .fa-crane {
     right: auto;
     left: 150px;
+    height: 84px;
   }
 }
 
@@ -283,18 +398,17 @@
 }
 
 /* Mobile: single column, Contact sits at the bottom. Keep only the low
-   layers, a small sun in the free space right of the address, and the lanes. */
+   layers, the small sun in the right corner, and the lanes. */
 @media (max-width: 640px) {
   .fa-anchors { grid-template-columns: 1fr; }
 
   .fa-slot-excavator { display: none; }
 
   .fa-sun {
-    right: 4px;
-    bottom: 54px;
+    bottom: 68px;
     width: 34px;
     height: 34px;
-    box-shadow: 0 0 14px 1px rgba(247, 149, 63, 0.25);
+    box-shadow: 0 0 0 6px rgba(247, 149, 63, 0.08), 0 0 14px 1px rgba(247, 149, 63, 0.25);
   }
 
   .fa-mountains { height: 34px; }
@@ -306,6 +420,8 @@
 
 /* ---------- motion ---------- */
 
+.footer-animation-wrapper[data-paused] *::before,
+.footer-animation-wrapper[data-paused] *::after,
 .footer-animation-wrapper[data-paused] *,
 .footer-animation-wrapper[data-paused] .fa-anim,
 .footer-animation-wrapper[data-paused] .fa-lane-svg,
@@ -318,7 +434,14 @@
 
 /* Static fallback: the convoy rests in place; SMIL animations are not rendered. */
 @media (prefers-reduced-motion: reduce) {
-  .fa-anim {
+  .fa-anim,
+  .fa-sun::before,
+  .fa-sun::after {
     animation: none !important;
   }
+  /* travellers would sit frozen off-screen; leave them out */
+  .fa-drift,
+  .fa-birds,
+  .fa-sun::after { display: none; }
+  .fa-beacon { opacity: 0.9; }
 }

@@ -1,11 +1,11 @@
 .services-section {
   position: relative;
   padding-block: clamp(6rem, 16vh, 11rem) clamp(5rem, 12vh, 8rem);
-  background-color: #2D3335;
-  background-image: 
-    radial-gradient(circle at 50% 60%, rgba(243, 106, 22, 0.04) 0%, rgba(243, 106, 22, 0.01) 35%, transparent 70%),
-    radial-gradient(circle at 0% 0%, rgba(255, 255, 255, 0.015) 0%, transparent 50%);
-  color: var(--color-surface);
+  background-color: #F2EFE9;
+  background-image:
+    radial-gradient(circle at 50% 55%, rgba(243, 106, 22, 0.055) 0%, rgba(243, 106, 22, 0.015) 38%, transparent 72%),
+    radial-gradient(circle at 0% 0%, rgba(255, 255, 255, 0.65) 0%, transparent 55%);
+  color: var(--color-ink-strong);
 }
 
 .services-inner {
@@ -28,9 +28,9 @@
   font-size: 0.6875rem;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: #a0a0a0;
+  color: #55534f;
 }
-.services-index-num { color: var(--color-accent); }
+.services-index-num { color: #c4500c; }
 .services-index-sep {
   width: 2rem;
   height: 1px;
@@ -44,7 +44,7 @@
   font-weight: 500;
   line-height: 1.1;
   letter-spacing: -0.02em;
-  color: var(--color-surface);
+  color: var(--color-ink-strong);
   max-width: 20ch;
 }
 
@@ -96,7 +96,7 @@
 
 .service-item {
   background-color: var(--color-ink-strong);
-  border: 1px solid rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(17, 17, 17, 0.08);
   border-radius: 1.5rem;
   padding: clamp(1.75rem, 3.5vw, 2.75rem);
   display: flex;
@@ -107,7 +107,7 @@
   position: relative;
   overflow: hidden;
   color: var(--color-surface);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.02);
+  box-shadow: 0 18px 40px -28px rgba(17, 17, 17, 0.32);
   min-height: clamp(23rem, 28vw, 26rem);
 }
 
@@ -158,20 +158,20 @@
 
 .section-addon {
   position: absolute;
-  opacity: 0.08; /* at this opacity a drop-shadow was invisible but still painted */
+  opacity: 0.14; /* subtle architectural watermark on light warm-stone canvas */
   animation: float-addon 12s ease-in-out infinite alternate;
   transform-origin: center center;
 }
 
 /* Left side addons */
 .addon-1 { top: 5%; left: -2%; width: clamp(120px, 12vw, 200px); animation-delay: 0s; transform: rotate(15deg); }
-.addon-3 { top: 35%; left: -5%; width: clamp(150px, 15vw, 250px); animation-delay: -3s; transform: rotate(45deg); filter: blur(3px); opacity: 0.06; }
+.addon-3 { top: 35%; left: -5%; width: clamp(150px, 15vw, 250px); animation-delay: -3s; transform: rotate(45deg); filter: blur(3px); opacity: 0.1; }
 .addon-5 { bottom: 15%; left: 2%; width: clamp(100px, 10vw, 180px); animation-delay: -5s; transform: rotate(-20deg); }
 
 /* Right side addons */
 .addon-2 { top: 15%; right: -3%; width: clamp(140px, 14vw, 220px); animation-delay: -2s; transform: rotate(-15deg); }
 .addon-4 { top: 55%; right: 1%; width: clamp(100px, 10vw, 160px); animation-delay: -4s; transform: rotate(30deg); }
-.addon-6 { bottom: 25%; right: -4%; width: clamp(160px, 16vw, 240px); animation-delay: -1s; transform: rotate(-10deg); filter: blur(2px); opacity: 0.05; }
+.addon-6 { bottom: 25%; right: -4%; width: clamp(160px, 16vw, 240px); animation-delay: -1s; transform: rotate(-10deg); filter: blur(2px); opacity: 0.09; }
 .addon-7 { bottom: -2%; right: 15%; width: clamp(120px, 12vw, 200px); animation-delay: -6s; transform: rotate(5deg); }
 
 @keyframes float-addon {
@@ -193,9 +193,9 @@
 
 .service-item:hover {
   background-color: #161616;
-  border-color: rgba(243, 106, 22, 0.25);
+  border-color: rgba(243, 106, 22, 0.45);
   transform: translateY(-4px);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.08), 0 20px 40px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 24px 48px -22px rgba(17, 17, 17, 0.4);
 }
 
 .service-item:hover::after {

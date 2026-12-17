@@ -8,7 +8,7 @@ const LINKS = [
   { label: 'HOME', href: '/' },
   { label: 'SERVICES', href: '/services' },
   { label: 'ABOUT', href: '/about' },
-  { label: 'CONTACT', href: '/contact' },
+  { label: 'GALLERY', href: '/gallery' },
 ];
 
 const Navbar: React.FC = () => {
@@ -17,7 +17,7 @@ const Navbar: React.FC = () => {
   const { pathname } = useLocation();
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 40);
+    const handleScroll = () => setScrolled(window.scrollY > 20);
     handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
@@ -33,9 +33,13 @@ const Navbar: React.FC = () => {
   }, [open]);
 
   const close = () => setOpen(false);
+  const isLightHeader = pathname !== '/' && !scrolled && !open;
 
   return (
-    <nav className={`site-nav${scrolled ? ' scrolled' : ''}${open ? ' is-open' : ''}`} aria-label="Primary">
+    <nav
+      className={`site-nav${scrolled ? ' scrolled' : ''}${open ? ' is-open' : ''}${isLightHeader ? ' is-light' : ''}`}
+      aria-label="Primary"
+    >
       <div className="nav-content">
         <Link to="/" className="logo" onClick={(e) => {
           close();
@@ -44,9 +48,13 @@ const Navbar: React.FC = () => {
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }
         }}>
-          <img className="logo-dark" src="/media/srv-logo.webp" alt="SRV Associates — home" width={194} height={170} />
-          {/* light lockup, shown while the nav floats over the hero footage */}
-          <img className="logo-light" src="/media/srv-logo-light-nav.webp" alt="" aria-hidden="true" width={194} height={170} />
+          {/* dark lockup on light-canvas subpages before scroll; light lockup on dark/video */}
+          <img
+            src={isLightHeader ? '/media/srv-logo.webp' : '/media/srv-logo-light-nav.webp'}
+            alt="SRV Associates — home"
+            width={194}
+            height={170}
+          />
         </Link>
 
         <div className="nav-right">
@@ -65,6 +73,7 @@ const Navbar: React.FC = () => {
                   <Link
                     to={l.href}
                     className={`nav-link${isActive ? ' is-active' : ''}`}
+                    aria-current={isActive ? 'page' : undefined}
                     onClick={handleClick}
                     onPointerEnter={() => prefetchRoute(l.href)}
                     onFocus={() => prefetchRoute(l.href)}
@@ -75,14 +84,23 @@ const Navbar: React.FC = () => {
               );
             })}
             <li className="nav-links-cta">
-              <Link to="/contact" className="nav-cta" onPointerEnter={() => prefetchRoute('/contact')} onFocus={() => prefetchRoute('/contact')} onClick={() => {
-                close();
-                if (pathname === '/contact') {
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }
-              }}>
-                START A PROJECT
-                <ArrowUpRight size={15} strokeWidth={1.75} aria-hidden="true" />
+              <Link
+                to="/contact"
+                className={`nav-cta${pathname === '/contact' ? ' is-active' : ''}`}
+                aria-current={pathname === '/contact' ? 'page' : undefined}
+                onPointerEnter={() => prefetchRoute('/contact')}
+                onFocus={() => prefetchRoute('/contact')}
+                onClick={() => {
+                  close();
+                  if (pathname === '/contact') {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }
+                }}
+              >
+                <span>START A PROJECT</span>
+                <span className="nav-cta-icon" aria-hidden="true">
+                  <ArrowUpRight size={15} strokeWidth={2.25} />
+                </span>
               </Link>
             </li>
           </ul>

@@ -10,6 +10,7 @@ import { refreshOnLayoutChange } from './lib/scrollTrigger';
 const Home = lazy(loadRoute['/']);
 const About = lazy(loadRoute['/about']);
 const Services = lazy(loadRoute['/services']);
+const Gallery = lazy(loadRoute['/gallery']);
 const Contact = lazy(loadRoute['/contact']);
 
 function ScrollToTop() {
@@ -42,6 +43,7 @@ function App() {
               <Route path="/" element={<Home />} />
               <Route path="/about" element={<About />} />
               <Route path="/services" element={<Services />} />
+              <Route path="/gallery" element={<Gallery />} />
               <Route path="/contact" element={<Contact />} />
             </Routes>
           </Suspense>

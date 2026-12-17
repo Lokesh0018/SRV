@@ -1,11 +1,11 @@
 .contact-section {
-  background-color: var(--color-ink-strong);
-  color: var(--color-surface);
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
   padding: clamp(5rem, 12vh, 9rem) 0;
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-top: 1px solid var(--color-border);
 }
 
 /* ---------- background ---------- */
@@ -22,11 +22,12 @@
   position: absolute;
   inset: 0;
   /* small copy of the hero poster with the grayscale/contrast baked in —
-     it sits at 7.5% opacity, so 960px is plenty and no CSS filter is needed */
+     multiplied at low opacity so highlights blend cleanly into the light canvas */
   background-image: url('../assets/contact-bg.webp');
   background-size: cover;
   background-position: center right;
-  opacity: 0.075;
+  opacity: 0.06;
+  mix-blend-mode: multiply;
   mask-image: linear-gradient(to left, #000 0%, rgba(0, 0, 0, 0.6) 40%, transparent 85%);
   -webkit-mask-image: linear-gradient(to left, #000 0%, rgba(0, 0, 0, 0.6) 40%, transparent 85%);
 }
@@ -36,8 +37,8 @@
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    linear-gradient(rgba(17, 17, 17, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(17, 17, 17, 0.045) 1px, transparent 1px);
   background-size: 64px 64px;
   mask-image: radial-gradient(ellipse 70% 80% at 20% 40%, #000 0%, transparent 75%);
   -webkit-mask-image: radial-gradient(ellipse 70% 80% at 20% 40%, #000 0%, transparent 75%);
@@ -51,7 +52,7 @@
   left: -12rem;
   top: -10rem;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(243, 106, 22, 0.12) 0%, transparent 65%);
+  background: radial-gradient(circle, rgba(243, 106, 22, 0.08) 0%, transparent 65%);
 }
 
 /* ---------- layout ---------- */
@@ -85,7 +86,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.75rem;
-  color: var(--color-accent);
+  color: #c4500c;
   font-family: var(--font-display);
   font-size: 0.8125rem;
   font-weight: 600;
@@ -108,7 +109,7 @@
   line-height: 1.05;
   letter-spacing: -0.03em;
   margin-bottom: 1.75rem;
-  color: var(--color-surface);
+  color: var(--color-ink-strong);
 }
 
 .contact-heading em {
@@ -120,7 +121,7 @@
 }
 
 .contact-text {
-  color: rgba(255, 255, 255, 0.72);
+  color: #44423f;
   font-size: clamp(1.0625rem, 1.6vw, 1.1875rem);
   line-height: 1.65;
   margin-bottom: 2.75rem;
@@ -154,7 +155,7 @@
 
 .contact-cta:hover {
   background-color: #ff7d2e;
-  box-shadow: 0 12px 28px -10px rgba(243, 106, 22, 0.55);
+  box-shadow: 0 12px 28px -10px rgba(243, 106, 22, 0.45);
 }
 
 .contact-cta:hover svg {
@@ -167,9 +168,10 @@
   display: flex;
   flex-direction: column;
   padding: 0.5rem;
-  background-color: rgba(255, 255, 255, 0.035);
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  background-color: rgba(255, 255, 255, 0.88);
+  border: 1px solid var(--color-border);
   border-radius: 1.25rem;
+  box-shadow: 0 24px 48px -36px rgba(17, 17, 17, 0.25);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
 }
@@ -198,7 +200,7 @@
   left: 1.25rem;
   right: 1.25rem;
   height: 1px;
-  background-color: rgba(255, 255, 255, 0.08);
+  background-color: var(--color-border);
 }
 
 .contact-icon {
@@ -209,8 +211,8 @@
   width: 44px;
   height: 44px;
   border-radius: 0.75rem;
-  background-color: rgba(243, 106, 22, 0.12);
-  color: var(--color-accent);
+  background-color: rgba(243, 106, 22, 0.1);
+  color: #d65a0e;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
@@ -223,7 +225,7 @@
 }
 
 .contact-label {
-  color: rgba(255, 255, 255, 0.6);
+  color: #6b6965;
   font-family: var(--font-display);
   font-size: 0.75rem;
   font-weight: 600;
@@ -233,7 +235,7 @@
 }
 
 .contact-value {
-  color: rgba(255, 255, 255, 0.94);
+  color: var(--color-ink-strong);
   font-size: 1.0625rem;
   font-style: normal;
   line-height: 1.6;
@@ -252,16 +254,17 @@
   width: fit-content;
   min-height: 32px;
   margin-top: 0.25rem;
-  color: var(--color-accent);
+  color: #c4500c;
   font-size: 0.875rem;
   font-weight: 500;
   text-decoration: none;
-  border-bottom: 1px solid rgba(243, 106, 22, 0.35);
-  transition: border-color 0.2s ease;
+  border-bottom: 1px solid rgba(196, 80, 12, 0.35);
+  transition: color 0.2s ease, border-color 0.2s ease;
 }
 
 .contact-inline-link:hover {
-  border-color: var(--color-accent);
+  color: #a84208;
+  border-color: #c4500c;
 }
 
 /* Whole-row links (phone, email) */
@@ -277,12 +280,12 @@
 .contact-row-arrow {
   flex-shrink: 0;
   align-self: center;
-  color: rgba(255, 255, 255, 0.35);
+  color: #8d8a85;
   transition: color 0.2s ease, transform 0.2s var(--ease-quiet);
 }
 
 .contact-row-link:hover {
-  background-color: rgba(255, 255, 255, 0.04);
+  background-color: var(--color-canvas);
 }
 
 .contact-row-link:hover .contact-icon {
@@ -291,11 +294,11 @@
 }
 
 .contact-row-link:hover .contact-value {
-  color: var(--color-accent);
+  color: #c4500c;
 }
 
 .contact-row-link:hover .contact-row-arrow {
-  color: var(--color-accent);
+  color: #c4500c;
   transform: translate(2px, -2px);
 }
 
@@ -307,10 +310,14 @@
 
 /* ---------- focus ---------- */
 
-.contact-cta:focus-visible,
+.contact-cta:focus-visible {
+  outline: 2px solid var(--color-ink-strong);
+  outline-offset: 3px;
+}
+
 .contact-row-link:focus-visible,
 .contact-inline-link:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid #c4500c;
   outline-offset: 3px;
 }
 

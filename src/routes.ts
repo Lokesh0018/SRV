@@ -4,6 +4,7 @@ const loaders = {
   '/': () => import('./pages/Home'),
   '/about': () => import('./pages/About'),
   '/services': () => import('./pages/Services'),
+  '/gallery': () => import('./pages/Gallery'),
   '/contact': () => import('./pages/Contact'),
 } as const;
 
