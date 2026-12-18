@@ -1,105 +1,208 @@
-import React, { useLayoutEffect, useRef } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowRight } from 'lucide-react';
-import { SERVICES } from '../../data/services';
+import React, { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
+import { SERVICES, serviceImage } from '../../data/services';
 import '../../styles/ServicesSection.css';
 
-import imgVest from '../../assets/construction-vest.webp';
-import imgGlasses from '../../assets/construction-glasses.webp';
-import imgCones from '../../assets/construction-cones.webp';
-import imgTape from '../../assets/construction-measuring-tape.webp';
-import imgHammer from '../../assets/construction-hammer.webp';
-import imgHelmet from '../../assets/construction-helmet.webp';
-import imgMegaphone from '../../assets/construction-megaphone.webp';
-
-gsap.registerPlugin(ScrollTrigger);
+const CYCLE_MS = 3200;
 
 const ServicesSection: React.FC = () => {
-  const root = useRef<HTMLElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [inView, setInView] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
+  const [tapExpanded, setTapExpanded] = useState(false);
 
-  useLayoutEffect(() => {
-    const el = root.current;
-    if (!el) return;
+  const active = SERVICES[activeIndex];
+  const ActiveIcon = active.icon;
 
-    const ctx = gsap.context(() => {
-      gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
-        // Parallax effect for 3D addons
-        gsap.utils.toArray('.section-addon').forEach((addon: any, index) => {
-          const speed = (index % 3 + 1) * 80;
-          const yMove = index % 2 === 0 ? speed : -speed;
-          gsap.to(addon, {
-            y: yMove,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: el,
-              start: 'top bottom',
-              end: 'bottom top',
-              scrub: 1.5,
-              invalidateOnRefresh: true
-            }
-          });
-        });
-      });
-    }, el);
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || !('IntersectionObserver' in window)) return;
 
-    return () => ctx.revert();
+    const io = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { threshold: 0.2 },
+    );
+
+    io.observe(el);
+    return () => io.disconnect();
   }, []);
 
+  useEffect(() => {
+    if (!inView || isPaused) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const timer = window.setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % SERVICES.length);
+    }, CYCLE_MS);
+
+    return () => window.clearInterval(timer);
+  }, [inView, isPaused]);
+
+  const step = (delta: number) => {
+    setActiveIndex((prev) => (prev + delta + SERVICES.length) % SERVICES.length);
+  };
+
   return (
-    <section ref={root} id="services" className="services-section">
-      <div className="services-addons" aria-hidden="true">
-        <img src={imgCones} alt="" className="section-addon addon-1" loading="lazy" decoding="async" />
-        <img src={imgHelmet} alt="" className="section-addon addon-2" loading="lazy" decoding="async" />
-        <img src={imgTape} alt="" className="section-addon addon-3" loading="lazy" decoding="async" />
-        <img src={imgHammer} alt="" className="section-addon addon-4" loading="lazy" decoding="async" />
-        <img src={imgGlasses} alt="" className="section-addon addon-5" loading="lazy" decoding="async" />
-        <img src={imgMegaphone} alt="" className="section-addon addon-6" loading="lazy" decoding="async" />
-        <img src={imgVest} alt="" className="section-addon addon-7" loading="lazy" decoding="async" />
-      </div>
+    <section
+      ref={sectionRef}
+      id="services"
+      className="services-section"
+      aria-labelledby="services-heading"
+    >
+      <div className="services-bg-grid" aria-hidden="true" />
+
       <div className="services-inner">
         <header className="services-header">
-          <div className="services-index">
-            <span className="services-index-num">02</span>
-            <span className="services-index-sep" aria-hidden="true" />
-            <span>Expertise</span>
+          <div className="services-header-main">
+            <div className="services-index">
+              <span className="services-index-num">02</span>
+              <span className="services-index-sep" aria-hidden="true" />
+              <span>Expertise</span>
+            </div>
+            <h2 id="services-heading" className="services-title">
+              Integrated <em>Disciplines.</em>
+            </h2>
           </div>
-          <h2 className="services-title">
-            Integrated <span style={{ color: 'var(--color-accent)' }}>Disciplines.</span>
-          </h2>
+
+          <div className="services-header-aside">
+            <p className="services-lede">
+              Eleven specialized services uniting architectural planning, structural engineering,
+              3D visualization, and turnkey site execution.
+            </p>
+            <Link to="/services" className="services-all-link">
+              Explore all {SERVICES.length} services
+              <ArrowUpRight size={16} strokeWidth={2.25} aria-hidden="true" />
+            </Link>
+          </div>
         </header>
 
-        <div className="services-grid">
-          {SERVICES.map((s) => (
-            <article key={s.id} className="service-item">
-              <div className="service-item-bg-wrapper">
-                <img src={s.image} alt={s.title} className="service-item-bg" loading="lazy" decoding="async" />
-                <div className="service-item-overlay"></div>
+        <div
+          className="services-showcase"
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => {
+            setIsPaused(false);
+            setTapExpanded(false);
+          }}
+          onFocusCapture={() => setIsPaused(true)}
+          onBlurCapture={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+              setIsPaused(false);
+            }
+          }}
+        >
+          {/* Left column: clean photo plate; details appear on image hover/focus */}
+          <article
+            className={`services-stage${tapExpanded ? ' is-expanded' : ''}`}
+            aria-live="polite"
+            onClick={(e) => {
+              if ((e.target as HTMLElement).closest('a, button')) return;
+              setTapExpanded((v) => !v);
+            }}
+          >
+            <div className="services-stage-media">
+              <img
+                key={active.id}
+                {...serviceImage(active.slug)} sizes="(max-width: 760px) 100vw, 50vw"
+                alt={active.title}
+                className="services-stage-img"
+                loading="lazy"
+                decoding="async"
+              />
+              <div className="services-stage-scrim" aria-hidden="true" />
+            </div>
+
+            <div className="services-stage-top">
+              <span className="services-stage-counter">
+                {active.id} / {String(SERVICES.length).padStart(2, '0')}
+              </span>
+
+              <div className="services-stage-controls">
+                <button
+                  type="button"
+                  className="services-step-btn"
+                  aria-label="Previous discipline"
+                  onClick={() => step(-1)}
+                >
+                  <ArrowLeft size={16} strokeWidth={2} />
+                </button>
+                <button
+                  type="button"
+                  className="services-step-btn"
+                  aria-label="Next discipline"
+                  onClick={() => step(1)}
+                >
+                  <ArrowRight size={16} strokeWidth={2} />
+                </button>
               </div>
-              <div className="service-item-head">
-                <div className="service-item-meta">
-                  <s.icon size={28} strokeWidth={1.5} className="service-item-main-icon" />
-                  <span className="service-item-id">{s.id}</span>
-                </div>
+            </div>
+
+            <div className="services-stage-body">
+              <div className="services-stage-head">
+                <span className="services-stage-icon" aria-hidden="true">
+                  <ActiveIcon size={20} strokeWidth={1.75} />
+                </span>
+                <h3 className="services-stage-title">{active.title}</h3>
               </div>
-              <div className="service-item-bottom">
-                <div className="service-item-title-row">
-                  <h3 className="service-item-title">{s.title}</h3>
-                  <ArrowRight size={24} strokeWidth={1} className="service-item-icon" />
-                </div>
-                <div className="service-item-desc-wrapper">
-                  <div className="service-item-desc-inner">
-                    <p className="service-item-desc">{s.desc}</p>
-                    <ul className="service-item-tags" aria-label={`${s.title} offerings`}>
-                      {s.scope.map((tag) => (
-                        <li key={tag}>{tag}</li>
-                      ))}
-                    </ul>
+
+              <div className="services-stage-reveal">
+                <div className="services-stage-reveal-inner">
+                  <p className="services-stage-desc">{active.desc}</p>
+
+                  <ul className="services-stage-scope" aria-label={`${active.title} scope`}>
+                    {active.scope.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+
+                  <div className="services-stage-actions">
+                    <Link to={`/services#${active.slug}`} className="services-stage-btn">
+                      View discipline
+                      <ArrowUpRight size={16} strokeWidth={2.25} aria-hidden="true" />
+                    </Link>
+                    <Link to={`/contact?service=${active.slug}`} className="services-stage-ghost">
+                      Request quote
+                    </Link>
                   </div>
                 </div>
               </div>
-            </article>
-          ))}
+            </div>
+          </article>
+
+          {/* Right column: interactive 11-discipline directory */}
+          <div className="services-directory">
+            <ol className="services-list" aria-label="All 11 services">
+              {SERVICES.map((s, idx) => {
+                const Icon = s.icon;
+                const isActive = idx === activeIndex;
+                return (
+                  <li key={s.id} className="services-list-item">
+                    <button
+                      type="button"
+                      className={`services-row${isActive ? ' is-active' : ''}`}
+                      aria-pressed={isActive}
+                      onClick={() => setActiveIndex(idx)}
+                      onMouseEnter={() => setActiveIndex(idx)}
+                    >
+                      <span className="services-row-num">{s.id}</span>
+                      <span className="services-row-icon" aria-hidden="true">
+                        <Icon size={16} strokeWidth={1.75} />
+                      </span>
+                      <span className="services-row-title">{s.title}</span>
+                      <span className="services-row-tag">{s.scope[0]}</span>
+                      <ArrowRight
+                        className="services-row-arrow"
+                        size={16}
+                        strokeWidth={2}
+                        aria-hidden="true"
+                      />
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
         </div>
       </div>
     </section>

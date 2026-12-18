@@ -13,14 +13,13 @@ import {
   Trees,
 } from 'lucide-react';
 
-import imgConstruction from '../assets/service-construction.webp';
-import imgInterior from '../assets/service-interior-design.webp';
-import imgLandscape from '../assets/service-landscape.webp';
-import imgSurvey from '../assets/service-survey-works.webp';
-import imgStructural from '../assets/service-structural-design.webp';
-import imgArchitectural from '../assets/service-architectural-planning.webp';
-import imgVastu from '../assets/service-vastu.webp';
-import imgAbout from '../assets/home-about.webp';
+export function serviceImage(slug: string) {
+  const base = `/media/services/${slug}`;
+  return {
+    src: `${base}-1440.webp`,
+    srcSet: `${base}-640.webp 640w, ${base}-1440.webp 1440w`,
+  };
+}
 
 export type Service = {
   id: string;
@@ -35,7 +34,6 @@ export type Service = {
   /** Scope keywords */
   scope: string[];
   icon: LucideIcon;
-  image: string;
 };
 
 /* Single source for the 11 SRV Associates services (home Services section + /services). */
@@ -49,7 +47,6 @@ export const SERVICES: Service[] = [
     detail: 'Turnkey building execution with strict quality control, material testing, and milestone-driven delivery.',
     scope: ['Turnkey Construction', 'Material Quality Control', 'Site Execution'],
     icon: Building2,
-    image: imgConstruction,
   },
   {
     id: '02',
@@ -60,7 +57,6 @@ export const SERVICES: Service[] = [
     detail: 'Functional spatial styling, false ceiling details, lighting layouts, and curated finishes for homes and offices.',
     scope: ['Residential Interiors', 'Custom Millwork', 'Lighting & Finishes'],
     icon: Paintbrush,
-    image: imgInterior,
   },
   {
     id: '03',
@@ -71,7 +67,6 @@ export const SERVICES: Service[] = [
     detail: 'Independent engineering oversight, BOQ preparation, and stage-wise site inspections from excavation to handover.',
     scope: ['Site Feasibility', 'Estimation & BOQ', 'Stage Inspections'],
     icon: ClipboardCheck,
-    image: imgAbout,
   },
   {
     id: '04',
@@ -82,7 +77,6 @@ export const SERVICES: Service[] = [
     detail: 'True-to-scale camera flythroughs and lighting studies that eliminate guesswork prior to construction.',
     scope: ['Interior Flythroughs', 'Exterior Previews', 'Lighting Simulation'],
     icon: Box,
-    image: imgInterior,
   },
   {
     id: '05',
@@ -93,7 +87,6 @@ export const SERVICES: Service[] = [
     detail: 'Thoughtful courtyard grading, stone walkways, planting zones, and water-smart outdoor living spaces.',
     scope: ['Garden Planning', 'Hardscape & Paths', 'Outdoor Courts'],
     icon: Trees,
-    image: imgLandscape,
   },
   {
     id: '06',
@@ -104,7 +97,6 @@ export const SERVICES: Service[] = [
     detail: 'Optical and total-station leveling, contour mapping, and precise layout staking before foundation excavation.',
     scope: ['Land Surveying', 'Topographic Mapping', 'Boundary Staking'],
     icon: Map,
-    image: imgSurvey,
   },
   {
     id: '07',
@@ -115,7 +107,6 @@ export const SERVICES: Service[] = [
     detail: 'Detailed front and side elevation studies engineered for climate responsiveness and material longevity.',
     scope: ['Facade Proportions', 'Material Cladding', 'Daylight & Shading'],
     icon: Building,
-    image: imgLandscape,
   },
   {
     id: '08',
@@ -126,7 +117,6 @@ export const SERVICES: Service[] = [
     detail: 'Complete footing, column, beam, and slab reinforcement detailing backed by M.Tech structural expertise.',
     scope: ['RCC Structural Design', 'Load & Seismic Analysis', 'Reinforcement Detailing'],
     icon: Hammer,
-    image: imgStructural,
   },
   {
     id: '09',
@@ -137,7 +127,6 @@ export const SERVICES: Service[] = [
     detail: 'Dimensioned floor plans, working sections, electrical/plumbing layouts, and realistic 3D visual renders.',
     scope: ['2D Working Drawings', '3D Massing Models', 'Approval Blueprints'],
     icon: Layers,
-    image: imgArchitectural,
   },
   {
     id: '10',
@@ -148,7 +137,6 @@ export const SERVICES: Service[] = [
     detail: 'Practical cardinal zoning for entrances, living areas, kitchens, and utilities without compromising structural efficiency.',
     scope: ['Cardinal Alignment', 'Plot & Plan Audits', 'Balanced Zoning'],
     icon: Compass,
-    image: imgVastu,
   },
   {
     id: '11',
@@ -159,6 +147,5 @@ export const SERVICES: Service[] = [
     detail: 'Complete architectural planning for custom homes, apartments, and commercial spaces across Visakhapatnam.',
     scope: ['Concept Design', 'Spatial Planning', 'Concept to Handover'],
     icon: PencilRuler,
-    image: imgArchitectural,
   },
 ];

@@ -1,3 +1,4 @@
+import { serviceImage } from '../data/services';
 import React, { useLayoutEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -20,12 +21,6 @@ import '../styles/AboutPage.css';
 import AboutHero from '../components/about/AboutHero';
 import ParallaxIcons from '../components/ParallaxIcons';
 
-import imgStructural from '../assets/service-structural-design.webp';
-import imgArchitectural from '../assets/service-architectural-planning.webp';
-import imgInterior from '../assets/service-interior-design.webp';
-import imgVastu from '../assets/service-vastu.webp';
-import imgSurvey from '../assets/service-survey-works.webp';
-import imgConstruction from '../assets/service-construction.webp';
 
 import iconHelmet from '../assets/construction-helmet.webp';
 import iconTape from '../assets/construction-measuring-tape.webp';
@@ -61,12 +56,12 @@ const STATS = [
 ];
 
 const SERVICES = [
-  { title: 'Structural Designs', desc: 'Licensed structural engineering, RCC analysis, and consultation for buildings of all types and scales.', icon: Building2, image: imgStructural },
-  { title: 'Architecture & 2D / 3D Designs', desc: 'Creative architectural layouts, 2D floor plans, and 3D designs blending spatial flow with aesthetics.', icon: PencilRuler, image: imgArchitectural },
-  { title: 'Interior Designs & 3D Walkthrough', desc: 'Transform spaces with bespoke interior designs and photorealistic 3D walkthrough visualizations.', icon: Sofa, image: imgInterior },
-  { title: 'Vastu Consultant', desc: 'Harmonize traditional Vastu principles with practical modern structural engineering excellence.', icon: Compass, image: imgVastu },
-  { title: 'Survey Works', desc: 'Precise land surveys, topographic mapping, boundary staking, and comprehensive site planning.', icon: Map, image: imgSurvey },
-  { title: 'Constructions & Civil Consultant', desc: 'End-to-end constructions, civil consultancy, elevations, and quality-assured project execution.', icon: ClipboardCheck, image: imgConstruction },
+  { title: 'Structural Designs', desc: 'Licensed structural engineering, RCC analysis, and consultation for buildings of all types and scales.', icon: Building2, slug: 'structural-designs' },
+  { title: 'Architecture & 2D / 3D Designs', desc: 'Creative architectural layouts, 2D floor plans, and 3D designs blending spatial flow with aesthetics.', icon: PencilRuler, slug: 'architecture' },
+  { title: 'Interior Designs & 3D Walkthrough', desc: 'Transform spaces with bespoke interior designs and photorealistic 3D walkthrough visualizations.', icon: Sofa, slug: 'interior-designs' },
+  { title: 'Vastu Consultant', desc: 'Harmonize traditional Vastu principles with practical modern structural engineering excellence.', icon: Compass, slug: 'vastu-consultant' },
+  { title: 'Survey Works', desc: 'Precise land surveys, topographic mapping, boundary staking, and comprehensive site planning.', icon: Map, slug: 'survey-works' },
+  { title: 'Constructions & Civil Consultant', desc: 'End-to-end constructions, civil consultancy, elevations, and quality-assured project execution.', icon: ClipboardCheck, slug: 'constructions' },
 ];
 
 const REASONS = [
@@ -224,7 +219,7 @@ const About: React.FC = () => {
               return (
                 <li key={s.title} className="ap-service ap-reveal">
                   <div className="ap-service-media">
-                    <img src={s.image} alt="" loading="lazy" decoding="async" />
+                    <img {...serviceImage(s.slug)} sizes="(max-width: 760px) 100vw, 33vw" alt="" loading="lazy" decoding="async" />
                   </div>
                   <div className="ap-service-body">
                     <span className="ap-service-icon" aria-hidden="true"><Icon size={22} strokeWidth={1.75} /></span>

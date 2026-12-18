@@ -2,7 +2,7 @@ import React, { useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ArrowDown, ArrowRight, ArrowUpRight, Check } from 'lucide-react';
-import { SERVICES } from '../data/services';
+import { SERVICES, serviceImage } from '../data/services';
 import ParallaxIcons from '../components/ParallaxIcons';
 import iconTape from '../assets/construction-measuring-tape.webp';
 import iconHelmet from '../assets/construction-helmet.webp';
@@ -137,7 +137,7 @@ const Services: React.FC = () => {
             return (
               <article key={s.id} id={s.slug} className={`sp-card${i % 2 ? ' is-flipped' : ''}`} aria-labelledby={`${s.slug}-title`}>
                 <div className="sp-card-media">
-                  <img src={s.image} alt="" loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />
+                  <img {...serviceImage(s.slug)} sizes="(max-width: 760px) 100vw, 33vw" alt="" loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />
                   <span className="sp-card-badge">{s.id} / {String(SERVICES.length).padStart(2, '0')}</span>
                 </div>
                 <div className="sp-card-body">
