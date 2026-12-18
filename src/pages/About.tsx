@@ -1,38 +1,24 @@
-import { serviceImage } from '../data/services';
 import React, { useLayoutEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
-  Building2,
   Check,
-  ClipboardCheck,
-  Compass,
   Handshake,
   Lightbulb,
-  Map,
-  PencilRuler,
-  Sofa,
   Trophy,
 } from 'lucide-react';
 import '../styles/AboutPage.css';
 import AboutHero from '../components/about/AboutHero';
 import AboutFounder from '../components/about/AboutFounder';
 import CautionTapeSection from '../components/sections/CautionTapeSection';
+import AboutServices from '../components/about/AboutServices';
 import AboutScrollObjects, { type ScrollObject } from '../components/about/AboutScrollObjects';
 
 
-import imgGlasses from '../assets/construction-glasses.webp';
-import imgMegaphone from '../assets/construction-megaphone.webp';
-import imgHammer from '../assets/construction-hammer.webp';
 import imgCones from '../assets/construction-cones.webp';
 import imgHelmet from '../assets/construction-helmet.webp';
 
 /* Scroll-driven props, same motion as the home page's "Who we are" section. */
-const SERVICES_OBJECTS: ScrollObject[] = [
-  { src: imgGlasses, className: 'aso-services-glasses', y: '-70vh', rotation: -35 },
-  { src: imgMegaphone, className: 'aso-services-megaphone', y: '80vh', rotation: -50 },
-  { src: imgHammer, className: 'aso-services-hammer', y: '-90vh', rotation: 40 },
-];
 const CTA_OBJECTS: ScrollObject[] = [
   { src: imgCones, className: 'aso-cta-cones', y: '35vh', rotation: 30 },
   { src: imgHelmet, className: 'aso-cta-helmet', y: '-40vh', rotation: -25 },
@@ -41,15 +27,6 @@ const CTA_OBJECTS: ScrollObject[] = [
 /* Where the CTAs point. */
 const CONTACT_HREF = '/contact';
 const SERVICES_HREF = '/services';
-
-const SERVICES = [
-  { title: 'Structural Designs', desc: 'Licensed structural engineering, RCC analysis, and consultation for buildings of all types and scales.', icon: Building2, slug: 'structural-designs' },
-  { title: 'Architecture & 2D / 3D Designs', desc: 'Creative architectural layouts, 2D floor plans, and 3D designs blending spatial flow with aesthetics.', icon: PencilRuler, slug: 'architecture' },
-  { title: 'Interior Designs & 3D Walkthrough', desc: 'Transform spaces with bespoke interior designs and photorealistic 3D walkthrough visualizations.', icon: Sofa, slug: 'interior-designs' },
-  { title: 'Vastu Consultant', desc: 'Harmonize traditional Vastu principles with practical modern structural engineering excellence.', icon: Compass, slug: 'vastu-consultant' },
-  { title: 'Survey Works', desc: 'Precise land surveys, topographic mapping, boundary staking, and comprehensive site planning.', icon: Map, slug: 'survey-works' },
-  { title: 'Constructions & Civil Consultant', desc: 'End-to-end constructions, civil consultancy, elevations, and quality-assured project execution.', icon: ClipboardCheck, slug: 'constructions' },
-];
 
 const REASONS = [
   { title: 'Proven Expertise', text: 'Two decades of successful project delivery across diverse sectors' },
@@ -74,7 +51,6 @@ const SectionIndex: React.FC<{ num: string; label: string }> = ({ num, label }) 
 
 const About: React.FC = () => {
   const root = useRef<HTMLElement>(null);
-  const expertiseRef = useRef<HTMLElement>(null);
   const ctaRef = useRef<HTMLElement>(null);
 
   useLayoutEffect(() => {
@@ -96,38 +72,8 @@ const About: React.FC = () => {
       {/* same scroll-driven caution tape divider as the home page */}
       <CautionTapeSection />
 
-      {/* ---------- services ---------- */}
-      <section id="expertise" ref={expertiseRef} className="ap-services" aria-labelledby="ap-services-title">
-        <AboutScrollObjects items={SERVICES_OBJECTS} />
-        <div className="ap-container">
-          <div className="ap-section-head">
-            <SectionIndex num="02" label="What we do" />
-            <h2 id="ap-services-title" className="ap-h2 ap-reveal">
-              Comprehensive <em>Engineering Solutions</em>
-            </h2>
-            <p className="ap-lede ap-reveal">From concept to completion, we deliver excellence across all aspects of construction</p>
-          </div>
-
-          <ul className="ap-service-grid">
-            {SERVICES.map((s, i) => {
-              const Icon = s.icon;
-              return (
-                <li key={s.title} className="ap-service ap-reveal">
-                  <div className="ap-service-media">
-                    <img {...serviceImage(s.slug)} sizes="(max-width: 760px) 100vw, 33vw" alt="" loading="lazy" decoding="async" />
-                  </div>
-                  <div className="ap-service-body">
-                    <span className="ap-service-icon" aria-hidden="true"><Icon size={22} strokeWidth={1.75} /></span>
-                    <span className="ap-service-num">{String(i + 1).padStart(2, '0')}</span>
-                    <h3 className="ap-service-title">{s.title}</h3>
-                    <p className="ap-service-desc">{s.desc}</p>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      </section>
+      {/* ---------- 02 what we do: service explorer ---------- */}
+      <AboutServices />
 
       {/* ---------- why choose us ---------- */}
       <section className="ap-why" aria-labelledby="ap-why-title">
