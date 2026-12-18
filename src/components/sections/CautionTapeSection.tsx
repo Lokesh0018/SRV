@@ -5,7 +5,9 @@ import '../../styles/CautionTapeSection.css';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const PANEL_COUNT = 20;
+// Printed legend cycles through these; 21 units = 7 full cycles, enough to cover the track
+const LEGEND = ['Caution', 'SRV Associates', 'Site in progress'];
+const PANEL_COUNT = 21;
 
 const CautionTapeSection: React.FC = () => {
   const root = useRef<HTMLElement>(null);
@@ -106,19 +108,14 @@ const CautionTapeSection: React.FC = () => {
     };
   }, []);
 
+  // Bold barricade print: a chevron stripe block, then a word, repeated.
   const renderBranding = () =>
-    Array.from({ length: PANEL_COUNT }, (_, i) => {
-      const isOutline = i % 2 === 1;
-      return (
-        <div
-          key={i}
-          className={`tape-brand-panel${isOutline ? ' is-outline' : ''}`}
-          aria-hidden="true"
-        >
-          <span className="brand-srv">SRV</span>
-        </div>
-      );
-    });
+    Array.from({ length: PANEL_COUNT }, (_, i) => (
+      <div key={i} className="tape-unit" aria-hidden="true">
+        <span className="tape-chevron" />
+        <span className="tape-word">{LEGEND[i % LEGEND.length]}</span>
+      </div>
+    ));
 
   return (
     <section

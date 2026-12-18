@@ -114,8 +114,12 @@
 
 .ap-services {
   padding-block: clamp(5rem, 12vh, 8rem);
-  background: var(--color-surface);
-  border-block: 1px solid var(--color-border);
+  /* starts on the caution tape's bottom tone (#f2efe9) and eases into white,
+     so 01 → tape → 02 reads as one continuous surface with no seam */
+  background:
+    linear-gradient(180deg, #f2efe9 0, #f5f3ef 6rem, var(--color-surface) clamp(14rem, 30vh, 22rem))
+    var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .ap-section-head { margin-bottom: clamp(2.5rem, 6vh, 4rem); }

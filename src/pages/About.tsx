@@ -17,6 +17,7 @@ import {
 import '../styles/AboutPage.css';
 import AboutHero from '../components/about/AboutHero';
 import AboutFounder from '../components/about/AboutFounder';
+import CautionTapeSection from '../components/sections/CautionTapeSection';
 import AboutScrollObjects, { type ScrollObject } from '../components/about/AboutScrollObjects';
 
 
@@ -91,6 +92,9 @@ const About: React.FC = () => {
       <AboutHero />
 
       <AboutFounder />
+
+      {/* same scroll-driven caution tape divider as the home page */}
+      <CautionTapeSection />
 
       {/* ---------- services ---------- */}
       <section id="expertise" ref={expertiseRef} className="ap-services" aria-labelledby="ap-services-title">
