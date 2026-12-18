@@ -3,13 +3,10 @@ import React, { useLayoutEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
-  ArrowUpRight,
-  BadgeCheck,
   Building2,
   Check,
   ClipboardCheck,
   Compass,
-  GraduationCap,
   Handshake,
   Lightbulb,
   Map,
@@ -19,41 +16,30 @@ import {
 } from 'lucide-react';
 import '../styles/AboutPage.css';
 import AboutHero from '../components/about/AboutHero';
-import ParallaxIcons from '../components/ParallaxIcons';
+import AboutFounder from '../components/about/AboutFounder';
+import AboutScrollObjects, { type ScrollObject } from '../components/about/AboutScrollObjects';
 
 
-import iconHelmet from '../assets/construction-helmet.webp';
-import iconTape from '../assets/construction-measuring-tape.webp';
-import iconCones from '../assets/construction-cones.webp';
-import iconVest from '../assets/construction-vest.webp';
-import iconGlasses from '../assets/construction-glasses.webp';
-import iconMegaphone from '../assets/construction-megaphone.webp';
+import imgGlasses from '../assets/construction-glasses.webp';
+import imgMegaphone from '../assets/construction-megaphone.webp';
+import imgHammer from '../assets/construction-hammer.webp';
+import imgCones from '../assets/construction-cones.webp';
+import imgHelmet from '../assets/construction-helmet.webp';
+
+/* Scroll-driven props, same motion as the home page's "Who we are" section. */
+const SERVICES_OBJECTS: ScrollObject[] = [
+  { src: imgGlasses, className: 'aso-services-glasses', y: '-70vh', rotation: -35 },
+  { src: imgMegaphone, className: 'aso-services-megaphone', y: '80vh', rotation: -50 },
+  { src: imgHammer, className: 'aso-services-hammer', y: '-90vh', rotation: 40 },
+];
+const CTA_OBJECTS: ScrollObject[] = [
+  { src: imgCones, className: 'aso-cta-cones', y: '35vh', rotation: 30 },
+  { src: imgHelmet, className: 'aso-cta-helmet', y: '-40vh', rotation: -25 },
+];
 
 /* Where the CTAs point. */
 const CONTACT_HREF = '/contact';
 const SERVICES_HREF = '/services';
-
-import imgFounder from '../assets/srv-founder.webp';
-
-/* Swap in the founder's portrait (e.g. an import from ../assets) when available. */
-const FOUNDER_PHOTO: string | null = imgFounder;
-
-const EXPERTISE = [
-  'Constructions',
-  'Structural Designs',
-  'Civil Consultant',
-  'Architecture & 2D / 3D',
-  'Interior Designs & 3D Walkthrough',
-  'Landscape & Elevations',
-  'Survey Works',
-  'Vastu Consultant',
-];
-
-const STATS = [
-  { value: '10+', label: 'Years of excellence' },
-  { value: '50+', label: 'Projects delivered' },
-  { value: '100%', label: 'Client satisfaction' },
-];
 
 const SERVICES = [
   { title: 'Structural Designs', desc: 'Licensed structural engineering, RCC analysis, and consultation for buildings of all types and scales.', icon: Building2, slug: 'structural-designs' },
@@ -102,108 +88,13 @@ const About: React.FC = () => {
 
   return (
     <main ref={root} className="about-page">
-      <ParallaxIcons
-        containerRef={root}
-        icons={[
-          { src: iconHelmet, className: 'px-icon-about-1' },
-          { src: iconTape, className: 'px-icon-about-2' },
-          { src: iconCones, className: 'px-icon-about-3' },
-          { src: iconVest, className: 'px-icon-about-4' },
-        ]}
-      />
       <AboutHero />
 
-      {/* ---------- founder ---------- */}
-      <section id="founder" className="ap-founder" aria-labelledby="ap-founder-name">
-        <div className="ap-container ap-founder-grid">
-          <aside className="ap-profile ap-reveal">
-            <div className="ap-portrait">
-              {FOUNDER_PHOTO ? (
-                <img src={FOUNDER_PHOTO} alt="P. Narasimha Murthy, Principal Structural Engineer and Founder of SRV Associates" loading="lazy" decoding="async" />
-              ) : (
-                <div className="ap-portrait-placeholder" role="img" aria-label="P. Narasimha Murthy">
-                  <span className="ap-monogram">PNM</span>
-                </div>
-              )}
-              <span className="ap-portrait-tag">Founder</span>
-            </div>
-
-            <div className="ap-profile-body">
-              <h2 id="ap-founder-name" className="ap-profile-name">P. Narasimha Murthy</h2>
-              <p className="ap-profile-role">Principal Structural Engineer &amp; Founder</p>
-              <p className="ap-profile-fields">Structural Engineering · Construction · Consultancy</p>
-
-              <ul className="ap-badges" aria-label="Credentials">
-                <li><GraduationCap size={18} strokeWidth={1.75} aria-hidden="true" /> M.Tech (Structures)</li>
-                <li><BadgeCheck size={18} strokeWidth={1.75} aria-hidden="true" /> Licensed Engineer</li>
-              </ul>
-
-              <div className="ap-actions">
-                <Link to={CONTACT_HREF} className="ap-btn ap-btn-primary">
-                  Hire Us <ArrowUpRight size={18} strokeWidth={2.25} aria-hidden="true" />
-                </Link>
-                <Link to={SERVICES_HREF} className="ap-btn ap-btn-ghost">
-                  View Services
-                </Link>
-              </div>
-            </div>
-          </aside>
-
-          <div className="ap-founder-copy">
-            <SectionIndex num="01" label="Meet the founder" />
-
-            <ul className="ap-chips ap-reveal" aria-label="Areas of expertise">
-              {EXPERTISE.map((e) => <li key={e}>{e}</li>)}
-            </ul>
-
-            <div className="ap-bio">
-              <p className="ap-bio-lead ap-reveal">
-                With over 20 years of distinguished experience in structural engineering, P. Narasimha Murthy has been
-                the driving force behind SRV Associates' success in the Visakhapatnam region. His expertise spans across
-                residential, commercial, and infrastructure projects, bringing innovative solutions and unwavering
-                commitment to quality.
-              </p>
-              <p className="ap-reveal">
-                As a licensed structural engineer with an M.Tech specialization, he combines technical excellence with a
-                deep understanding of client needs, ensuring every project is delivered with precision, safety, and
-                aesthetic appeal.
-              </p>
-              <p className="ap-reveal">
-                Our comprehensive service portfolio includes constructions, civil consultancy, structural designs,
-                architecture, 2D &amp; 3D designs, interior designs with 3D walkthroughs, landscape &amp; elevations,
-                survey works, and Vastu consultancy across Visakhapatnam.
-              </p>
-            </div>
-
-            <dl className="ap-stats ap-reveal">
-              {STATS.map((s) => (
-                <div key={s.label} className="ap-stat">
-                  <dt>{s.label}</dt>
-                  <dd>{s.value}</dd>
-                </div>
-              ))}
-            </dl>
-
-            <figure className="ap-quote ap-reveal">
-              <blockquote>
-                “Engineering safe, efficient, and elegant structures — balancing innovation with practical execution for
-                every project.”
-              </blockquote>
-              <figcaption>— P. Narasimha Murthy</figcaption>
-            </figure>
-          </div>
-        </div>
-      </section>
+      <AboutFounder />
 
       {/* ---------- services ---------- */}
       <section id="expertise" ref={expertiseRef} className="ap-services" aria-labelledby="ap-services-title">
-        <ParallaxIcons
-          containerRef={expertiseRef}
-          icons={[
-            { src: iconGlasses, className: 'px-icon-expertise-1' },
-            { src: iconMegaphone, className: 'px-icon-expertise-2' },
-          ]}
-        />
+        <AboutScrollObjects items={SERVICES_OBJECTS} />
         <div className="ap-container">
           <div className="ap-section-head">
             <SectionIndex num="02" label="What we do" />
@@ -278,13 +169,7 @@ const About: React.FC = () => {
 
       {/* ---------- CTA ---------- */}
       <section ref={ctaRef} className="ap-cta" aria-labelledby="ap-cta-title">
-        <ParallaxIcons
-          containerRef={ctaRef}
-          icons={[
-            { src: iconHelmet, className: 'px-icon-cta-1' },
-            { src: iconTape, className: 'px-icon-cta-2' },
-          ]}
-        />
+        <AboutScrollObjects items={CTA_OBJECTS} />
         <div className="ap-container">
           <div className="ap-cta-card ap-reveal">
             <div>

@@ -14,7 +14,7 @@
 
 /* ---------- photograph + shading ---------- */
 
-.ah-media { position: absolute; inset: 0; z-index: -1; }
+.ah-media { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
 
 .ah-photo {
   width: 100%;
