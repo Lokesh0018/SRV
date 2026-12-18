@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { SERVICES, serviceImage } from '../../data/services';
 import '../../styles/ServicesSection.css';
@@ -7,14 +7,18 @@ import '../../styles/ServicesSection.css';
 const CYCLE_MS = 3200;
 
 const ServicesSection: React.FC = () => {
+  const navigate = useNavigate();
   const sectionRef = useRef<HTMLElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [inView, setInView] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
-  const [tapExpanded, setTapExpanded] = useState(false);
 
   const active = SERVICES[activeIndex];
   const ActiveIcon = active.icon;
+
+  const inspectOnServices = (slug: string) => {
+    navigate(`/services#${slug}`, { state: { inspectSlug: slug } });
+  };
 
   useEffect(() => {
     const el = sectionRef.current;
@@ -81,10 +85,7 @@ const ServicesSection: React.FC = () => {
         <div
           className="services-showcase"
           onMouseEnter={() => setIsPaused(true)}
-          onMouseLeave={() => {
-            setIsPaused(false);
-            setTapExpanded(false);
-          }}
+          onMouseLeave={() => setIsPaused(false)}
           onFocusCapture={() => setIsPaused(true)}
           onBlurCapture={(e) => {
             if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
@@ -92,13 +93,13 @@ const ServicesSection: React.FC = () => {
             }
           }}
         >
-          {/* Left column: clean photo plate; details appear on image hover/focus */}
+          {/* Left column: clean photo plate; details appear on hover/focus, click opens modal */}
           <article
-            className={`services-stage${tapExpanded ? ' is-expanded' : ''}`}
+            className="services-stage"
             aria-live="polite"
             onClick={(e) => {
               if ((e.target as HTMLElement).closest('a, button')) return;
-              setTapExpanded((v) => !v);
+              inspectOnServices(active.slug);
             }}
           >
             <div className="services-stage-media">
@@ -157,10 +158,14 @@ const ServicesSection: React.FC = () => {
                   </ul>
 
                   <div className="services-stage-actions">
-                    <Link to={`/services#${active.slug}`} className="services-stage-btn">
+                    <button
+                      type="button"
+                      className="services-stage-btn"
+                      onClick={() => inspectOnServices(active.slug)}
+                    >
                       View discipline
                       <ArrowUpRight size={16} strokeWidth={2.25} aria-hidden="true" />
-                    </Link>
+                    </button>
                     <Link to={`/contact?service=${active.slug}`} className="services-stage-ghost">
                       Request quote
                     </Link>
@@ -182,7 +187,10 @@ const ServicesSection: React.FC = () => {
                       type="button"
                       className={`services-row${isActive ? ' is-active' : ''}`}
                       aria-pressed={isActive}
-                      onClick={() => setActiveIndex(idx)}
+                      onClick={() => {
+                        setActiveIndex(idx);
+                        inspectOnServices(s.slug);
+                      }}
                       onMouseEnter={() => setActiveIndex(idx)}
                     >
                       <span className="services-row-num">{s.id}</span>

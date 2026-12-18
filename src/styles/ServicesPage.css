@@ -376,9 +376,12 @@
 
 .sp-deck-stage {
   position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 14;
-  perspective: 1200px;
+  width: 72%;
+  max-width: 440px;
+  margin: 0 auto;
+  aspect-ratio: 16 / 14.5;
+  perspective: 1400px;
+  transform-style: preserve-3d;
 }
 
 .sp-sheet {
@@ -391,135 +394,102 @@
   background: #fdfcfa;
   border: 1px solid rgba(17, 17, 17, 0.16);
   transition:
-    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.48s ease,
+    transform 0.68s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.46s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.46s ease,
     box-shadow 0.55s ease;
   transform-origin: center bottom;
   will-change: transform, opacity;
 }
 
-/* Hidden deeper deck layers waiting cleanly in back */
-.sp-sheet.is-deep {
+/* Hidden deeper deck layers tucked cleanly on each side */
+.sp-sheet.is-deep-left {
   z-index: 1;
-  transform: translate3d(-26px, -22px, -70px) rotate(-4.5deg) scale(0.9);
+  transform: translate3d(-26%, 12px, -95px) rotate(-9.5deg) scale(0.8);
   opacity: 0;
   pointer-events: none;
 }
 
-.sp-sheet.is-back {
-  z-index: 3;
-  transform: translate3d(-18px, -15px, -40px) rotate(-3.2deg) scale(0.94);
-  opacity: 0.72;
-  cursor: pointer;
-  box-shadow: 0 10px 26px -14px rgba(17, 17, 17, 0.18);
+.sp-sheet.is-deep-right {
+  z-index: 1;
+  transform: translate3d(26%, 12px, -95px) rotate(9.5deg) scale(0.8);
+  opacity: 0;
+  pointer-events: none;
 }
 
-.sp-sheet.is-back:hover {
-  transform: translate3d(-25px, -20px, -30px) rotate(-4.2deg) scale(0.955);
-  opacity: 0.92;
+/* Cards entering or exiting the visible fan stay just behind side sheets while fading */
+.sp-sheet.is-edge {
+  z-index: 2;
 }
 
-.sp-sheet.is-mid {
+/* Previous (left) and Next (right) fanned drawing sheets */
+.sp-sheet.is-prev {
   z-index: 4;
-  transform: translate3d(20px, -9px, -20px) rotate(2.8deg) scale(0.972);
-  opacity: 0.9;
+  transform: translate3d(-19%, 10px, -45px) rotate(-6.5deg) scale(0.89);
+  opacity: 0.92;
+  filter: brightness(0.95);
   cursor: pointer;
-  box-shadow: 0 16px 34px -16px rgba(17, 17, 17, 0.22);
+  box-shadow: 0 14px 32px -16px rgba(17, 17, 17, 0.24);
 }
 
-.sp-sheet.is-mid:hover {
-  transform: translate3d(26px, -14px, -10px) rotate(3.8deg) scale(0.985);
-  opacity: 1;
+.sp-sheet.is-next {
+  z-index: 4;
+  transform: translate3d(19%, 10px, -45px) rotate(6.5deg) scale(0.89);
+  opacity: 0.92;
+  filter: brightness(0.95);
+  cursor: pointer;
+  box-shadow: 0 14px 32px -16px rgba(17, 17, 17, 0.24);
+}
+
+/* Outgoing front card tucks cleanly beneath incoming front card and above side edge */
+.sp-sheet.is-leaving-front {
+  z-index: 5;
 }
 
 .sp-sheet.is-front {
-  z-index: 5;
-  transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  z-index: 7;
+  transform: translate3d(0, 0, 24px) rotate(0deg) scale(1);
   opacity: 1;
+  filter: brightness(1);
+  cursor: pointer;
   box-shadow:
     inset 0 0 0 1px rgba(17, 17, 17, 0.06),
     0 28px 58px -24px rgba(17, 17, 17, 0.34);
 }
 
-/* Spread all 3 visible cards cleanly when hovering the center card / deck */
-.sp-deck-stage:hover .sp-sheet.is-back {
-  transform: translate3d(-15%, -14px, -25px) rotate(-7.5deg) scale(0.945);
-  opacity: 0.92;
-  box-shadow: 0 18px 36px -16px rgba(17, 17, 17, 0.24);
+/* Generous 3-card fan-out when hovering the center card / deck */
+.sp-deck-stage:hover .sp-sheet.is-prev {
+  transform: translate3d(-32%, 14px, -22px) rotate(-10.5deg) scale(0.91);
+  opacity: 0.97;
+  filter: brightness(0.98);
+  box-shadow: 0 22px 44px -18px rgba(17, 17, 17, 0.28);
 }
 
-.sp-deck-stage:hover .sp-sheet.is-mid {
-  transform: translate3d(15%, -10px, -10px) rotate(7.5deg) scale(0.965);
-  opacity: 0.96;
-  box-shadow: 0 22px 42px -18px rgba(17, 17, 17, 0.28);
+.sp-deck-stage:hover .sp-sheet.is-next {
+  transform: translate3d(32%, 14px, -22px) rotate(10.5deg) scale(0.91);
+  opacity: 0.97;
+  filter: brightness(0.98);
+  box-shadow: 0 22px 44px -18px rgba(17, 17, 17, 0.28);
 }
 
 .sp-deck-stage:hover .sp-sheet.is-front {
-  transform: translate3d(0, -10px, 28px) rotate(0deg) scale(1.015);
+  transform: translate3d(0, -10px, 38px) rotate(0deg) scale(1.02);
   box-shadow:
     inset 0 0 0 1px rgba(17, 17, 17, 0.08),
     0 36px 72px -26px rgba(17, 17, 17, 0.42);
 }
 
-/* Extra tactile peek when hovering an exposed left/right fanned sheet */
-.sp-deck-stage:hover .sp-sheet.is-back:hover {
-  transform: translate3d(-18%, -22px, -15px) rotate(-8.5deg) scale(0.96);
+/* Extra tactile lift when hovering an exposed left or right fanned sheet */
+.sp-deck-stage:hover .sp-sheet.is-prev:hover {
+  transform: translate3d(-36%, 4px, -4px) rotate(-11.5deg) scale(0.94);
   opacity: 1;
+  filter: brightness(1);
 }
 
-.sp-deck-stage:hover .sp-sheet.is-mid:hover {
-  transform: translate3d(18%, -18px, 0) rotate(8.5deg) scale(0.98);
+.sp-deck-stage:hover .sp-sheet.is-next:hover {
+  transform: translate3d(36%, 4px, -4px) rotate(11.5deg) scale(0.94);
   opacity: 1;
-}
-
-/* Next transition: front sheet pulls sideways & tucks behind the stack */
-.sp-sheet.is-leaving-back {
-  animation: sp-send-to-back 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  pointer-events: none;
-}
-
-/* Prev transition: rear sheet pulls out left & swings forward onto top */
-.sp-sheet.is-coming-forward {
-  animation: sp-bring-to-front 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-@keyframes sp-send-to-back {
-  0% {
-    z-index: 6;
-    opacity: 1;
-    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
-  }
-  42% {
-    z-index: 6;
-    opacity: 0.95;
-    transform: translate3d(34%, -18px, 35px) rotate(6deg) scale(0.95);
-  }
-  43% {
-    z-index: 2;
-  }
-  100% {
-    z-index: 2;
-    opacity: 0;
-    transform: translate3d(-24px, -20px, -65px) rotate(-4deg) scale(0.91);
-  }
-}
-
-@keyframes sp-bring-to-front {
-  0% {
-    z-index: 2;
-    opacity: 0.75;
-    transform: translate3d(-20px, -16px, -45px) rotate(-3.5deg) scale(0.93);
-  }
-  42% {
-    z-index: 6;
-    opacity: 0.98;
-    transform: translate3d(-34%, -18px, 35px) rotate(-5.5deg) scale(0.96);
-  }
-  100% {
-    z-index: 6;
-    opacity: 1;
-    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
-  }
+  filter: brightness(1);
 }
 
 .sp-sheet-media {
@@ -775,57 +745,144 @@
   }
 }
 
-/* ---------- service cards ---------- */
+/* ---------- redesigned service catalog grid + detail modal ----------- */
 
 .sp-list {
-  padding-block: clamp(4rem, 10vh, 7rem);
+  padding-block: clamp(4rem, 9vh, 6.5rem);
   position: relative;
   overflow: hidden;
 }
 
-.sp-list .sp-container {
-  display: flex;
-  flex-direction: column;
-  gap: clamp(1.5rem, 3vw, 2rem);
-}
-
-.sp-card {
+.sp-list-head {
   display: grid;
   grid-template-columns: 1fr;
-  overflow: hidden;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 1.25rem;
-  scroll-margin-top: 6rem;
-  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s ease;
-}
-
-.sp-card:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.08);
-  border-color: rgba(17, 17, 17, 0.15);
+  gap: 1.25rem 3rem;
+  align-items: end;
+  margin-bottom: clamp(2rem, 5vh, 3.25rem);
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid rgba(17, 17, 17, 0.14);
 }
 
 @media (min-width: 900px) {
-  .sp-card {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  .sp-list-head {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr);
   }
+}
 
-  .sp-card.is-flipped .sp-card-media {
-    order: 2;
+.sp-list-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #c4500c;
+  margin-bottom: 0.75rem;
+}
+
+.sp-list-title {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 3.6vw, 3.1rem);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  color: var(--color-ink-strong);
+}
+
+.sp-list-title em {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  color: var(--color-accent);
+}
+
+.sp-list-sub {
+  max-width: 38ch;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: #4a4844;
+}
+
+.sp-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(1.15rem, 2.2vw, 1.65rem);
+}
+
+@media (min-width: 640px) {
+  .sp-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+@media (min-width: 1080px) {
+  .sp-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.sp-card {
+  display: flex;
+  scroll-margin-top: 6rem;
+}
+
+@media (min-width: 640px) {
+  .sp-card.is-featured {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1080px) {
+  .sp-card.is-featured {
+    grid-column: span 2;
+  }
+}
+
+.sp-card-trigger {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 0;
+  text-align: left;
+  font-family: inherit;
+  color: inherit;
+  background: var(--color-surface);
+  border: 1px solid #e3dfd6;
+  border-radius: 1.25rem;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.35s var(--ease-quiet), box-shadow 0.35s var(--ease-quiet), border-color 0.25s ease;
+}
+
+@media (min-width: 720px) {
+  .sp-card.is-featured .sp-card-trigger {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  }
+}
+
+.sp-card-trigger:hover {
+  transform: translateY(-6px);
+  border-color: rgba(17, 17, 17, 0.24);
+  box-shadow: 0 24px 48px -22px rgba(17, 17, 17, 0.16);
+}
+
+.sp-card-trigger:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 4px;
 }
 
 .sp-card-media {
   position: relative;
-  min-height: 16rem;
-  aspect-ratio: 4 / 3;
-  background: #e9e7e2;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #141517;
 }
 
-@media (min-width: 900px) {
-  .sp-card-media {
+@media (min-width: 720px) {
+  .sp-card.is-featured .sp-card-media {
     aspect-ratio: auto;
+    min-height: 100%;
   }
 }
 
@@ -835,136 +892,170 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.6s cubic-bezier(0.2, 1, 0.3, 1);
+  display: block;
+  transition: transform 0.65s var(--ease-quiet);
 }
 
-.sp-card:hover .sp-card-media img {
-  transform: scale(1.05);
+.sp-card-trigger:hover .sp-card-media img {
+  transform: scale(1.06);
 }
 
 .sp-card-badge {
   position: absolute;
-  left: 1rem;
-  top: 1rem;
-  padding: 0.375rem 0.75rem;
+  left: 0.875rem;
+  top: 0.875rem;
+  padding: 0.32rem 0.68rem;
   border-radius: 999px;
-  /* solid enough that a backdrop blur is invisible; skipping it saves a
-     filter pass per card on every scroll frame */
   background: rgba(17, 17, 17, 0.84);
-  color: #fff;
+  color: #ffffff;
   font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.12em;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+}
+
+.sp-card-expand {
+  position: absolute;
+  right: 0.875rem;
+  top: 0.875rem;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--color-ink-strong);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.25s ease, transform 0.25s var(--ease-quiet), background-color 0.2s ease;
+}
+
+.sp-card-trigger:hover .sp-card-expand,
+.sp-card-trigger:focus-visible .sp-card-expand {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.sp-card-expand:hover {
+  background: var(--color-accent);
 }
 
 .sp-card-body {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  padding: clamp(1.75rem, 4vw, 3rem);
+  flex: 1;
+  padding: clamp(1.25rem, 2.5vw, 1.75rem);
+}
+
+.sp-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
 }
 
 .sp-card-icon {
   display: grid;
   place-items: center;
-  width: 3rem;
-  height: 3rem;
-  margin-bottom: 1.25rem;
-  border-radius: 0.75rem;
-  background: var(--color-accent);
-  color: var(--color-ink-strong);
-  transition: background-color 0.3s ease, color 0.3s ease, transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.65rem;
+  background: #f5f2eb;
+  border: 1px solid #e6e1d7;
+  color: #c4500c;
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, transform 0.25s var(--ease-quiet);
 }
 
-.sp-card:hover .sp-card-icon {
-  background: var(--color-ink-strong);
-  color: var(--color-accent);
-  transform: scale(1.1) rotate(5deg);
+.sp-card-trigger:hover .sp-card-icon {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-ink-strong);
+  transform: rotate(-4deg);
+}
+
+.sp-card-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #6b6863;
 }
 
 .sp-card-title {
   font-family: var(--font-display);
-  font-size: clamp(1.625rem, 2.6vw, 2.25rem);
-  font-weight: 600;
-  line-height: 1.1;
+  font-size: clamp(1.25rem, 1.8vw, 1.55rem);
+  font-weight: 700;
+  line-height: 1.15;
   letter-spacing: -0.025em;
   color: var(--color-ink-strong);
 }
 
 .sp-card-desc {
-  margin-top: 1rem;
-  font-size: 1.0625rem;
-  line-height: 1.7;
-  color: #3d3b38;
-}
-
-.sp-card-detail {
-  margin-top: 0.75rem;
-  padding-left: 0.875rem;
-  border-left: 2px solid var(--color-accent);
-  font-size: 0.9875rem;
+  margin-top: 0.6rem;
+  font-size: 0.9375rem;
   line-height: 1.6;
-  color: #55534f;
+  color: #464440;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .sp-card-scope {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 1.5rem;
+  gap: 0.35rem;
+  min-height: 3.5rem;
+  align-content: flex-start;
+  margin-top: 1.1rem;
+  margin-bottom: 1.25rem;
   list-style: none;
 }
 
 .sp-card-scope li {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  padding: 0.4375rem 0.75rem;
+  padding: 0.26rem 0.6rem;
   border-radius: 999px;
   background: var(--color-canvas);
-  border: 1px solid var(--color-border);
-  font-size: 0.875rem;
-  font-weight: 500;
+  border: 1px solid #e6e2d9;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
   color: var(--color-ink-strong);
-}
-
-.sp-card-scope svg {
-  color: var(--color-accent);
 }
 
 .sp-card-link {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  min-height: 44px;
-  margin-top: 1.75rem;
+  gap: 0.45rem;
+  margin-top: auto;
+  padding-top: 1rem;
+  border-top: 1px solid #efece4;
+  width: 100%;
   font-family: var(--font-display);
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-strong);
-  border-bottom: 2px solid var(--color-accent);
-  cursor: pointer;
   transition: color 0.2s ease;
 }
 
 .sp-card-link svg {
-  transition: transform 0.2s var(--ease-quiet);
+  margin-left: auto;
+  color: var(--color-accent);
+  transition: transform 0.22s var(--ease-quiet);
 }
 
-.sp-card-link:hover {
+.sp-card-trigger:hover .sp-card-link {
   color: #c4500c;
 }
 
-.sp-card-link:hover svg {
-  transform: translateX(3px);
+.sp-card-trigger:hover .sp-card-link svg {
+  transform: translateX(4px);
 }
 
-.sp-card-link:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 4px;
-}
+/* Modal styles live in src/styles/ServiceDetailModal.css */
 
 /* ---------- CTA ---------- */
 
@@ -1045,27 +1136,36 @@
   }
 
   .sp-deck-stage {
-    aspect-ratio: 4 / 3.6;
+    width: 76%;
+    aspect-ratio: 4 / 3.7;
   }
 
-  .sp-sheet.is-back {
-    transform: translate3d(-8px, -8px, -30px) rotate(-2deg) scale(0.95);
+  .sp-sheet.is-prev {
+    transform: translate3d(-14%, 8px, -30px) rotate(-5deg) scale(0.9);
   }
 
-  .sp-sheet.is-mid {
-    transform: translate3d(8px, -4px, -15px) rotate(1.8deg) scale(0.975);
+  .sp-sheet.is-next {
+    transform: translate3d(14%, 8px, -30px) rotate(5deg) scale(0.9);
   }
 
-  .sp-deck-stage:hover .sp-sheet.is-back {
-    transform: translate3d(-10%, -8px, -20px) rotate(-4.5deg) scale(0.95);
+  .sp-deck-stage:hover .sp-sheet.is-prev {
+    transform: translate3d(-19%, 10px, -15px) rotate(-7.5deg) scale(0.92);
   }
 
-  .sp-deck-stage:hover .sp-sheet.is-mid {
-    transform: translate3d(10%, -6px, -10px) rotate(4.5deg) scale(0.97);
+  .sp-deck-stage:hover .sp-sheet.is-next {
+    transform: translate3d(19%, 10px, -15px) rotate(7.5deg) scale(0.92);
   }
 
   .sp-deck-stage:hover .sp-sheet.is-front {
-    transform: translate3d(0, -6px, 20px) scale(1.01);
+    transform: translate3d(0, -6px, 24px) scale(1.015);
+  }
+
+  .sp-deck-stage:hover .sp-sheet.is-prev:hover {
+    transform: translate3d(-22%, 6px, -4px) rotate(-8.5deg) scale(0.94);
+  }
+
+  .sp-deck-stage:hover .sp-sheet.is-next:hover {
+    transform: translate3d(22%, 6px, -4px) rotate(8.5deg) scale(0.94);
   }
 
   .sp-readout-desc {

@@ -170,6 +170,7 @@
   color: #ffffff;
   border: 1px solid rgba(17, 17, 17, 0.12);
   box-shadow: 0 24px 52px -28px rgba(17, 17, 17, 0.36);
+  cursor: pointer;
 }
 
 .services-stage-media {
@@ -405,6 +406,7 @@
 }
 
 .services-stage-btn {
+  border: none;
   background: var(--color-accent);
   color: var(--color-ink-strong);
 }

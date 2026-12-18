@@ -1,9 +1,11 @@
-import React, { useLayoutEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import gsap from 'gsap';
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Check } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Maximize2 } from 'lucide-react';
 import { SERVICES, serviceImage } from '../data/services';
 import ParallaxIcons from '../components/ParallaxIcons';
+import ServiceDetailModal from '../components/ServiceDetailModal';
+import { useServiceModal } from '../hooks/useServiceModal';
 import iconTape from '../assets/construction-measuring-tape.webp';
 import iconHelmet from '../assets/construction-helmet.webp';
 import iconCones from '../assets/construction-cones.webp';
@@ -13,34 +15,99 @@ import '../styles/ServicesPage.css';
 
 const CONTACT_HREF = '/contact';
 
-const CYCLE_MS = 3800;
+const CYCLE_MS = 2800;
 
 const Services: React.FC = () => {
+  const location = useLocation();
   const root = useRef<HTMLElement>(null);
+  const heroRef = useRef<HTMLElement>(null);
   const listRef = useRef<HTMLElement>(null);
   const ctaRef = useRef<HTMLElement>(null);
-  const [{ index: activeIndex, prev: prevIndex, dir: slideDir }, setDeckState] = useState<{
+  const scrollOpenTimerRef = useRef<number | null>(null);
+  const handledLocationKeyRef = useRef<string | null>(null);
+  const [{ index: activeIndex, prev: prevIndex }, setDeckState] = useState<{
     index: number;
     prev: number;
-    dir: 'next' | 'prev' | 'idle';
-  }>({ index: 0, prev: 0, dir: 'idle' });
-  const [isPaused, setIsPaused] = useState(false);
+  }>({ index: 0, prev: 0 });
+  const [heroInView, setHeroInView] = useState(true);
+  const [isControlPaused, setIsControlPaused] = useState(false);
+  const {
+    modalIndex,
+    prevModalIndex,
+    modalDir,
+    isModalOpen,
+    openModal,
+    closeModal,
+    stepModal,
+  } = useServiceModal(SERVICES.length);
+
+  const isCyclingPaused = !heroInView || isControlPaused || isModalOpen;
 
   const activeService = SERVICES[activeIndex];
 
-  const selectIndex = (target: number, explicitDir?: 'next' | 'prev') => {
-    setDeckState((s) => {
-      if (target === s.index) return s;
-      const n = SERVICES.length;
-      const fwd = (target - s.index + n) % n;
-      const bwd = (s.index - target + n) % n;
-      return {
-        index: target,
-        prev: s.index,
-        dir: explicitDir ?? (fwd <= bwd ? 'next' : 'prev'),
-      };
+  const selectIndex = useCallback((target: number) => {
+    setDeckState((s) => (target === s.index ? s : { index: target, prev: s.index }));
+  }, []);
+
+  const inspectService = useCallback(
+    (idx: number) => {
+      const target = SERVICES[idx];
+      if (!target) return;
+      selectIndex(idx);
+
+      if (scrollOpenTimerRef.current !== null) {
+        window.clearTimeout(scrollOpenTimerRef.current);
+      }
+
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const cardEl = document.getElementById(target.slug);
+      cardEl?.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'center' });
+
+      scrollOpenTimerRef.current = window.setTimeout(
+        () => {
+          openModal(idx);
+          scrollOpenTimerRef.current = null;
+        },
+        prefersReduced ? 0 : 480,
+      );
+    },
+    [openModal, selectIndex],
+  );
+
+  useEffect(() => {
+    return () => {
+      if (scrollOpenTimerRef.current !== null) {
+        window.clearTimeout(scrollOpenTimerRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    const state = location.state as { inspectSlug?: string } | null;
+    const inspectSlug = state?.inspectSlug;
+    const hashSlug = location.hash ? location.hash.slice(1) : '';
+    const targetSlug = inspectSlug || hashSlug;
+    if (!targetSlug) return;
+    if (handledLocationKeyRef.current === location.key) return;
+
+    const idx = SERVICES.findIndex((s) => s.slug === targetSlug);
+    if (idx === -1) return;
+
+    const rafId = window.requestAnimationFrame(() => {
+      handledLocationKeyRef.current = location.key;
+      if (inspectSlug) {
+        inspectService(idx);
+      } else {
+        selectIndex(idx);
+        const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        document
+          .getElementById(targetSlug)
+          ?.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'center' });
+      }
     });
-  };
+
+    return () => window.cancelAnimationFrame(rafId);
+  }, [location.key, location.hash, location.state, inspectService, selectIndex]);
 
   const step = (delta: number) => {
     setDeckState((s) => {
@@ -48,27 +115,37 @@ const Services: React.FC = () => {
       return {
         index: (s.index + delta + n) % n,
         prev: s.index,
-        dir: delta >= 0 ? 'next' : 'prev',
       };
     });
   };
 
-  React.useEffect(() => {
-    if (isPaused) return;
+  useEffect(() => {
+    const el = heroRef.current;
+    if (!el || !('IntersectionObserver' in window)) return;
+
+    const io = new IntersectionObserver(
+      ([entry]) => setHeroInView(entry.isIntersecting),
+      { threshold: 0.15 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (isCyclingPaused) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const interval = window.setInterval(() => {
       setDeckState((s) => ({
         index: (s.index + 1) % SERVICES.length,
         prev: s.index,
-        dir: 'next',
       }));
     }, CYCLE_MS);
     return () => window.clearInterval(interval);
-  }, [isPaused]);
+  }, [isCyclingPaused]);
 
   useLayoutEffect(() => {
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     const prevTitle = document.title;
     document.title = 'Services | SRV Associates';
 
@@ -92,20 +169,10 @@ const Services: React.FC = () => {
   return (
     <main ref={root} className="services-page">
       {/* ---------- option 2 hero: structural drafting table + layered sheet stack ---------- */}
-      <section className="sp-hero" aria-labelledby="sp-title">
+      <section ref={heroRef} className="sp-hero" aria-labelledby="sp-title">
         <div className="sp-hero-grid" aria-hidden="true" />
 
-        <div
-          className="sp-container sp-table-wrap"
-          onMouseEnter={() => setIsPaused(true)}
-          onMouseLeave={() => setIsPaused(false)}
-          onFocusCapture={() => setIsPaused(true)}
-          onBlurCapture={(e) => {
-            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
-              setIsPaused(false);
-            }
-          }}
-        >
+        <div className="sp-container sp-table-wrap">
           {/* Drafting Ruler Datum Strip */}
           <div className="sp-ruler" aria-hidden="true">
             <span className="sp-ruler-ticks" />
@@ -125,10 +192,15 @@ const Services: React.FC = () => {
                 Eleven disciplines. <em>Engineered on one sheet.</em>
               </h1>
 
-              <div className="sp-sheet-readout" aria-live="polite">
+              <div
+                className="sp-sheet-readout"
+                aria-live="polite"
+                onMouseEnter={() => setIsControlPaused(true)}
+                onMouseLeave={() => setIsControlPaused(false)}
+              >
                 <div className="sp-readout-bar">
                   <span className="sp-readout-id">
-                    <span className={`sp-readout-dot${isPaused ? ' is-paused' : ''}`} aria-hidden="true" />
+                    <span className={`sp-readout-dot${isCyclingPaused ? ' is-paused' : ''}`} aria-hidden="true" />
                     SHEET {activeService.id} / {String(SERVICES.length).padStart(2, '0')}
                   </span>
                   <span className="sp-readout-name">{activeService.title}</span>
@@ -156,7 +228,7 @@ const Services: React.FC = () => {
 
                 <span
                   key={`prog-${activeService.id}`}
-                  className={`sp-readout-progress${isPaused ? ' is-paused' : ''}`}
+                  className={`sp-readout-progress${isCyclingPaused ? ' is-paused' : ''}`}
                   style={{ ['--sp-cycle-ms' as string]: `${CYCLE_MS}ms` }}
                   aria-hidden="true"
                 />
@@ -181,41 +253,49 @@ const Services: React.FC = () => {
               <div className="sp-deck-stage">
                 {SERVICES.map((sheet, idx) => {
                   const n = SERVICES.length;
-                  const rel = (idx - activeIndex + n) % n;
+                  const rawRel = (idx - activeIndex + n) % n;
+                  const delta = rawRel > n / 2 ? rawRel - n : rawRel;
                   const SheetIcon = sheet.icon;
                   const img = serviceImage(sheet.slug);
 
-                  const isFront = rel === 0;
-                  const isMid = rel === 1;
-                  const isBack = rel === 2;
-                  const hasChanged = prevIndex !== activeIndex;
-                  const isLeavingBack =
-                    hasChanged &&
-                    idx === prevIndex &&
-                    (slideDir === 'next' || rel > 2);
-                  const isComingForward =
-                    hasChanged && slideDir === 'prev' && isFront;
+                  const isFront = delta === 0;
+                  const isPrev = delta === -1;
+                  const isNext = delta === 1;
+                  const isSide = isPrev || isNext;
+                  const isEdge = delta === -2 || delta === 2;
+                  const isLeavingFront = prevIndex !== activeIndex && idx === prevIndex && isSide;
 
                   const depthClass = isFront
                     ? 'is-front'
-                    : isMid
-                      ? 'is-mid'
-                      : isBack
-                        ? 'is-back'
-                        : 'is-deep';
+                    : isPrev
+                      ? 'is-prev'
+                      : isNext
+                        ? 'is-next'
+                        : delta < 0
+                          ? 'is-deep-left'
+                          : 'is-deep-right';
 
-                  const animClass = isLeavingBack
-                    ? 'is-leaving-back'
-                    : isComingForward
-                      ? 'is-coming-forward'
-                      : '';
+                  const transitionFlags = [
+                    isEdge ? 'is-edge' : '',
+                    isLeavingFront ? 'is-leaving-front' : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' ');
 
                   return (
                     <article
                       key={sheet.slug}
-                      className={`sp-sheet ${depthClass}${animClass ? ` ${animClass}` : ''}`}
+                      className={`sp-sheet ${depthClass}${transitionFlags ? ` ${transitionFlags}` : ''}`}
                       aria-hidden={!isFront}
-                      onClick={!isFront && rel <= 2 ? () => selectIndex(idx, 'next') : undefined}
+                      onClick={
+                        isFront
+                          ? () => inspectService(idx)
+                          : isPrev
+                            ? () => step(-1)
+                            : isNext
+                              ? () => step(1)
+                              : undefined
+                      }
                     >
                       <div className="sp-sheet-media">
                         <img
@@ -223,15 +303,15 @@ const Services: React.FC = () => {
                           srcSet={isFront ? img.srcSet : undefined}
                           sizes="(max-width: 960px) 100vw, 44vw"
                           alt={isFront ? sheet.title : ''}
-                          loading={rel <= 3 || isLeavingBack ? 'eager' : 'lazy'}
+                          loading={Math.abs(delta) <= 2 ? 'eager' : 'lazy'}
                           decoding="async"
                           className="sp-sheet-img"
                         />
                         <div className="sp-sheet-scrim" aria-hidden="true" />
 
-                        {isFront && (
-                          <div className="sp-sheet-top">
-                            <span className="sp-sheet-stamp">DWG · {sheet.id}</span>
+                        <div className="sp-sheet-top">
+                          <span className="sp-sheet-stamp">DWG · {sheet.id}</span>
+                          {isFront && (
                             <div className="sp-sheet-controls">
                               <button
                                 type="button"
@@ -249,9 +329,17 @@ const Services: React.FC = () => {
                               >
                                 <ArrowRight size={16} strokeWidth={2} aria-hidden="true" />
                               </button>
+                              <button
+                                type="button"
+                                className="sp-sheet-step"
+                                onClick={(e) => { e.stopPropagation(); inspectService(idx); }}
+                                aria-label={`Inspect ${sheet.title} details`}
+                              >
+                                <Maximize2 size={15} strokeWidth={2} aria-hidden="true" />
+                              </button>
                             </div>
-                          </div>
-                        )}
+                          )}
+                        </div>
                       </div>
 
                       {/* Architectural Paper Title Block */}
@@ -281,7 +369,17 @@ const Services: React.FC = () => {
               <span>SHEET RAIL</span>
               <span>01—{String(SERVICES.length).padStart(2, '0')}</span>
             </div>
-            <ol className="sp-rail-list">
+            <ol
+              className="sp-rail-list"
+              onMouseEnter={() => setIsControlPaused(true)}
+              onMouseLeave={() => setIsControlPaused(false)}
+              onFocusCapture={() => setIsControlPaused(true)}
+              onBlurCapture={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                  setIsControlPaused(false);
+                }
+              }}
+            >
               {SERVICES.map((s, idx) => {
                 const Icon = s.icon;
                 const isActive = idx === activeIndex;
@@ -290,13 +388,18 @@ const Services: React.FC = () => {
                     key={s.id}
                     className="sp-rail-item"
                     onMouseEnter={() => selectIndex(idx)}
-                    onFocus={() => selectIndex(idx)}
                   >
-                    <a href={`#${s.slug}`} className={`sp-rail-pill${isActive ? ' is-active' : ''}`}>
+                    <button
+                      type="button"
+                      className={`sp-rail-pill${isActive ? ' is-active' : ''}`}
+                      onFocus={() => selectIndex(idx)}
+                      onClick={() => inspectService(idx)}
+                      aria-label={`Inspect ${s.title} details`}
+                    >
                       <span className="sp-rail-num">{s.id}</span>
                       <Icon size={14} strokeWidth={1.9} aria-hidden="true" />
                       <span className="sp-rail-name">{s.short}</span>
-                    </a>
+                    </button>
                   </li>
                 );
               })}
@@ -305,8 +408,8 @@ const Services: React.FC = () => {
         </div>
       </section>
 
-      {/* ---------- individual service cards ---------- */}
-      <section ref={listRef} className="sp-list" aria-label="Service details">
+      {/* ---------- architectural service catalog grid ---------- */}
+      <section ref={listRef} className="sp-list" aria-label="Service specifications">
         <ParallaxIcons
           containerRef={listRef}
           icons={[
@@ -318,31 +421,80 @@ const Services: React.FC = () => {
           ]}
         />
         <div className="sp-container">
-          {SERVICES.map((s, i) => {
-            const Icon = s.icon;
-            return (
-              <article key={s.id} id={s.slug} className={`sp-card${i % 2 ? ' is-flipped' : ''}`} aria-labelledby={`${s.slug}-title`}>
-                <div className="sp-card-media">
-                  <img {...serviceImage(s.slug)} sizes="(max-width: 760px) 100vw, 33vw" alt="" loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />
-                  <span className="sp-card-badge">{s.id} / {String(SERVICES.length).padStart(2, '0')}</span>
-                </div>
-                <div className="sp-card-body">
-                  <span className="sp-card-icon" aria-hidden="true"><Icon size={24} strokeWidth={1.75} /></span>
-                  <h2 id={`${s.slug}-title`} className="sp-card-title">{s.title}</h2>
-                  <p className="sp-card-desc">{s.desc}</p>
-                  {s.detail && <p className="sp-card-detail">{s.detail}</p>}
-                  <ul className="sp-card-scope" aria-label={`${s.title} scope`}>
-                    {s.scope.map((item) => (
-                      <li key={item}><Check size={16} strokeWidth={2.5} aria-hidden="true" />{item}</li>
-                    ))}
-                  </ul>
-                  <Link to={`${CONTACT_HREF}?service=${s.slug}`} className="sp-card-link">
-                    Discuss your project <ArrowRight size={16} strokeWidth={2.25} aria-hidden="true" />
-                  </Link>
-                </div>
-              </article>
-            );
-          })}
+          <header className="sp-list-head">
+            <div>
+              <p className="sp-list-eyebrow">Discipline Directory · 01—{String(SERVICES.length).padStart(2, '0')}</p>
+              <h2 className="sp-list-title">
+                Inspect every <em>discipline sheet.</em>
+              </h2>
+            </div>
+            <p className="sp-list-sub">
+              Click any discipline card to open its full engineering brief, deliverables checklist,
+              and project consultation link.
+            </p>
+          </header>
+
+          <div className="sp-grid">
+            {SERVICES.map((s, i) => {
+              const Icon = s.icon;
+              const isFeatured = i === 0;
+              return (
+                <article
+                  key={s.id}
+                  id={s.slug}
+                  className={`sp-card${isFeatured ? ' is-featured' : ''}`}
+                  aria-labelledby={`${s.slug}-title`}
+                >
+                  <button
+                    type="button"
+                    className="sp-card-trigger"
+                    onClick={() => openModal(i)}
+                    aria-label={`Inspect ${s.title} details`}
+                  >
+                    <div className="sp-card-media">
+                      <img
+                        {...serviceImage(s.slug)}
+                        sizes={isFeatured ? '(max-width: 900px) 100vw, 45vw' : '(max-width: 760px) 100vw, 33vw'}
+                        alt=""
+                        loading={i < 3 ? 'eager' : 'lazy'}
+                        decoding="async"
+                      />
+                      <span className="sp-card-badge">
+                        {s.id} / {String(SERVICES.length).padStart(2, '0')}
+                      </span>
+                      <span className="sp-card-expand" aria-hidden="true">
+                        <Maximize2 size={15} strokeWidth={2} />
+                      </span>
+                    </div>
+
+                    <div className="sp-card-body">
+                      <div className="sp-card-top">
+                        <span className="sp-card-icon" aria-hidden="true">
+                          <Icon size={20} strokeWidth={1.85} />
+                        </span>
+                        <span className="sp-card-kicker">{s.scope[0]}</span>
+                      </div>
+
+                      <h3 id={`${s.slug}-title`} className="sp-card-title">
+                        {s.title}
+                      </h3>
+                      <p className="sp-card-desc">{s.desc}</p>
+
+                      <ul className="sp-card-scope" aria-hidden="true">
+                        {s.scope.map((item) => (
+                          <li key={item}>{item}</li>
+                        ))}
+                      </ul>
+
+                      <span className="sp-card-link">
+                        Inspect specification <ArrowRight size={15} strokeWidth={2.25} aria-hidden="true" />
+                      </span>
+                    </div>
+                  </button>
+                </article>
+              );
+            })}
+          </div>
         </div>
       </section>
 
@@ -367,6 +519,15 @@ const Services: React.FC = () => {
           </div>
         </div>
       </section>
+
+      <ServiceDetailModal
+        modalIndex={modalIndex}
+        prevModalIndex={prevModalIndex}
+        modalDir={modalDir}
+        onClose={closeModal}
+        onStep={stepModal}
+        contactHref={CONTACT_HREF}
+      />
     </main>
   );
 };
