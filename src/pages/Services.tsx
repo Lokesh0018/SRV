@@ -59,14 +59,14 @@ const Services: React.FC = () => {
 
   return (
     <main ref={root} className="services-page">
-      {/* ---------- hero: all seven disciplines at a glance ---------- */}
+      {/* ---------- hero: all eleven disciplines at a glance ---------- */}
       <section className="sp-hero" aria-labelledby="sp-title">
         <div className="sp-hero-grid" aria-hidden="true" />
         <div className="sp-container sp-hero-inner">
           <div className="sp-hero-head">
             <p className="sp-eyebrow">Our Services</p>
             <h1 id="sp-title" className="sp-title">
-              Seven disciplines. <em>One integrated practice.</em>
+              Eleven disciplines. <em>One integrated practice.</em>
             </h1>
           </div>
 
@@ -85,13 +85,12 @@ const Services: React.FC = () => {
               </a>
             </div>
             <dl className="sp-facts">
-              <div><dt>Disciplines</dt><dd>07</dd></div>
+              <div><dt>Disciplines</dt><dd>{SERVICES.length}</dd></div>
               <div><dt>Scope</dt><dd>Concept → Completion</dd></div>
               <div><dt>Based in</dt><dd>Visakhapatnam</dd></div>
             </dl>
           </div>
 
-          {/* One solid "7": 01–03 are cells of the bar, 04–07 slices of the slanted stem */}
           <div className="sp-seven" role="navigation" aria-label="Jump to a service">
             <ol className="sp-cells">
               {SERVICES.map((s, idx) => {
@@ -139,7 +138,7 @@ const Services: React.FC = () => {
               <article key={s.id} id={s.slug} className={`sp-card${i % 2 ? ' is-flipped' : ''}`} aria-labelledby={`${s.slug}-title`}>
                 <div className="sp-card-media">
                   <img src={s.image} alt="" loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />
-                  <span className="sp-card-badge">{s.id} / 07</span>
+                  <span className="sp-card-badge">{s.id} / {String(SERVICES.length).padStart(2, '0')}</span>
                 </div>
                 <div className="sp-card-body">
                   <span className="sp-card-icon" aria-hidden="true"><Icon size={24} strokeWidth={1.75} /></span>

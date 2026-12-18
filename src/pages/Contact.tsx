@@ -229,7 +229,16 @@ const Contact: React.FC = () => {
               <div className="cp-detail">
                 <span className="cp-detail-icon" aria-hidden="true"><MapPin size={20} strokeWidth={1.75} /></span>
                 <div>
-                  <h3 className="cp-detail-label">Registered office</h3>
+                  <h3 className="cp-detail-label">Office</h3>
+                  <address className="cp-detail-value">
+                    {CONTACT.officeLines.map((l) => <span key={l}>{l}</span>)}
+                  </address>
+                </div>
+              </div>
+              <div className="cp-detail">
+                <span className="cp-detail-icon" aria-hidden="true"><MapPin size={20} strokeWidth={1.75} /></span>
+                <div>
+                  <h3 className="cp-detail-label">Arilova Location</h3>
                   <address className="cp-detail-value">
                     {CONTACT.addressLines.map((l) => <span key={l}>{l}</span>)}
                   </address>

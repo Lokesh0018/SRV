@@ -8,13 +8,15 @@ import '../../styles/MarqueeSection.css';
  */
 
 const ITEMS: ReadonlyArray<{ label: string; accent?: boolean }> = [
-  { label: 'Structural Engineering' },
-  { label: 'Architectural Design' },
-  { label: 'Construction Management' },
-  { label: 'Site Surveying' },
-  { label: 'Interiors' },
-  { label: '15+ Years', accent: true },
-  { label: '100+ Projects', accent: true },
+  { label: 'Constructions' },
+  { label: 'Structural Designs' },
+  { label: 'Civil Consultant' },
+  { label: 'Architecture & 2D / 3D' },
+  { label: 'Interior Designs & 3D Walkthrough' },
+  { label: 'Landscape & Elevations' },
+  { label: 'Survey Works' },
+  { label: 'Vastu Consultant' },
+  { label: '20+ Years', accent: true },
   { label: 'Based in Vizag', accent: true },
 ];
 

@@ -102,7 +102,7 @@ const Gallery: React.FC = () => {
             </div>
             <div>
               <dt>Disciplines</dt>
-              <dd>07 Integrated</dd>
+              <dd>11 Integrated</dd>
             </div>
             <div>
               <dt>Practice Base</dt>

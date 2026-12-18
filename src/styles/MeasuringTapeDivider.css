@@ -1,0 +1,211 @@
+/* =====================================================================
+   Full-Width Detailed Contractor Measuring-Tape Divider
+   Side-profile SRV 8m housing anchored on the left screen edge whose
+   steel exit jaws (y=50..76 of viewBox 112x88) feed seamlessly into
+   the dual-scale steel blade unrolling edge-to-edge on scroll.
+   ===================================================================== */
+
+.mtd-divider {
+  position: relative;
+  z-index: calc(var(--z-content) + 2);
+  width: 100%;
+  margin-block: clamp(-2.75rem, -3.2vw, -2rem);
+  padding-block: 0.25rem;
+  background: transparent;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.mtd-stage {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  height: clamp(72px, 7.2vw, 94px);
+}
+
+/* ---------- left screen-edge housing (112x88 aspect) ---------- */
+
+.mtd-housing {
+  position: relative;
+  z-index: 3;
+  flex: none;
+  height: 100%;
+  aspect-ratio: 112 / 88;
+  margin-left: clamp(0.125rem, 0.5vw, 0.5rem);
+}
+
+.mtd-housing-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.mtd-spool-dial {
+  transform-box: view-box;
+  transform-origin: 52px 46px;
+  will-change: transform;
+}
+
+/* ---------- steel blade locked to y=50..76 (top: 56.818%, height: 29.545%) ---------- */
+
+.mtd-blade-clip {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  margin-left: -10px;
+  overflow: hidden;
+}
+
+.mtd-blade-track {
+  position: relative;
+  top: 56.8182%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 29.5455%;
+  padding: 0 24px 0 18px;
+  border-top: 1px solid rgba(17, 17, 17, 0.48);
+  border-bottom: 1px solid rgba(17, 17, 17, 0.55);
+  background:
+    /* top edge: 1mm minor ticks counting left from 0 at the right hook */
+    repeating-linear-gradient(
+      -90deg,
+      rgba(17, 17, 17, 0.52) 0 1px,
+      transparent 1px 4px
+    ) 100% 0 / 100% 4px no-repeat,
+    /* top edge: 5mm medium ticks */
+    repeating-linear-gradient(
+      -90deg,
+      rgba(17, 17, 17, 0.78) 0 1px,
+      transparent 1px 20px
+    ) 100% 0 / 100% 7px no-repeat,
+    /* top edge: 1cm major ticks */
+    repeating-linear-gradient(
+      -90deg,
+      #111111 0 1.5px,
+      transparent 1.5px 40px
+    ) 100% 0 / 100% 10px no-repeat,
+    /* bottom edge: secondary fine ticks */
+    repeating-linear-gradient(
+      -90deg,
+      rgba(17, 17, 17, 0.42) 0 1px,
+      transparent 1px 8px
+    ) 100% 100% / 100% 3.5px no-repeat,
+    /* bottom edge: major stud/interval ticks */
+    repeating-linear-gradient(
+      -90deg,
+      rgba(17, 17, 17, 0.7) 0 1.5px,
+      transparent 1.5px 32px
+    ) 100% 100% / 100% 6px no-repeat,
+    /* curved steel concave specular sheen */
+    linear-gradient(
+      to bottom,
+      #dfb20a 0%,
+      #ffe866 28%,
+      #f6ca17 58%,
+      #d6a706 100%
+    );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 6px 14px -4px rgba(17, 17, 17, 0.32);
+  will-change: transform;
+}
+
+.mtd-blade-marks {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 1;
+  padding-top: 3px;
+  padding-right: 0.75rem;
+}
+
+.mtd-cm {
+  font-family: var(--font-mono);
+  font-size: clamp(0.5625rem, 0.72vw, 0.6875rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: #141414;
+}
+
+.mtd-cm.is-major {
+  color: #b91c1c;
+}
+
+.mtd-blade-spec {
+  font-family: var(--font-mono);
+  font-size: 0.5rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: rgba(17, 17, 17, 0.55);
+  margin-right: 1.25rem;
+  padding-top: 2px;
+  white-space: nowrap;
+}
+
+.mtd-blade-unit {
+  font-family: var(--font-mono);
+  font-size: 0.5625rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #b91c1c;
+  padding-top: 2px;
+  margin-right: 8px;
+}
+
+/* ---------- 3-rivet stainless-steel floating end-hook ---------- */
+
+.mtd-hook-plate {
+  position: absolute;
+  right: 4px;
+  top: 1px;
+  bottom: 1px;
+  width: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  padding-inline: 2px;
+  background: linear-gradient(to bottom, #6b7280, #374151 55%, #1f2937);
+  border-left: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: -1px 0 3px rgba(17, 17, 17, 0.25);
+}
+
+.mtd-rivet {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #f4f4f5, #71717a);
+  box-shadow: 0 0 0 0.5px rgba(17, 17, 17, 0.5);
+}
+
+.mtd-hook-claw {
+  position: absolute;
+  right: 0;
+  top: -2px;
+  bottom: -5px;
+  width: 5px;
+  background: linear-gradient(to bottom, #4b5563, #181a1d);
+  border-radius: 0 1px 1px 0;
+  border-left: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: -2px 3px 6px rgba(17, 17, 17, 0.38);
+}
+
+@media (max-width: 768px) {
+  .mtd-blade-spec {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mtd-blade-track,
+  .mtd-spool-dial {
+    transform: none !important;
+    will-change: auto;
+  }
+}

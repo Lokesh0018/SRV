@@ -90,6 +90,11 @@ const ServicesSection: React.FC = () => {
                 <div className="service-item-desc-wrapper">
                   <div className="service-item-desc-inner">
                     <p className="service-item-desc">{s.desc}</p>
+                    <ul className="service-item-tags" aria-label={`${s.title} offerings`}>
+                      {s.scope.map((tag) => (
+                        <li key={tag}>{tag}</li>
+                      ))}
+                    </ul>
                   </div>
                 </div>
               </div>

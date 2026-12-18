@@ -8,6 +8,7 @@ import IdeaSection from '../components/sections/IdeaSection';
 import CautionTapeSection from '../components/sections/CautionTapeSection';
 import AboutSection from '../components/sections/AboutSection';
 import ServicesSection from '../components/sections/ServicesSection';
+import MeasuringTapeDivider from '../components/sections/MeasuringTapeDivider';
 import ContactSection from '../components/sections/ContactSection';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -74,6 +75,7 @@ const Home: React.FC = () => {
       <IdeaSection />
       <CautionTapeSection />
       <ServicesSection />
+      <MeasuringTapeDivider />
       <ContactSection />
     </main>
   );

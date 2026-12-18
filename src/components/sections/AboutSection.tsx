@@ -15,7 +15,7 @@ gsap.registerPlugin(ScrollTrigger);
 const stats = [
   { value: '15+', label: 'Years in practice' },
   { value: '120+', label: 'Projects delivered' },
-  { value: '7', label: 'Integrated disciplines' }
+  { value: '11', label: 'Integrated disciplines' }
 ];
 
 const principles = [

@@ -92,23 +92,18 @@
 @media (min-width: 1000px) {
   .sp-hero-inner {
     --hero-gap: clamp(2.5rem, 5vw, 4.5rem);
-    container-type: inline-size;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
     grid-template-areas: 'head seven' 'copy seven';
     column-gap: var(--hero-gap);
     row-gap: clamp(2rem, 4vh, 3rem);
+    align-items: start;
   }
-  .sp-hero-head { 
-    grid-area: head; 
-    /* make room for the 7's top row, which overhangs its column by 32% of the 7's width + 2 gaps */
-    padding-right: calc(0.32 * (100cqw - var(--hero-gap)) * 0.425 + 8px - var(--hero-gap) + 2rem);
+  .sp-hero-head {
+    grid-area: head;
   }
   .sp-hero-copy { grid-area: copy; align-self: start; }
-  /* the top row starts --bar-h − --slice-h (≈ 8.6% of the box width) below the box top; reclaim that space */
-  .sp-seven { grid-area: seven; margin-top: -8.6%; }
-  /* the copy column is narrow beside the 7: stack the two buttons as an even pair */
+  .sp-seven { grid-area: seven; }
   .sp-hero .sp-hero-actions { flex-direction: column; align-items: stretch; max-width: 20rem; }
-  /* the heading now shares the row with the 7's overhang, scale down slightly so it flows well */
   .sp-hero .sp-title { font-size: clamp(2.5rem, 4vw, 4rem); }
 }
 
@@ -171,104 +166,63 @@
   color: var(--color-ink-strong);
 }
 
-/* ---------- the "7" ----------
-   A single solid charcoal numeral. The bar is three rectangular cells; the stem is
-   one slanted band cut into four parallelogram slices. Each slice is offset left by
-   exactly its own skew, so the slanted edges line up into one continuous stroke. */
+/* ---------- 11-service architectural jump matrix ---------- */
 
 .sp-seven {
-  --bar-h: 26%;      /* bar height, of the numeral's height */
-  --g: 4px;          /* hairline gap between cells */
-  --stem-w: 52%;     /* width of each stem slice box */
-  --step: 12%;       /* horizontal shift per slice (= slant per slice) */
-  --skew: 23.077%;   /* --step as a share of --stem-w (12 / 52), for clip-path */
   position: relative;
   width: 100%;
-  aspect-ratio: 1 / 1;
+  isolation: isolate;
 }
 
 .sp-cells {
-  position: absolute;
-  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.625rem;
   list-style: none;
-  filter:
-    drop-shadow(12px 12px 0 rgba(243, 106, 22, 0.2))
-    drop-shadow(0 22px 26px rgba(17, 17, 17, 0.16));
+  filter: drop-shadow(0 18px 26px rgba(17, 17, 17, 0.12));
 }
 
-/* soft warm glow behind the numeral so it sits in light, not on a flat page */
-.sp-seven { isolation: isolate; }
+/* soft warm glow behind the matrix */
 .sp-seven::before {
   content: '';
   position: absolute;
   z-index: -1;
-  left: 10%;
-  top: 0;
+  left: 5%;
+  top: -5%;
   width: 90%;
-  height: 100%;
+  height: 110%;
   border-radius: 50%;
-  /* already soft at the edges; a blur filter on top added cost, not softness */
   background: radial-gradient(closest-side, rgba(243, 106, 22, 0.16), rgba(243, 106, 22, 0.05) 70%, transparent);
   pointer-events: none;
 }
 
 .sp-cell-item {
-  position: absolute;
-  --slice-h: calc((100% - var(--bar-h) - 4 * var(--g)) / 4);
+  position: relative;
+  min-width: 0;
 }
 
-/* bar: 01–03 — same box as the stem cells (--stem-w × --slice-h), so all seven match.
-   03 sits directly above 04; 02 and 01 tile leftwards along the slant, each offset by
-   (--stem-w − --step + --g). The row's bottom stays at --bar-h, so the stem is unchanged.
-   The row therefore overhangs the box on the left by 3×52% − 2×12% − 100% = 32% (+ 2 gaps). */
-.sp-cell-item:nth-child(-n + 3) {
-  top: calc(var(--bar-h) - var(--slice-h));
-  width: var(--stem-w);
-  height: var(--slice-h);
+.sp-cell-item:last-child {
+  grid-column: 1 / -1;
 }
-.sp-cell-item:nth-child(3) { left: calc(100% - var(--stem-w)); }
-.sp-cell-item:nth-child(2) { left: calc(100% - 2 * var(--stem-w) + var(--step) - var(--g)); }
-.sp-cell-item:nth-child(1) { left: calc(100% - 3 * var(--stem-w) + 2 * var(--step) - 2 * var(--g)); }
-
-/* stem: 04–07 */
-.sp-cell-item:nth-child(n + 4) {
-  --k: 1;
-  top: calc(var(--bar-h) + var(--g) + (var(--k) - 1) * (var(--slice-h) + var(--g)));
-  left: calc(100% - var(--stem-w) - var(--k) * var(--step));
-  width: var(--stem-w);
-  height: var(--slice-h);
-}
-.sp-cell-item:nth-child(5) { --k: 2; }
-.sp-cell-item:nth-child(6) { --k: 3; }
-.sp-cell-item:nth-child(7) { --k: 4; }
-
-/* remove border-radius for 1 and 3 */
-/* .sp-cell-item:nth-child(1) .sp-cell { border-radius: 0.875rem 0 0 0.875rem; } */
-/* .sp-cell-item:nth-child(3) .sp-cell { border-radius: 0 0.875rem 0 0; } */
 
 .sp-cell {
   position: relative;
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: 'icon num' 'icon label';
+  align-content: center;
+  column-gap: 0.625rem;
+  row-gap: 0.125rem;
   width: 100%;
-  height: 100%;
-  padding: clamp(0.625rem, 1.4vw, 1rem);
+  min-height: 68px;
+  padding: 0.75rem 0.875rem;
+  border-radius: 0.75rem;
+  overflow: hidden;
   background: linear-gradient(160deg, #262626 0%, var(--color-ink-strong) 55%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
   color: #fff;
   cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease;
-  
-  clip-path: polygon(var(--skew) 0, 100% 0, calc(100% - var(--skew)) 100%, 0 100%);
-  padding-left: calc(var(--skew) / 2 + 0.875rem);
-  padding-right: calc(var(--skew) / 2 + 0.5rem);
-  flex-direction: row;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 0.75rem;
-}
-
-.sp-cell-item:nth-child(n + 4) .sp-cell {
-  /* stem-specific overrides if any, but now handled globally above */
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s var(--ease-quiet);
 }
 
 .sp-cell::before {
@@ -352,23 +306,10 @@
   animation: sp-fade-text 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
 }
 
-/* Compact two-line card body: icon on the left, number stacked above the label.
-   Keeps the content inside the slant now that the cards are narrower. */
-.sp-cell {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  grid-template-areas: 'icon num' 'icon label';
-  align-content: center;
-  column-gap: 0.625rem;
-  row-gap: 0.125rem;
-  padding-right: calc(var(--skew) / 2 + 0.25rem);
-}
 .sp-cell-main { display: contents; }
 .sp-cell .sp-cell-icon { grid-area: icon; align-self: center; }
 .sp-cell .sp-cell-num { grid-area: num; align-self: end; justify-self: start; }
 .sp-cell .sp-cell-label { grid-area: label; align-self: start; justify-self: start; }
-
-/* Sits in the open triangle of the numeral */
 
 /* ---------- service cards ---------- */
 
@@ -587,84 +528,25 @@
 .sp-btn:hover { background: #ff7d2e; }
 .sp-btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
-/* ---------- responsive "7" ---------- */
-
-@media (min-width: 1000px) and (max-width: 1200px) {
-  .sp-cell-icon { width: 1.875rem; height: 1.875rem; }
-  .sp-cell-icon svg { width: 17px; height: 17px; }
-  .sp-cell-label { font-size: 0.8125rem; }
-  .sp-facts { gap: 0.5rem 1.25rem; }
-}
-
-@media (max-width: 999px) {
-  /* box width W plus the top row's overhang (0.32W + 2 gaps) must fit the column */
-  .sp-seven {
-    --w7: min(32rem, calc((100% - 2 * var(--g)) / 1.32));
-    width: var(--w7);
-    margin-left: calc(0.32 * var(--w7) + 2 * var(--g));
-  }
-}
+/* ---------- responsive 11-service matrix ---------- */
 
 @media (max-width: 640px) {
   .sp-hero-actions > * { flex: 1 1 100%; }
   .sp-facts { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; }
   .sp-facts dd { font-size: 0.8125rem; white-space: nowrap; }
   .sp-facts dt { font-size: 0.625rem; }
-  .sp-seven { --g: 3px; }
-  .sp-cell { padding: 0.5rem; }
-  .sp-cell-item .sp-cell { padding-left: calc(var(--skew) / 2 + 0.25rem); padding-right: calc(var(--skew) / 2); gap: 0.375rem; }
-  .sp-cell-num { font-size: 0.5625rem; letter-spacing: 0.08em; }
-  .sp-cell-main, .sp-cell-item:nth-child(-n + 3) .sp-cell-main { gap: 0.375rem; }
-  .sp-cell-icon { width: 1.5rem; height: 1.5rem; border-radius: 0.375rem; }
-  .sp-cell-icon svg { width: 14px; height: 14px; }
-  .sp-cell-label { font-size: 0.6875rem; line-height: 1.15; }
+  .sp-cells { gap: 0.5rem; }
+  .sp-cell { min-height: 58px; padding: 0.625rem 0.75rem; }
+  .sp-cell-num { font-size: 0.625rem; }
+  .sp-cell-icon { width: 1.75rem; height: 1.75rem; border-radius: 0.375rem; }
+  .sp-cell-icon svg { width: 15px; height: 15px; }
+  .sp-cell-label { font-size: 0.78rem; line-height: 1.15; }
   .sp-btn { width: 100%; }
 }
 
-@media (max-width: 480px) {
-  /* small phones: drop card icons so labels fit the smaller cells */
-  .sp-cell-icon { display: none; }
-}
-
-@media (max-width: 360px) {
-  .sp-cell-label { font-size: 0.625rem; letter-spacing: -0.02em; }
-  .sp-cell-item:nth-child(n + 4) .sp-cell-icon { display: none; }
-  .sp-cell-item .sp-cell { gap: 0.25rem; padding-left: calc(var(--skew) / 2); }
-}
-
-/* card body fit at each size (cards are narrowest beside the copy on desktop) */
-@media (min-width: 1000px) {
-  .sp-hero .sp-cell .sp-cell-label { font-size: 0.875rem; }
-  .sp-hero .sp-cell .sp-cell-icon { width: 2rem; height: 2rem; }
-}
-@media (min-width: 1000px) and (max-width: 1100px) {
-  .sp-hero .sp-cell .sp-cell-label { font-size: 0.75rem; }
-  .sp-hero .sp-cell .sp-cell-icon { width: 1.75rem; height: 1.75rem; }
-  .sp-hero .sp-cell { column-gap: 0.5rem; }
-}
-@media (max-width: 999px) {
-  .sp-hero .sp-cell .sp-cell-icon { width: 1.875rem; height: 1.875rem; }
-}
-@media (min-width: 481px) and (max-width: 999px) {
-  /* nudge the icon clear of the slanted left edge */
-  .sp-hero .sp-cell { padding-left: calc(var(--skew) / 2 + 1.125rem); }
-}
-/* phones: icons are hidden, so number and label share one centred line */
-@media (max-width: 480px) {
-  .sp-hero .sp-cell {
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-areas: 'num label';
-    column-gap: 0.375rem;
-  }
-  .sp-hero .sp-cell .sp-cell-num,
-  .sp-hero .sp-cell .sp-cell-label { align-self: center; }
-}
-@media (max-width: 360px) {
-  .sp-hero .sp-cell { padding-left: calc(var(--skew) / 2 + 0.3rem); padding-right: calc(var(--skew) / 2 - 0.1rem); column-gap: 0.25rem; }
-}
-@media (max-width: 340px) {
-  /* narrowest phones: the label matters more than the number */
-  .sp-hero .sp-cell .sp-cell-num { display: none; }
+@media (max-width: 420px) {
+  .sp-cells { grid-template-columns: 1fr; }
+  .sp-cell-item:last-child { grid-column: auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -43,7 +43,16 @@ import imgFounder from '../assets/srv-founder.webp';
 /* Swap in the founder's portrait (e.g. an import from ../assets) when available. */
 const FOUNDER_PHOTO: string | null = imgFounder;
 
-const EXPERTISE = ['Structural Design', 'Construction Management', 'Architectural Planning', 'Survey & Layout'];
+const EXPERTISE = [
+  'Constructions',
+  'Structural Designs',
+  'Civil Consultant',
+  'Architecture & 2D / 3D',
+  'Interior Designs & 3D Walkthrough',
+  'Landscape & Elevations',
+  'Survey Works',
+  'Vastu Consultant',
+];
 
 const STATS = [
   { value: '10+', label: 'Years of excellence' },
@@ -52,12 +61,12 @@ const STATS = [
 ];
 
 const SERVICES = [
-  { title: 'Structural Engineering', desc: 'Expert structural design, analysis, and consultation for buildings of all types and scales.', icon: Building2, image: imgStructural },
-  { title: 'Architectural Design', desc: 'Creative architectural solutions blending functionality with stunning aesthetics.', icon: PencilRuler, image: imgArchitectural },
-  { title: 'Interior Design', desc: 'Transform spaces with personalized interior designs and 3D visualizations.', icon: Sofa, image: imgInterior },
-  { title: 'Vastu Consultancy', desc: 'Harmonize traditional Vastu principles with modern engineering excellence.', icon: Compass, image: imgVastu },
-  { title: 'Survey & Planning', desc: 'Precise land surveys, topographic mapping, and comprehensive site planning.', icon: Map, image: imgSurvey },
-  { title: 'Project Management', desc: 'End-to-end project oversight ensuring timely delivery and quality assurance.', icon: ClipboardCheck, image: imgConstruction },
+  { title: 'Structural Designs', desc: 'Licensed structural engineering, RCC analysis, and consultation for buildings of all types and scales.', icon: Building2, image: imgStructural },
+  { title: 'Architecture & 2D / 3D Designs', desc: 'Creative architectural layouts, 2D floor plans, and 3D designs blending spatial flow with aesthetics.', icon: PencilRuler, image: imgArchitectural },
+  { title: 'Interior Designs & 3D Walkthrough', desc: 'Transform spaces with bespoke interior designs and photorealistic 3D walkthrough visualizations.', icon: Sofa, image: imgInterior },
+  { title: 'Vastu Consultant', desc: 'Harmonize traditional Vastu principles with practical modern structural engineering excellence.', icon: Compass, image: imgVastu },
+  { title: 'Survey Works', desc: 'Precise land surveys, topographic mapping, boundary staking, and comprehensive site planning.', icon: Map, image: imgSurvey },
+  { title: 'Constructions & Civil Consultant', desc: 'End-to-end constructions, civil consultancy, elevations, and quality-assured project execution.', icon: ClipboardCheck, image: imgConstruction },
 ];
 
 const REASONS = [
@@ -165,9 +174,9 @@ const About: React.FC = () => {
                 aesthetic appeal.
               </p>
               <p className="ap-reveal">
-                Our comprehensive service portfolio includes RCC structural design, building construction, architectural
-                planning, interior design, landscape development, land surveying, and Vastu consultancy throughout
-                Visakhapatnam.
+                Our comprehensive service portfolio includes constructions, civil consultancy, structural designs,
+                architecture, 2D &amp; 3D designs, interior designs with 3D walkthroughs, landscape &amp; elevations,
+                survey works, and Vastu consultancy across Visakhapatnam.
               </p>
             </div>
 
