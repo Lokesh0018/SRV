@@ -33,7 +33,9 @@ const Navbar: React.FC = () => {
   }, [open]);
 
   const close = () => setOpen(false);
-  const isLightHeader = pathname !== '/' && !scrolled && !open;
+  /* routes whose hero is a dark photo/video: keep the light-on-dark nav there */
+  const hasDarkHero = pathname === '/' || pathname === '/about';
+  const isLightHeader = !hasDarkHero && !scrolled && !open;
 
   return (
     <nav
