@@ -60,12 +60,6 @@
 
 /* ---------- buttons ---------- */
 
-.ap-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-}
-
 .ap-btn {
   display: inline-flex;
   align-items: center;
@@ -94,17 +88,10 @@
 .ap-btn-ghost { border-color: rgba(17, 17, 17, 0.18); color: var(--color-ink-strong); }
 .ap-btn-ghost:hover { border-color: var(--color-ink-strong); background: rgba(17, 17, 17, 0.04); }
 
-.ap-btn-light { background: #fff; color: var(--color-ink-strong); }
-.ap-btn-light:hover { background: var(--color-ink-strong); color: #fff; }
-
-.ap-btn-outline-light { border-color: rgba(255, 255, 255, 0.55); color: #fff; }
-.ap-btn-outline-light:hover { border-color: #fff; background: rgba(255, 255, 255, 0.12); }
-
 .ap-btn:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 3px;
 }
-.ap-cta .ap-btn:focus-visible { outline-color: #fff; }
 
 /* hero styles live in AboutHero.css */
 
@@ -114,162 +101,18 @@
 
 .ap-services {
   padding-block: clamp(5rem, 12vh, 8rem);
-  /* starts on the caution tape's bottom tone (#f2efe9) and eases into white,
-     so 01 → tape → 02 reads as one continuous surface with no seam */
-  background:
-    linear-gradient(180deg, #f2efe9 0, #f5f3ef 6rem, var(--color-surface) clamp(14rem, 30vh, 22rem))
-    var(--color-surface);
+  /* sits after the dark "why choose us" section, so a clean white surface */
+  background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
 }
 
-/* 02 service explorer styles live in AboutServices.css */
+/* 03 what we do styles live in AboutServices.css */
 
-/* ---------- why choose us (dark) ---------- */
+/* 02 why choose us styles live in AboutWhy.css */
 
-.ap-why {
-  padding-block: clamp(5rem, 12vh, 8rem);
-  background: var(--color-ink-strong);
-  color: #fff;
-}
-.ap-why .ap-index { color: rgba(255, 255, 255, 0.6); }
-.ap-why .ap-h2 { color: #fff; }
-.ap-why .ap-lede { color: rgba(255, 255, 255, 0.72); }
-
-.ap-why-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 3.5rem;
-}
-@media (min-width: 992px) {
-  .ap-why-grid { grid-template-columns: 1.15fr 1fr; gap: clamp(3.5rem, 7vw, 7rem); align-items: center; }
-}
-
-.ap-reasons {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.75rem 2rem;
-  margin-top: 2.5rem;
-  list-style: none;
-}
-@media (min-width: 640px) { .ap-reasons { grid-template-columns: repeat(2, 1fr); } }
-
-.ap-reason { display: flex; gap: 0.875rem; }
-.ap-check {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 1.75rem;
-  height: 1.75rem;
-  margin-top: 0.125rem;
-  border-radius: 50%;
-  background: rgba(243, 106, 22, 0.16);
-  color: var(--color-accent);
-}
-.ap-reason h3 {
-  font-family: var(--font-display);
-  font-size: 1.0625rem;
-  font-weight: 600;
-}
-.ap-reason p {
-  margin-top: 0.25rem;
-  font-size: 0.9375rem;
-  line-height: 1.6;
-  color: rgba(255, 255, 255, 0.68);
-}
-
-.ap-pillars {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  list-style: none;
-}
-.ap-pillar {
-  display: flex;
-  gap: 1.25rem;
-  padding: 1.5rem;
-  border-radius: 1rem;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-}
-.ap-pillar-icon {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 3rem;
-  height: 3rem;
-  border-radius: 0.75rem;
-  background: rgba(243, 106, 22, 0.14);
-  color: var(--color-accent);
-}
-.ap-pillar h3 {
-  font-family: var(--font-display);
-  font-size: 1.1875rem;
-  font-weight: 600;
-}
-.ap-pillar p {
-  margin-top: 0.375rem;
-  font-size: 0.9375rem;
-  line-height: 1.6;
-  color: rgba(255, 255, 255, 0.7);
-}
-
-/* ---------- CTA ---------- */
-
-.ap-cta {
-  padding-block: clamp(4rem, 10vh, 6rem);
-  position: relative;
-  overflow: hidden;
-}
-
-.ap-cta-card {
-  position: relative;
-  overflow: hidden;
-  display: grid;
-  gap: 2rem;
-  padding: clamp(2rem, 5vw, 3.5rem);
-  border-radius: 1.5rem;
-  background: var(--color-accent);
-  color: var(--color-ink-strong);
-  isolation: isolate;
-}
-.ap-cta-card::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.12) 1px, transparent 1px);
-  background-size: 40px 40px;
-  mask-image: linear-gradient(to left, #000, transparent 70%);
-  -webkit-mask-image: linear-gradient(to left, #000, transparent 70%);
-}
-@media (min-width: 992px) {
-  .ap-cta-card { grid-template-columns: 1fr auto; align-items: center; }
-}
-
-.ap-cta-title {
-  font-family: var(--font-display);
-  font-size: clamp(2rem, 3.6vw, 3rem);
-  font-weight: 600;
-  line-height: 1.05;
-  letter-spacing: -0.03em;
-}
-.ap-cta-text {
-  margin-top: 0.75rem;
-  max-width: 34rem;
-  font-size: 1.0625rem;
-  line-height: 1.6;
-  color: rgba(17, 17, 17, 0.82);
-}
-.ap-cta .ap-btn-outline-light { border-color: rgba(17, 17, 17, 0.4); color: var(--color-ink-strong); }
-.ap-cta .ap-btn-outline-light:hover { border-color: var(--color-ink-strong); background: rgba(17, 17, 17, 0.06); }
+/* closing CTA styles live in AboutCta.css */
 
 /* ---------- small screens ---------- */
-
-@media (max-width: 520px) {
-  .ap-actions .ap-btn { flex: 1 1 100%; }
-}
 
 @media (prefers-reduced-motion: reduce) {
   .about-page *, .about-page *::before { transition: none !important; }

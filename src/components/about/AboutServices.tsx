@@ -86,7 +86,7 @@ const AboutServices: React.FC = () => {
         <header className="as-head">
           <div>
             <div className="ap-index as-reveal">
-              <span className="ap-index-num">02</span>
+              <span className="ap-index-num">03</span>
               <span className="ap-index-sep" aria-hidden="true" />
               <span>What we do</span>
             </div>
