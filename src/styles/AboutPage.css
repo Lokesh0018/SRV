@@ -103,7 +103,6 @@
   padding-block: clamp(5rem, 12vh, 8rem);
   /* sits after the dark "why choose us" section, so a clean white surface */
   background: var(--color-surface);
-  border-bottom: 1px solid var(--color-border);
 }
 
 /* 03 what we do styles live in AboutServices.css */
@@ -122,3 +121,6 @@
 .ap-services {
   position: relative;
 }
+
+/* tape divider between 03 what we do and the CTA: white, so the three read as one surface */
+.caution-tape-section.ap-tape--surface { background: var(--color-surface); }

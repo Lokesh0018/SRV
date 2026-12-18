@@ -8,8 +8,10 @@
   position: relative;
   /* extra top space holds the light-to-dark blend out of section 01 / the measuring tape */
   --aw-blend: clamp(9rem, 20vh, 13rem);
+  /* extra bottom space holds the dark-to-white blend into 03 "What we do" */
+  --aw-blend-b: clamp(9rem, 20vh, 13rem);
   padding-top: calc(var(--aw-blend) + clamp(1.5rem, 4vh, 3rem));
-  padding-bottom: clamp(5rem, 12vh, 8.5rem);
+  padding-bottom: calc(var(--aw-blend-b) + clamp(2rem, 5vh, 3.5rem));
   overflow: hidden;
   background-color: #101010;
   /* faint blueprint grid, fading out toward the bottom */
@@ -26,7 +28,19 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(180deg, rgba(16, 16, 16, 0) 40%, #101010 100%);
+  /* grid fades out toward the bottom, then the section eases from dark into
+     03's white surface (opaque, eased stops so there is no band edge) */
+  background: linear-gradient(
+    180deg,
+    rgba(16, 16, 16, 0) 40%,
+    #101010 calc(100% - var(--aw-blend-b)),
+    #161616 calc(100% - var(--aw-blend-b) * 0.82),
+    #2c2c2c calc(100% - var(--aw-blend-b) * 0.64),
+    #5c5c5c calc(100% - var(--aw-blend-b) * 0.46),
+    #a3a3a3 calc(100% - var(--aw-blend-b) * 0.28),
+    #e6e6e6 calc(100% - var(--aw-blend-b) * 0.12),
+    var(--color-surface) 100%
+  );
   pointer-events: none;
 }
 /* blend: starts on the page canvas (#f7f6f3, the tone above the measuring tape)

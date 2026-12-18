@@ -198,6 +198,19 @@
   box-shadow: -2px 3px 6px rgba(17, 17, 17, 0.38);
 }
 
+/* ---------- mirrored variant: housing on the right, blade unrolls right -> left ----------
+   The whole stage is flipped (so the scroll tween runs the other way for free);
+   printed text is flipped back so it stays readable. */
+.mtd-divider--rtl .mtd-stage { transform: scaleX(-1); }
+.mtd-divider--rtl .mtd-cm,
+.mtd-divider--rtl .mtd-blade-spec,
+.mtd-divider--rtl .mtd-blade-unit { transform: scaleX(-1); }
+.mtd-divider--rtl .mtd-badge {
+  transform: scaleX(-1);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
 @media (max-width: 768px) {
   .mtd-blade-spec {
     display: none;

@@ -9,7 +9,12 @@ gsap.registerPlugin(ScrollTrigger);
 const LEGEND = ['Caution', 'SRV Associates', 'Site in progress'];
 const PANEL_COUNT = 21;
 
-const CautionTapeSection: React.FC = () => {
+type CautionTapeSectionProps = {
+  /** Extra class for page-specific tweaks (e.g. background) */
+  className?: string;
+};
+
+const CautionTapeSection: React.FC<CautionTapeSectionProps> = ({ className }) => {
   const root = useRef<HTMLElement>(null);
 
   useLayoutEffect(() => {
@@ -120,7 +125,7 @@ const CautionTapeSection: React.FC = () => {
   return (
     <section
       ref={root}
-      className="caution-tape-section"
+      className={className ? `caution-tape-section ${className}` : 'caution-tape-section'}
       aria-label="Site perimeter transition"
     >
       <div className="tape-x-stage" aria-hidden="true">

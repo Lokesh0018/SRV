@@ -7,7 +7,12 @@ gsap.registerPlugin(ScrollTrigger);
 
 const getMarkCount = (width: number) => Math.max(4, Math.floor(width / 108));
 
-const MeasuringTapeDivider: React.FC = () => {
+type MeasuringTapeDividerProps = {
+  /** 'ltr' (default): housing on the left, blade unrolls rightward. 'rtl': mirrored. */
+  direction?: 'ltr' | 'rtl';
+};
+
+const MeasuringTapeDivider: React.FC<MeasuringTapeDividerProps> = ({ direction = 'ltr' }) => {
   const root = useRef<HTMLDivElement>(null);
   const clipRef = useRef<HTMLDivElement>(null);
   const [markCount, setMarkCount] = useState(() =>
@@ -67,7 +72,7 @@ const MeasuringTapeDivider: React.FC = () => {
   const marks = Array.from({ length: markCount }, (_, i) => (markCount - 1 - i) * 10);
 
   return (
-    <div ref={root} className="mtd-divider" aria-hidden="true">
+    <div ref={root} className={`mtd-divider${direction === 'rtl' ? ' mtd-divider--rtl' : ''}`} aria-hidden="true">
       <div className="mtd-stage">
         {/* Detailed side-profile contractor measuring tape housing */}
         <div className="mtd-housing">
@@ -192,6 +197,7 @@ const MeasuringTapeDivider: React.FC = () => {
 
             {/* Recessed badge text on upper shell */}
             <text
+              className="mtd-badge"
               x="52"
               y="22.5"
               textAnchor="middle"

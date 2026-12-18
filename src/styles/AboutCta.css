@@ -1,67 +1,109 @@
 /* =====================================================================
-   About · closing CTA banner
-   Photo-backed card (site workers) under a dark fade: headline + actions
-   on the left, frosted "talk to the engineer" contact panel on the right.
+   About · closing CTA: construction-site banner
+   Wide, low dark blueprint card with a marching hazard band and crop marks;
+   copy + actions left; right (>= 1360px), a landscape site scene: tower crane,
+   a building being framed (lit windows, welding sparks, scaffold, level
+   marker) and the contact details as a yellow site sign on the crane hook.
+   Below 1360px the sign sits flat beside / under the copy.
    ===================================================================== */
 
 .ac {
+  --site-yellow: #ffcf1f;
+  --site-yellow-deep: #f0b400;
+  --site-ink: #121315;
+
   position: relative;
-  padding-block: clamp(4rem, 10vh, 6.5rem);
+  padding-block: clamp(3rem, 8vh, 5rem);
   overflow: hidden;
+  /* same white surface as "03 What we do" above, so the banner sits on one continuous ground */
+  background: var(--color-surface);
+}
+/* wider than the page container: the banner reads as a full site hoarding */
+.ac-wrap {
+  width: 100%;
+  max-width: 92rem;
+  margin-inline: auto;
+  padding-inline: var(--hp-gutter);
 }
 
+/* ---------- card ---------- */
 .ac-card {
   position: relative;
   display: grid;
   gap: 2rem;
-  padding: clamp(1.75rem, 5vw, 4rem);
+  padding: clamp(2.5rem, 4vw, 3rem) clamp(1.5rem, 4vw, 3.25rem) clamp(2.75rem, 4vw, 3.25rem);
   overflow: hidden;
   border-radius: 1.75rem;
-  background: #141414;
+  background-color: #141414;
+  background-image:
+    radial-gradient(55% 80% at 0% 100%, rgba(243, 106, 22, 0.24) 0%, rgba(243, 106, 22, 0) 70%),
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: auto, 40px 40px, 40px 40px;
   color: #fff;
   isolation: isolate;
   box-shadow: 0 50px 90px -50px rgba(17, 17, 17, 0.6);
 }
-@media (min-width: 1024px) {
+@media (min-width: 860px) {
   .ac-card {
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
     align-items: center;
-    gap: clamp(2.5rem, 5vw, 5rem);
-    min-height: 30rem;
+    gap: clamp(2rem, 4vw, 3.5rem);
+  }
+}
+@media (min-width: 1360px) {
+  .ac-card {
+    grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
+    padding-block: 2.25rem 2.5rem;
+    gap: 2.5rem;
   }
 }
 
-.ac-card-bg {
+/* blueprint crop marks in the corners */
+.ac-mark {
   position: absolute;
-  inset: 0;
-  z-index: -2;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 60% 50%;
+  width: 14px;
+  height: 14px;
+  border: 0 solid rgba(255, 255, 255, 0.28);
+  pointer-events: none;
 }
-/* dark fade that keeps the left half readable, plus a warm glow bottom-left */
-.ac-card-shade {
+.ac-mark--tl { top: 24px; left: 14px; border-top-width: 1px; border-left-width: 1px; }
+.ac-mark--tr { top: 24px; right: 14px; border-top-width: 1px; border-right-width: 1px; }
+.ac-mark--bl { bottom: 14px; left: 14px; border-bottom-width: 1px; border-left-width: 1px; }
+.ac-mark--br { bottom: 14px; right: 14px; border-bottom-width: 1px; border-right-width: 1px; }
+
+/* survey coordinates, bottom-left like a drawing title block */
+.ac-coords {
   position: absolute;
-  inset: 0;
-  z-index: -1;
-  background:
-    radial-gradient(60% 80% at 0% 100%, rgba(243, 106, 22, 0.32) 0%, rgba(243, 106, 22, 0) 70%),
-    linear-gradient(180deg, rgba(12, 12, 12, 0.9) 0%, rgba(12, 12, 12, 0.82) 55%, rgba(12, 12, 12, 0.9) 100%);
+  left: clamp(1.5rem, 4vw, 3.25rem);
+  bottom: 0.95rem;
+  display: none;
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.38);
 }
-@media (min-width: 1024px) {
-  .ac-card-shade {
-    background:
-      radial-gradient(55% 90% at 0% 100%, rgba(243, 106, 22, 0.3) 0%, rgba(243, 106, 22, 0) 70%),
-      linear-gradient(90deg, rgba(12, 12, 12, 0.95) 0%, rgba(12, 12, 12, 0.86) 42%, rgba(12, 12, 12, 0.35) 100%);
-  }
+@media (min-width: 860px) { .ac-coords { display: block; } }
+
+/* hazard band across the top edge, stripes march slowly */
+.ac-hazard {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 12px;
+  background: repeating-linear-gradient(-45deg, var(--site-yellow) 0 14px, var(--site-ink) 14px 28px);
+  background-size: 39.6px 100%;
+  animation: ac-march 1.6s linear infinite;
 }
+@keyframes ac-march { to { background-position: 39.6px 0; } }
 
 /* ---------- copy ---------- */
 .ac-kicker {
   display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.65rem;
   padding: 0.45rem 0.9rem;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.08);
@@ -70,34 +112,27 @@
   font-size: 0.6875rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.82);
+  color: rgba(255, 255, 255, 0.85);
 }
-.ac-dot {
-  position: relative;
-  width: 7px;
-  height: 7px;
+/* amber site beacon: blinks like a warning light */
+.ac-beacon {
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
-  background: var(--color-accent);
+  background: var(--site-yellow);
+  box-shadow: 0 0 0 3px rgba(255, 207, 31, 0.18), 0 0 12px 2px rgba(255, 180, 0, 0.7);
+  animation: ac-blink 1.4s steps(1, end) infinite;
 }
-/* soft pulse ring around the dot */
-.ac-dot::after {
-  content: '';
-  position: absolute;
-  inset: -4px;
-  border-radius: 50%;
-  border: 1px solid var(--color-accent);
-  animation: ac-pulse 2.4s ease-out infinite;
-}
-@keyframes ac-pulse {
-  0% { transform: scale(0.6); opacity: 1; }
-  100% { transform: scale(1.8); opacity: 0; }
+@keyframes ac-blink {
+  0%, 60% { opacity: 1; }
+  61%, 100% { opacity: 0.25; box-shadow: none; }
 }
 
 .ac-title {
-  margin-top: 1.25rem;
+  margin-top: 1.1rem;
   max-width: 14ch;
   font-family: var(--font-display);
-  font-size: clamp(2.25rem, 5vw, 4rem);
+  font-size: clamp(2.25rem, 3.6vw, 3.5rem);
   font-weight: 600;
   line-height: 1.02;
   letter-spacing: -0.035em;
@@ -118,12 +153,7 @@
 }
 
 /* ---------- buttons ---------- */
-.ac-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-top: 2rem;
-}
+.ac-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
 .ac-btn {
   display: inline-flex;
   align-items: center;
@@ -142,12 +172,7 @@
   transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
 .ac-btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
-
-.ac-btn--primary {
-  padding: 0.35rem 0.35rem 0.35rem 1.5rem;
-  background: var(--color-accent);
-  color: var(--color-ink-strong);
-}
+.ac-btn--primary { padding: 0.35rem 0.35rem 0.35rem 1.5rem; background: var(--color-accent); color: var(--color-ink-strong); }
 .ac-btn-arrow {
   display: grid;
   place-items: center;
@@ -160,87 +185,203 @@
 }
 .ac-btn--primary:hover { background: #ff7d2e; box-shadow: 0 14px 30px -12px rgba(243, 106, 22, 0.7); }
 .ac-btn--primary:hover .ac-btn-arrow { transform: rotate(-45deg); }
-
-.ac-btn--ghost {
-  padding: 0 1.5rem;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  color: #fff;
-}
+.ac-btn--ghost { padding: 0 1.5rem; border: 1px solid rgba(255, 255, 255, 0.35); color: #fff; }
 .ac-btn--ghost:hover { border-color: #fff; background: rgba(255, 255, 255, 0.1); }
 
-/* ---------- contact panel ---------- */
-.ac-panel {
-  padding: clamp(1.25rem, 2.5vw, 1.75rem);
-  border-radius: 1.25rem;
-  background: rgba(20, 20, 20, 0.55);
-  backdrop-filter: blur(16px) saturate(1.2);
-  -webkit-backdrop-filter: blur(16px) saturate(1.2);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-}
-@media (min-width: 1024px) { .ac-panel { justify-self: end; width: 100%; max-width: 24rem; } }
+/* ---------- scene ----------
+   Mobile-first: the sign sits flat (no crane). >= 1360px: landscape scene. */
+.ac-scene { position: relative; width: 100%; }
+.ac-crane,
+.ac-cable,
+.ac-hook,
+.ac-slings { display: none; }
 
-.ac-panel-label {
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--color-accent);
+@media (min-width: 1360px) {
+  .ac-scene { aspect-ratio: 720 / 380; container-type: inline-size; }
+  .ac-crane,
+  .ac-hook,
+  .ac-slings,
+  .ac-cable { display: block; }
+  .ac-crane { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+
+  /* load hangs from the trolley (x 325 / y 70 in the 720 x 380 viewBox) */
+  .ac-load {
+    position: absolute;
+    top: calc(70 / 380 * 100%);
+    left: calc(325 / 720 * 100% - 27cqw);
+    width: 54cqw;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transform-origin: 50% 0;
+  }
+  .ac-board-link,
+  .ac-board-hours { min-height: 36px; }
 }
-.ac-panel-name {
-  margin-top: 0.75rem;
+
+/* crane steel */
+.ac-steel { stroke: var(--site-yellow); stroke-width: 2.4; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.ac-lace { stroke: var(--site-yellow); stroke-width: 1.2; fill: none; opacity: 0.8; stroke-linejoin: round; }
+.ac-tie { stroke: rgba(255, 255, 255, 0.4); stroke-width: 1; }
+.ac-fill-yellow { fill: var(--site-yellow); }
+.ac-fill-dark { fill: #2a2a2a; stroke: var(--site-yellow); stroke-width: 1; }
+.ac-glass { fill: #1d2b33; }
+.ac-cab-trim { stroke: var(--site-ink); stroke-width: 1.5; }
+.ac-counterweight { fill: #2c2c2c; stroke: var(--site-yellow); stroke-width: 1; }
+.ac-cw-text,
+.ac-plate-text { font: 700 7px var(--font-display); text-anchor: middle; letter-spacing: 0.6px; }
+.ac-cw-text { fill: var(--site-yellow); }
+.ac-plate-text { fill: var(--site-ink); }
+
+/* aviation warning lights */
+.ac-avi { fill: #ff3b30; animation: ac-avi 1.8s steps(1, end) infinite; }
+.ac-avi--tip { animation-delay: 0.9s; }
+@keyframes ac-avi {
+  0%, 45% { fill: #ff3b30; filter: drop-shadow(0 0 4px rgba(255, 59, 48, 0.9)); }
+  46%, 100% { fill: #5a1a17; filter: none; }
+}
+
+/* site + skyline */
+.ac-skyline { fill: rgba(255, 255, 255, 0.035); }
+.ac-ground { stroke: rgba(255, 255, 255, 0.3); stroke-width: 1.5; stroke-dasharray: 6 5; }
+
+/* building being framed */
+.ac-floor-bay { fill: rgba(255, 255, 255, 0.03); }
+.ac-column { stroke: rgba(255, 255, 255, 0.42); stroke-width: 3; }
+.ac-slab { stroke: rgba(255, 255, 255, 0.6); stroke-width: 4; stroke-linecap: round; }
+.ac-rebar { stroke: rgba(243, 106, 22, 0.75); stroke-width: 1.2; }
+.ac-win { fill: rgba(255, 255, 255, 0.05); animation: ac-win 8s ease-in-out infinite; }
+@keyframes ac-win {
+  0%, 35%, 100% { fill: rgba(255, 255, 255, 0.05); }
+  45%, 80% { fill: rgba(255, 196, 92, 0.55); }
+}
+
+/* welding sparks */
+.ac-spark-glow { fill: rgba(255, 170, 60, 0.35); filter: blur(2px); animation: ac-weld 0.9s steps(2, end) infinite; transform-box: fill-box; transform-origin: center; }
+.ac-spark { fill: #fff4c2; animation: ac-spark 0.6s steps(2, end) infinite; }
+.ac-spark--b { animation-delay: 0.2s; }
+.ac-spark--c { animation-delay: 0.4s; }
+@keyframes ac-weld { 50% { opacity: 0.25; transform: scale(0.7); } }
+@keyframes ac-spark { 50% { opacity: 0; } }
+
+/* scaffold + level marker */
+.ac-pole { stroke: rgba(255, 255, 255, 0.35); stroke-width: 1.4; }
+.ac-brace { stroke: rgba(255, 255, 255, 0.22); stroke-width: 1; }
+.ac-dim line { stroke: rgba(243, 106, 22, 0.8); stroke-width: 1; }
+.ac-dim-text { fill: rgba(255, 255, 255, 0.55); font: 500 7.5px var(--font-mono); text-anchor: end; letter-spacing: 0.8px; }
+
+/* cable, hook block, slings */
+.ac-cable { width: 2px; height: 2cqw; background: linear-gradient(#d9d9d9, #9a9a9a); }
+.ac-hang { display: flex; flex-direction: column; align-items: center; width: 100%; }
+.ac-hook {
+  width: 18px;
+  height: 20px;
+  border-radius: 3px 3px 9px 9px;
+  background: repeating-linear-gradient(-45deg, var(--site-yellow) 0 4px, var(--site-ink) 4px 8px);
+  border: 2px solid var(--site-ink);
+}
+.ac-slings { width: 100%; height: 2.2cqw; overflow: visible; }
+.ac-slings line { stroke: #bdbdbd; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+
+/* the yellow site sign */
+.ac-board {
+  position: relative;
+  width: 100%;
+  padding: 1rem 1.25rem 1.35rem;
+  border-radius: 0.5rem;
+  background: linear-gradient(180deg, var(--site-yellow) 0%, var(--site-yellow-deep) 100%);
+  color: var(--site-ink);
+  border: 2px solid var(--site-ink);
+  box-shadow: 0 24px 40px -18px rgba(0, 0, 0, 0.7), inset 0 0 0 4px rgba(18, 19, 21, 0.9), inset 0 0 0 5px rgba(255, 255, 255, 0.35);
+}
+/* hazard strip along the sign's foot */
+.ac-board::after {
+  content: '';
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background: repeating-linear-gradient(-45deg, var(--site-ink) 0 5px, transparent 5px 10px);
+  opacity: 0.85;
+}
+.ac-bolt {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #f5f5f5, #8a8a8a 60%, #4a4a4a);
+}
+.ac-bolt--tl { top: 9px; left: 9px; }
+.ac-bolt--tr { top: 9px; right: 9px; }
+.ac-bolt--bl { bottom: 16px; left: 9px; }
+.ac-bolt--br { bottom: 16px; right: 9px; }
+
+.ac-board-label {
+  display: block;
+  margin: 0 0.5rem;
+  padding: 0.3rem 0;
+  border-radius: 3px;
+  background: var(--site-ink);
+  color: var(--site-yellow);
   font-family: var(--font-display);
-  font-size: 1.375rem;
-  font-weight: 600;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-align: center;
+  text-transform: uppercase;
+}
+.ac-board-name {
+  margin-top: 0.7rem;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 700;
   letter-spacing: -0.015em;
+  line-height: 1.15;
 }
-.ac-panel-cred {
-  margin-top: 0.25rem;
-  font-size: 0.875rem;
-  color: rgba(255, 255, 255, 0.65);
+.ac-board-cred {
+  margin-top: 0.2rem;
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: rgba(18, 19, 21, 0.78);
 }
-.ac-panel-list {
-  display: grid;
-  gap: 0.25rem;
-  margin-top: 1.1rem;
-  padding-top: 0.9rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
+.ac-board-list {
+  margin-top: 0.55rem;
+  padding-top: 0.25rem;
+  border-top: 2px dashed rgba(18, 19, 21, 0.4);
   list-style: none;
 }
-.ac-panel-link,
-.ac-panel-hours {
+.ac-board-link,
+.ac-board-hours {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  min-height: 44px;
-  font-size: 0.9375rem;
-  color: #fff;
+  gap: 0.6rem;
+  min-height: 40px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--site-ink);
   text-decoration: none;
 }
-.ac-panel-hours { color: rgba(255, 255, 255, 0.7); }
-.ac-panel-email { min-width: 0; overflow-wrap: anywhere; }
+.ac-board-hours { font-weight: 500; }
+.ac-board-email { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ac-nowrap { white-space: nowrap; }
-.ac-panel-icon {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.1);
-  color: var(--color-accent);
-  transition: background-color 0.2s ease, color 0.2s ease;
-}
-.ac-panel-link { transition: color 0.2s ease; }
-.ac-panel-link:hover { color: #ffb37f; }
-.ac-panel-link:hover .ac-panel-icon { background: var(--color-accent); color: var(--color-ink-strong); }
-.ac-panel-link:focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 6px; }
+.ac-board-link { text-underline-offset: 3px; text-decoration-thickness: 2px; }
+.ac-board-link:hover { text-decoration: underline; }
+.ac-board-link:focus-visible { outline: 2px solid var(--site-ink); outline-offset: 2px; border-radius: 4px; }
 
-@media (max-width: 520px) {
+@media (max-width: 639px) {
   .ac-btn { flex: 1 1 100%; }
   .ac-btn--primary { justify-content: space-between; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ac-dot::after { animation: none; }
+  .ac-hazard,
+  .ac-beacon,
+  .ac-avi,
+  .ac-win,
+  .ac-spark,
+  .ac-spark-glow { animation: none; }
   .ac-btn-arrow { transition: none; }
 }
