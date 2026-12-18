@@ -15,17 +15,18 @@
 
   position: relative;
   width: 100%;
-  height: clamp(136px, 18vw, 196px);
-  background: linear-gradient(180deg, #f6f4ef 0%, #f4f1ec 50%, #f2efe9 100%);
-  overflow: hidden;
-  z-index: var(--z-content);
+  height: clamp(148px, 18vw, 204px);
+  background: linear-gradient(180deg, #f7f6f3 0%, #f6f4ef 28%, #f4f1ec 64%, #f2efe9 100%);
+  overflow-x: clip;
+  overflow-y: visible;
+  z-index: calc(var(--z-content) + 2);
 }
 
 @media (min-width: 640px) {
   .caution-tape-section {
     --tape-angle: 7deg;
     --tape-height: 40px;
-    height: clamp(150px, 15vw, 200px);
+    height: clamp(160px, 15vw, 210px);
   }
 }
 
@@ -33,7 +34,7 @@
   .caution-tape-section {
     --tape-angle: 5.2deg;
     --tape-height: 44px;
-    height: clamp(160px, 13vw, 204px);
+    height: clamp(172px, 13.5vw, 216px);
   }
 }
 
@@ -137,7 +138,7 @@
 
 /* Scrolling stripe + badge track */
 .tape-track {
-  flex: 0 0 280%;
+  flex: 0 0 340%;
   height: 100%;
   display: flex;
   align-items: center;

@@ -8,9 +8,7 @@
   padding-block: clamp(6rem, 16vh, 11rem) clamp(4rem, 9vh, 6rem);
   background-color: var(--color-canvas);
   background-image:
-    radial-gradient(circle at 18% 14%, rgba(255, 255, 255, 0.78) 0%, transparent 52%),
-    radial-gradient(circle at 86% 62%, rgba(243, 106, 22, 0.035) 0%, transparent 48%),
-    linear-gradient(180deg, var(--color-canvas) 0%, var(--color-canvas) 62%, #f5f3ee 100%);
+    radial-gradient(circle at 86% 52%, rgba(243, 106, 22, 0.03) 0%, transparent 46%);
   color: var(--color-ink-strong);
   overflow: hidden;
 }

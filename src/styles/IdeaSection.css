@@ -6,11 +6,9 @@
 .idea-section {
   position: relative;
   padding-block: clamp(4.5rem, 10vh, 6.5rem) clamp(5rem, 11vh, 7.5rem);
-  background-color: #f5f3ee;
+  background-color: var(--color-canvas);
   background-image:
-    radial-gradient(circle at 78% 22%, rgba(255, 255, 255, 0.65) 0%, transparent 52%),
-    radial-gradient(circle at 14% 72%, rgba(243, 106, 22, 0.03) 0%, transparent 48%),
-    linear-gradient(180deg, #f5f3ee 0%, #f6f4ef 100%);
+    radial-gradient(circle at 14% 64%, rgba(243, 106, 22, 0.028) 0%, transparent 46%);
   color: var(--color-ink-strong);
   overflow: hidden;
 }

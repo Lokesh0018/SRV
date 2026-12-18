@@ -87,6 +87,12 @@ export function useHeroAnimations(root: RefObject<HTMLElement | null>, revealed:
           }
         },
       );
+
+      // This hook mounts hero pins only after `revealed` flips true, which is
+      // after downstream sections register their ScrollTriggers. Sort & refresh
+      // so pin-spacer offsets are included in every downstream trigger.
+      ScrollTrigger.sort();
+      ScrollTrigger.refresh();
     }, el);
 
     return () => ctx.revert();

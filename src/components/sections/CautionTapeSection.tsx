@@ -5,7 +5,7 @@ import '../../styles/CautionTapeSection.css';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const PANEL_COUNT = 16;
+const PANEL_COUNT = 20;
 
 const CautionTapeSection: React.FC = () => {
   const root = useRef<HTMLElement>(null);
@@ -23,6 +23,7 @@ const CautionTapeSection: React.FC = () => {
             start: 'top 96%',
             end: 'top 64%',
             scrub: 0.6,
+            refreshPriority: -1,
             invalidateOnRefresh: true,
           },
         });
@@ -51,13 +52,16 @@ const CautionTapeSection: React.FC = () => {
           ease: 'power3.out',
         });
 
-        // 3. Continuous opposing counter-scroll + 1.5x parallax depth split
+        // 3. Continuous opposing counter-scroll + 1.5x parallax depth split.
+        // Extended bounds + refreshPriority: -1 ensure both bands keep gliding
+        // smoothly even near the top edge / navbar when scrolling down to Services.
         const scrollTl = gsap.timeline({
           scrollTrigger: {
             trigger: el,
-            start: 'top bottom',
-            end: 'bottom top',
+            start: 'top bottom+=100',
+            end: 'bottom top-=500',
             scrub: 0.75,
+            refreshPriority: -1,
             invalidateOnRefresh: true,
             onUpdate: (self) => {
               const v = gsap.utils.clamp(-1, 1, self.getVelocity() / 1600);
@@ -70,8 +74,8 @@ const CautionTapeSection: React.FC = () => {
         // Rear arm: left -> right
         scrollTl.fromTo(
           '.tape-band--ltr .tape-track',
-          { xPercent: -12 },
-          { xPercent: 12, ease: 'none' },
+          { xPercent: -18 },
+          { xPercent: 18, ease: 'none' },
           0,
         );
         scrollTl.fromTo(
@@ -81,11 +85,11 @@ const CautionTapeSection: React.FC = () => {
           0,
         );
 
-        // Front arm: right -> left at 1.5x speed for spatial separation
+        // Front arm: right -> left at ~1.45x speed for spatial separation
         scrollTl.fromTo(
           '.tape-band--rtl .tape-track',
-          { xPercent: 18 },
-          { xPercent: -18, ease: 'none' },
+          { xPercent: 26 },
+          { xPercent: -26, ease: 'none' },
           0,
         );
         scrollTl.fromTo(
