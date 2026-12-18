@@ -66,32 +66,107 @@ const Swing: React.FC<{ values: string; dur: string; still: boolean }> = ({ valu
 
 /* ---------- vehicle parts (ground at y = 0, facing right) ---------- */
 
-/** Wheel with an off-centre marker so rotation reads; spins at the lane's ground speed. */
+/** Transparent stenciled fleet branding; counter-flips horizontally inside mirrored lanes. */
+const SrvMark: React.FC<{
+  x: number;
+  y: number;
+  w?: number;
+  h?: number;
+  fg?: string;
+  accent?: string;
+  contour?: string;
+  flip?: boolean;
+  fontSize?: number;
+}> = ({
+  x,
+  y,
+  w = 15,
+  h = 6.5,
+  fg = C.white,
+  accent = C.orange,
+  contour = 'rgba(20, 21, 23, 0.5)',
+  flip = false,
+  fontSize = 4.6,
+}) => {
+  const cx = x + w / 2;
+  const cy = y + h / 2;
+  return (
+    <g transform={flip ? `translate(${cx} ${cy}) scale(-1 1) translate(${-cx} ${-cy})` : undefined}>
+      <text
+        x={cx}
+        y={cy + fontSize * 0.3}
+        textAnchor="middle"
+        fill={fg}
+        stroke={contour}
+        strokeWidth={0.6}
+        paintOrder="stroke"
+        fontSize={fontSize}
+        fontWeight="900"
+        letterSpacing="0.7"
+        fontFamily="var(--font-display)"
+      >
+        SRV
+      </text>
+      <line
+        x1={x + 2}
+        y1={y + h - 0.6}
+        x2={x + w - 2}
+        y2={y + h - 0.6}
+        stroke={accent}
+        strokeWidth={0.95}
+        strokeLinecap="round"
+      />
+    </g>
+  );
+};
+
+const Mudflap: React.FC<{ x: number }> = ({ x }) => (
+  <g>
+    <rect x={x} y={-11} width={1.6} height={7} rx={0.4} fill={C.charDk} />
+    <rect x={x} y={-5.5} width={1.6} height={1.2} fill={C.orange} />
+  </g>
+);
+
+/** Wheel with tire sidewall ring, 6 lug bolts, deep rim dish and spin marker. */
 const Wheel: React.FC<{ x: number; r: number; v: number }> = ({ x, r, v }) => (
   <g transform={`translate(${x} ${-r})`}>
     <g className="fa-wheel fa-anim" style={{ animationDuration: `${((2 * Math.PI * r) / v).toFixed(3)}s` }}>
       <circle r={r} fill={C.charDk} />
-      <circle r={r * 0.58} fill={C.gray} />
-      {[45, 135, 225, 315].map((a) => (
+      <circle r={r * 0.82} fill="none" stroke={C.char} strokeWidth={0.55} />
+      <circle r={r * 0.58} fill={C.gray} stroke={C.steel} strokeWidth={0.45} />
+      {[0, 60, 120, 180, 240, 300].map((a) => (
         <circle
           key={a}
-          cx={r * 0.36 * Math.cos((a * Math.PI) / 180)}
-          cy={r * 0.36 * Math.sin((a * Math.PI) / 180)}
-          r={r * 0.09}
-          fill={C.steel}
+          cx={r * 0.37 * Math.cos((a * Math.PI) / 180)}
+          cy={r * 0.37 * Math.sin((a * Math.PI) / 180)}
+          r={r * 0.08}
+          fill={C.charDk}
         />
       ))}
-      <circle r={r * 0.18} fill={C.steel} />
-      <rect x={-r * 0.07} y={-r * 0.56} width={r * 0.14} height={r * 0.16} fill={C.white} />
+      <circle r={r * 0.19} fill={C.steel} />
+      <circle r={r * 0.09} fill={C.pale} />
+      <rect x={-r * 0.07} y={-r * 0.56} width={r * 0.14} height={r * 0.15} fill={C.white} />
     </g>
   </g>
 );
 
-/** Truck cab: rounded rear roof, raked windscreen, white trim, headlight and bumper. */
-const Cab: React.FC<{ x: number; w: number; h: number; body?: string; twoTone?: boolean }> = ({
-  x, w, h, body = C.orange, twoTone = false,
-}) => (
+/** Truck cab: door seam, wing mirror, beacon light, wheel arch, grille and warm headlight beam. */
+const Cab: React.FC<{
+  x: number;
+  w: number;
+  h: number;
+  body?: string;
+  twoTone?: boolean;
+  beacon?: boolean;
+  beam?: boolean;
+}> = ({ x, w, h, body = C.orange, twoTone = false, beacon = true, beam = true }) => (
   <g>
+    {beam && (
+      <polygon
+        className="fa-beam"
+        points={`${x + w},${-h * 0.44} ${x + w + 26},${-h * 0.52} ${x + w + 26},${-6} ${x + w},${-h * 0.34}`}
+      />
+    )}
     <path
       d={`M${x} -10 V${-h + 3} Q${x} ${-h} ${x + 3} ${-h} H${x + w * 0.6} L${x + w} ${-h * 0.55} V-10 Z`}
       fill={body}
@@ -103,48 +178,84 @@ const Cab: React.FC<{ x: number; w: number; h: number; body?: string; twoTone?: 
         <path d={`M${x + 0.4} ${-h + 3} Q${x + 0.4} ${-h + 0.4} ${x + 3} ${-h + 0.4} H${x + w * 0.6} L${x + w * 0.66} ${-h + 3.2} Z`} fill={C.char} />
       </>
     )}
+    {/* glass windscreen & pillar */}
     <path
       d={`M${x + 3} ${-h + 3.5} H${x + w * 0.57} L${x + w - 3} ${-h * 0.58} H${x + 3} Z`}
       fill={C.glass}
       stroke={C.line}
       strokeWidth={0.6}
     />
-    <line x1={x + 4.5} y1={-h + 5} x2={x + w * 0.42} y2={-h + 5} stroke={C.white} strokeWidth={1} opacity={0.85} />
-    <rect x={x + 2} y={-h * 0.5} width={w - 4} height={1.6} fill={C.white} opacity={0.9} />
-    <rect x={x + w - 1.6} y={-h * 0.46} width={1.8} height={2.6} fill={C.white} />
-    <rect x={x + w - 2} y={-13} width={4} height={4} rx={1} fill={C.char} />
+    <line x1={x + w * 0.34} y1={-h + 3.5} x2={x + w * 0.34} y2={-h * 0.58} stroke={C.charDk} strokeWidth={0.85} />
+    <line x1={x + 4.5} y1={-h + 5} x2={x + w * 0.31} y2={-h + 5} stroke={C.white} strokeWidth={1} opacity={0.85} />
+    {/* wing mirror */}
+    <line x1={x + w * 0.58} y1={-h * 0.72} x2={x + w * 0.71} y2={-h * 0.74} stroke={C.charDk} strokeWidth={0.75} />
+    <rect x={x + w * 0.69} y={-h * 0.77} width={2.1} height={4.4} rx={0.6} fill={C.charDk} stroke={C.steel} strokeWidth={0.4} />
+    {/* door seam, handle & step tread */}
+    <path d={`M${x + w * 0.46} ${-h * 0.58} V-12 H${x + 2.5} V${-h * 0.58}`} fill="none" stroke={C.line} strokeWidth={0.55} opacity={0.55} />
+    <rect x={x + w * 0.28} y={-h * 0.43} width={2.6} height={1.1} rx={0.4} fill={C.charDk} />
+    <rect x={x + 3.5} y={-12.5} width={6} height={1.6} rx={0.5} fill={C.steel} />
+    {/* white livery trim + front grille */}
+    <rect x={x + 2} y={-h * 0.5} width={w - 4} height={1.5} fill={C.white} opacity={0.9} />
+    <rect x={x + w - 4} y={-h * 0.42} width={3.6} height={5} rx={0.6} fill={C.char} />
+    {/* amber turn indicator + headlight + steel bumper */}
+    <rect x={x + w - 1.5} y={-h * 0.31} width={1.5} height={1.8} fill="#FFB800" />
+    <rect x={x + w - 1.8} y={-h * 0.45} width={2} height={2.5} fill={C.white} />
+    <rect x={x + w - 2} y={-13} width={4.2} height={4} rx={1} fill={C.char} stroke={C.steel} strokeWidth={0.4} />
+    {/* cab roof amber hazard strobe */}
+    {beacon && (
+      <g>
+        <rect x={x + w * 0.24} y={-h - 2.3} width={3.6} height={2.3} rx={0.8} fill="#FFB800" stroke={C.line} strokeWidth={0.45} />
+        <circle className="fa-amber-beacon fa-anim" cx={x + w * 0.24 + 1.8} cy={-h - 1.2} r={1.6} />
+      </g>
+    )}
   </g>
 );
 
-/** Exhaust stack with three staggered puffs drifting back and up from its tip. */
+/** Exhaust stack with heat-shield shroud and staggered smoke puffs. */
 const Exhaust: React.FC<{ x: number; top: number; base?: number }> = ({ x, top, base = -14 }) => (
   <g>
     <rect x={x - 0.9} y={top} width={1.8} height={base - top} rx={0.6} fill={C.steel} />
+    <rect x={x - 1.2} y={top + 5} width={2.4} height={Math.max(4, base - top - 8)} rx={0.5} fill={C.gray} opacity={0.65} />
     {[0, 0.6, 1.2].map((d) => (
       <circle key={d} className="fa-puff fa-anim" cx={x} cy={top - 1.5} r={2} style={{ animationDelay: `${d}s` }} />
     ))}
   </g>
 );
 
-const Chassis: React.FC<{ x: number; w: number }> = ({ x, w }) => (
-  <rect x={x} y={-14} width={w} height={4} fill={C.char} />
+/** Main chassis frame with side fuel tank, air cylinder and taillight. */
+const Chassis: React.FC<{ x: number; w: number; tankX?: number }> = ({ x, w, tankX }) => (
+  <g>
+    <rect x={x} y={-14} width={w} height={4} fill={C.char} />
+    <rect x={x - 1} y={-13.5} width={1.8} height={2.5} rx={0.4} fill="#e5484d" />
+    {tankX !== undefined && (
+      <g>
+        <rect x={tankX} y={-13.5} width={11} height={5.2} rx={1.4} fill={C.steel} stroke={C.line} strokeWidth={0.5} />
+        <line x1={tankX + 3} y1={-13.5} x2={tankX + 3} y2={-8.3} stroke={C.charDk} strokeWidth={0.8} />
+        <line x1={tankX + 8} y1={-13.5} x2={tankX + 8} y2={-8.3} stroke={C.charDk} strokeWidth={0.8} />
+      </g>
+    )}
+  </g>
 );
 
 /* ---------- vehicles ---------- */
 
-type VehicleProps = { v: number };
+type VehicleProps = { v: number; flipText?: boolean };
 
-const DumpTruck: React.FC<VehicleProps> = ({ v }) => (
+const DumpTruck: React.FC<VehicleProps> = ({ v, flipText }) => (
   <g>
-    <Chassis x={4} w={92} />
+    <Chassis x={4} w={92} tankX={51} />
+    <Mudflap x={5.5} />
+    {/* hydraulic lift piston peeking beneath the tipping dump body */}
+    <line x1={54} y1={-13} x2={61} y2={-22} stroke={C.light} strokeWidth={1.6} strokeLinecap="round" />
     <g className="fa-dump-bed fa-anim">
       <path d="M5,-36 Q20,-42 34,-37 Q48,-43 64,-36 Z" fill={C.gray} />
       <path d="M6,-14 L66,-14 L69,-35 L2,-35 Z" fill={C.orange} {...OUTLINE} />
-      {[17, 30, 43, 56].map((x) => (
+      {[15, 25, 48, 58].map((x) => (
         <line key={x} x1={x} y1={-33} x2={x} y2={-16} stroke={C.orangeDk} strokeWidth={1.4} />
       ))}
       <rect x={1} y={-37} width={69} height={3} rx={1} fill={C.orangeDk} {...OUTLINE} />
-      <line x1={5} y1={-32} x2={40} y2={-32} stroke={C.white} strokeWidth={0.9} opacity={0.7} />
+      <line x1={5} y1={-32} x2={64} y2={-32} stroke={C.white} strokeWidth={0.9} opacity={0.7} />
+      <SrvMark x={27.5} y={-28.5} w={18.5} h={8} fg={C.white} accent="#FFB800" contour={C.orangeDk} flip={flipText} fontSize={5.2} />
     </g>
     <Exhaust x={70.2} top={-42} />
     <Cab x={71} w={27} h={32} />
@@ -154,11 +265,15 @@ const DumpTruck: React.FC<VehicleProps> = ({ v }) => (
   </g>
 );
 
-const MixerTruck: React.FC<VehicleProps & { clipId: string }> = ({ v, clipId }) => (
+const MixerTruck: React.FC<VehicleProps & { clipId: string }> = ({ v, clipId, flipText }) => (
   <g>
-    <Chassis x={4} w={100} />
-    <path d="M14,-14 L18,-21 L24,-14 Z" fill={C.steel} />
-    <path d="M66,-14 L71,-23 L76,-14 Z" fill={C.steel} />
+    <Chassis x={4} w={100} tankX={56} />
+    <Mudflap x={5} />
+    {/* pedestal supports + rear ladder */}
+    <path d="M14,-14 L18,-22 L24,-14 Z" fill={C.steel} />
+    <path d="M66,-14 L71,-24 L76,-14 Z" fill={C.steel} />
+    <path d="M12,-14 V-32 M16,-14 V-32 M12,-28 H16 M12,-24 H16 M12,-20 H16" stroke={C.gray} strokeWidth={0.7} />
+    {/* rotating drum + gearbox housing */}
     <g transform="rotate(-6 42 -27)">
       <rect x={10} y={-36} width={64} height={18} rx={9} fill={C.light} {...OUTLINE} />
       <g clipPath={`url(#${clipId})`}>
@@ -170,8 +285,12 @@ const MixerTruck: React.FC<VehicleProps & { clipId: string }> = ({ v, clipId }) 
       </g>
       <line x1={18} y1={-33.2} x2={62} y2={-33.2} stroke={C.white} strokeWidth={1.2} opacity={0.8} />
       <ellipse cx={74} cy={-27} rx={2.6} ry={7.5} fill={C.steel} />
-      <path d="M11,-31 L5,-25 L4,-20" fill="none" stroke={C.char} strokeWidth={2} strokeLinecap="round" />
+      {/* discharge hopper & pivoting concrete chute */}
+      <path d="M11,-34 L5,-36 L7,-27 Z" fill={C.char} />
+      <path d="M11,-31 L3,-23 L0,-17" fill="none" stroke={C.charDk} strokeWidth={2.2} strokeLinecap="round" />
     </g>
+    {/* transparent SRV decal cleanly below the rotating drum */}
+    <SrvMark x={35} y={-21.5} w={18} h={7.2} fg={C.white} accent={C.orange} flip={flipText} fontSize={4.9} />
     <rect x={79} y={-29} width={4} height={15} rx={2} fill={C.pale} stroke={C.line} strokeWidth={0.5} />
     <Exhaust x={83.4} top={-38} />
     <Cab x={84} w={24} h={31} />
@@ -181,12 +300,13 @@ const MixerTruck: React.FC<VehicleProps & { clipId: string }> = ({ v, clipId }) 
   </g>
 );
 
-const MaterialLorry: React.FC<VehicleProps> = ({ v }) => (
+const MaterialLorry: React.FC<VehicleProps> = ({ v, flipText }) => (
   <g>
-    <Chassis x={4} w={136} />
+    <Chassis x={4} w={136} tankX={78} />
+    <Mudflap x={5} />
     <rect x={2} y={-18} width={108} height={5} fill={C.char} {...OUTLINE} />
     <rect x={2} y={-16} width={108} height={1.6} fill={C.orange} />
-    {/* bricks */}
+    {/* bricks + lashing straps */}
     <rect x={6} y={-21} width={28} height={3} fill={C.steel} />
     <rect x={7} y={-34} width={26} height={13} fill={C.terracotta} {...OUTLINE} />
     {[-29.7, -25.4].map((y) => (
@@ -198,6 +318,9 @@ const MaterialLorry: React.FC<VehicleProps> = ({ v }) => (
     {[10, 17, 24, 30].map((x) => (
       <line key={x} x1={x} y1={-25.4} x2={x} y2={-21} stroke={C.white} strokeWidth={0.6} opacity={0.75} />
     ))}
+    {[12, 27].map((x) => (
+      <line key={x} x1={x} y1={-34.5} x2={x} y2={-18} stroke="#FFB800" strokeWidth={0.9} />
+    ))}
     {/* cement bags */}
     <rect x={38} y={-21} width={30} height={3} fill={C.steel} />
     {[-25.4, -29.6, -33.8].map((y) =>
@@ -205,7 +328,7 @@ const MaterialLorry: React.FC<VehicleProps> = ({ v }) => (
         <rect key={`${x}${y}`} x={x} y={y} width={14} height={4.2} rx={2} fill={C.pale} stroke={C.gray} strokeWidth={0.6} />
       )),
     )}
-    {/* steel pipes */}
+    {/* steel pipes + stake rails */}
     {[-22, -25.8, -29.6].map((y) => (
       <g key={y}>
         <rect x={72} y={y} width={34} height={3.8} rx={1.9} fill={C.gray} {...OUTLINE} strokeWidth={0.5} />
@@ -215,6 +338,8 @@ const MaterialLorry: React.FC<VehicleProps> = ({ v }) => (
     {[80, 98].map((x) => (
       <rect key={x} x={x} y={-30.6} width={2} height={12.6} fill={C.orange} />
     ))}
+    {/* flatbed side-skirt SRV stencil */}
+    <SrvMark x={46} y={-20} w={19} h={6.8} fg={C.white} accent={C.orange} flip={flipText} fontSize={4.7} />
     {/* headboard */}
     <rect x={110} y={-36} width={3} height={23} fill={C.char} />
     <Exhaust x={113.4} top={-41} base={-36} />
@@ -225,12 +350,13 @@ const MaterialLorry: React.FC<VehicleProps> = ({ v }) => (
   </g>
 );
 
-const HeavyHauler: React.FC<VehicleProps> = ({ v }) => (
+const HeavyHauler: React.FC<VehicleProps> = ({ v, flipText }) => (
   <g>
-    {/* tractor */}
-    <rect x={124} y={-16} width={72} height={4} fill={C.char} />
+    {/* tractor chassis + twin diesel tank + air hoses */}
+    <Chassis x={124} w={72} tankX={160} />
+    <path d="M126,-21 C124,-28 128,-31 131,-26" fill="none" stroke={C.gray} strokeWidth={0.9} />
     <rect x={128} y={-21} width={18} height={5} fill={C.charDk} />
-    <rect x={149} y={-15} width={12} height={6} rx={2} fill={C.gray} {...OUTLINE} strokeWidth={0.5} />
+    <rect x={149} y={-15} width={10} height={6} rx={2} fill={C.gray} {...OUTLINE} strokeWidth={0.5} />
     <rect x={158} y={-42} width={2.4} height={27} rx={1} fill={C.steel} />
     {[0, 0.6, 1.2].map((d) => (
       <circle key={d} className="fa-puff fa-anim" cx={159.2} cy={-43.5} r={2.2} style={{ animationDelay: `${d}s` }} />
@@ -240,21 +366,25 @@ const HeavyHauler: React.FC<VehicleProps> = ({ v }) => (
     <path d="M2,-18 H114 L122,-26 H146 V-21 H125 L117,-13 H2 Z" fill={C.char} {...OUTLINE} />
     <rect x={2} y={-18} width={112} height={1.6} fill={C.orange} />
     <rect x={1} y={-17} width={2} height={3} fill={C.orange} />
-    {/* cargo: road roller, chained down */}
+    <Mudflap x={4.5} />
+    {/* cargo: articulated road roller, chained down with wheel chocks */}
     <line x1={46} y1={-29} x2={38} y2={-18} stroke={C.gray} strokeWidth={0.9} strokeDasharray="1.4 0.8" />
     <line x1={102} y1={-29} x2={110} y2={-18} stroke={C.gray} strokeWidth={0.9} strokeDasharray="1.4 0.8" />
+    <polygon points="84,-18 88,-18 86,-21" fill="#FFB800" />
+    <polygon points="104,-18 100,-18 102,-21" fill="#FFB800" />
     <circle cx={52} cy={-25} r={7} fill={C.charDk} />
     <circle cx={52} cy={-25} r={3.6} fill={C.gray} />
     <rect x={84} y={-37} width={19} height={4} rx={1} fill={C.orangeDk} {...OUTLINE} />
     <circle cx={94} cy={-25.5} r={7.5} fill={C.steel} {...OUTLINE} />
     <line x1={88} y1={-25.5} x2={100} y2={-25.5} stroke={C.gray} strokeWidth={1} />
     <rect x={44} y={-38} width={40} height={10} rx={2} fill={C.orange} {...OUTLINE} />
-    {[50, 54, 58].map((x) => (
-      <line key={x} x1={x} y1={-36} x2={x} y2={-30} stroke={C.orangeDk} strokeWidth={1.2} />
-    ))}
-    <rect x={64} y={-42} width={9} height={4} rx={1} fill={C.charDk} />
+    <rect x={64} y={-41.5} width={9} height={3.5} rx={1} fill={C.charDk} />
+    <circle className="fa-amber-beacon fa-anim" cx={68.5} cy={-42.5} r={1.3} />
     <line x1={76} y1={-38} x2={79} y2={-42} stroke={C.charDk} strokeWidth={1.2} />
     <line x1={46} y1={-36.5} x2={70} y2={-36.5} stroke={C.white} strokeWidth={0.9} opacity={0.8} />
+    <SrvMark x={56.5} y={-35.8} w={17} h={6.4} fg={C.white} accent="#FFB800" contour={C.orangeDk} flip={flipText} fontSize={4.4} />
+    {/* transparent SRV branding directly on tractor cab door */}
+    <SrvMark x={164} y={-19.5} w={17} h={6.8} fg={C.white} accent="#FFB800" contour={C.orangeDk} flip={flipText} fontSize={4.5} />
     {/* axles: three on the trailer, three on the tractor */}
     <Wheel x={12} r={6} v={v} />
     <Wheel x={25} r={6} v={v} />
@@ -265,38 +395,59 @@ const HeavyHauler: React.FC<VehicleProps> = ({ v }) => (
   </g>
 );
 
-const UtilityPickup: React.FC<VehicleProps> = ({ v }) => (
+const UtilityPickup: React.FC<VehicleProps> = ({ v, flipText }) => (
   <g>
+    <polygon className="fa-beam" points="72,-18 94,-21 94,-7 72,-13" />
     <rect x={4} y={-13} width={66} height={3} fill={C.char} />
     <rect x={2} y={-24} width={38} height={14} rx={1} fill={C.white} {...OUTLINE} />
+    {/* toolbox chest & headache rack */}
+    <rect x={29} y={-28} width={10} height={4.5} rx={0.6} fill={C.steel} stroke={C.line} strokeWidth={0.5} />
     <path d="M40,-10 V-30 Q40,-32 42,-32 H56 L64,-22 H70 Q72,-22 72,-20 V-10 Z" fill={C.white} {...OUTLINE} />
     <path d="M43,-29 H55 L61,-22.5 H43 Z" fill={C.glass} stroke={C.line} strokeWidth={0.6} />
+    {/* door seam & wing mirror */}
+    <line x1={52} y1={-22} x2={52} y2={-11} stroke={C.line} strokeWidth={0.55} opacity={0.45} />
+    <rect x={57} y={-24.5} width={2} height={3.5} rx={0.5} fill={C.charDk} />
+    {/* orange fleet livery stripe & running board */}
     <rect x={2} y={-19} width={70} height={2.4} fill={C.orange} />
+    <rect x={26} y={-10.5} width={26} height={1.4} rx={0.5} fill={C.steel} />
     <rect x={6} y={-31} width={34} height={1.6} fill={C.char} />
     {[8, 22, 36].map((x) => (
       <rect key={x} x={x} y={-31} width={1.4} height={7} fill={C.char} />
     ))}
-    <rect x={45} y={-34.5} width={8} height={2.5} rx={1} fill={C.orange} />
+    {/* LED roof lightbar + dark stenciled SRV directly on white body */}
+    <rect x={44} y={-34.5} width={10} height={2.5} rx={1} fill={C.charDk} stroke={C.orange} strokeWidth={0.45} />
+    <circle className="fa-amber-beacon fa-anim" cx={49} cy={-33.2} r={1.4} />
+    <SrvMark x={9} y={-16.2} w={16} h={5.8} fg={C.charDk} accent={C.orange} contour="rgba(255, 255, 255, 0.7)" flip={flipText} fontSize={4.4} />
     <rect x={70} y={-13} width={3.5} height={3.5} rx={1} fill={C.char} />
+    <rect x={1.2} y={-17.5} width={1.4} height={2.2} fill="#e5484d" />
     <Wheel x={15} r={6.5} v={v} />
     <Wheel x={59} r={6.5} v={v} />
   </g>
 );
 
-const WaterTanker: React.FC<VehicleProps> = ({ v }) => (
+const WaterTanker: React.FC<VehicleProps> = ({ v, flipText }) => (
   <g>
-    <Chassis x={4} w={104} />
-    <line x1={10} y1={-38.5} x2={72} y2={-38.5} stroke={C.gray} strokeWidth={0.8} />
+    <Chassis x={4} w={104} tankX={56} />
+    <Mudflap x={5.5} />
+    {/* top inspection hatches & safety rail */}
+    <rect x={20} y={-38.5} width={9} height={2.5} rx={0.8} fill={C.steel} stroke={C.line} strokeWidth={0.45} />
+    <rect x={48} y={-38.5} width={9} height={2.5} rx={0.8} fill={C.steel} stroke={C.line} strokeWidth={0.45} />
+    <line x1={10} y1={-40} x2={72} y2={-40} stroke={C.gray} strokeWidth={0.8} />
     {[12, 30, 48, 66].map((x) => (
-      <line key={x} x1={x} y1={-38.5} x2={x} y2={-35.5} stroke={C.gray} strokeWidth={0.8} />
+      <line key={x} x1={x} y1={-40} x2={x} y2={-35.5} stroke={C.gray} strokeWidth={0.8} />
     ))}
+    {/* tank barrel + livery break + rear access ladder */}
     <rect x={4} y={-36} width={74} height={22} rx={10} fill={C.light} {...OUTLINE} />
-    <rect x={5} y={-25.5} width={72} height={2.6} fill={C.orange} />
-    {[22, 40, 58].map((x) => (
+    <rect x={5} y={-26} width={22} height={3} fill={C.orange} />
+    <rect x={51} y={-26} width={26} height={3} fill={C.orange} />
+    {[22, 58].map((x) => (
       <rect key={x} x={x} y={-36} width={2.4} height={22} fill={C.gray} />
     ))}
     <line x1={14} y1={-32.5} x2={68} y2={-32.5} stroke={C.white} strokeWidth={1.2} opacity={0.85} />
-    <rect x={1} y={-21} width={3} height={4} fill={C.steel} />
+    {/* rear spray-bar manifold */}
+    <rect x={1} y={-21} width={3.2} height={5} rx={0.5} fill={C.steel} />
+    <rect x={0} y={-15.5} width={5} height={1.8} rx={0.6} fill={C.orange} />
+    <SrvMark x={28.5} y={-29.2} w={21.5} h={8} fg={C.charDk} accent={C.orange} contour="rgba(255, 255, 255, 0.55)" flip={flipText} fontSize={5.2} />
     <Exhaust x={80.5} top={-39} />
     <Cab x={82} w={28} h={32} />
     <Wheel x={18} r={7} v={v} />
@@ -310,7 +461,7 @@ const WaterTanker: React.FC<VehicleProps> = ({ v }) => (
 const LANE_H = 46;
 const GROUND_Y = 44;
 
-type LaneVehicle = { x: number; len: number; render: (v: number) => React.ReactNode };
+type LaneVehicle = { x: number; len: number; render: (v: number, reverse: boolean) => React.ReactNode };
 
 const Lane: React.FC<{
   className: string;
@@ -342,7 +493,7 @@ const Lane: React.FC<{
                 key={i}
                 transform={reverse ? `translate(${veh.x + veh.len} 0) scale(-1 1)` : `translate(${veh.x} 0)`}
               >
-                {veh.render(v)}
+                {veh.render(v, reverse)}
               </g>
             ))}
           </g>
@@ -367,22 +518,28 @@ const Excavator: React.FC<{ still: boolean }> = ({ still }) => (
     ].map(([cx, cy, r, d]) => (
       <circle key={cx} className="fa-dig fa-anim" cx={cx} cy={cy} r={r} style={{ animationDelay: `${d}s` }} />
     ))}
-    {/* undercarriage */}
+    {/* undercarriage + track pads */}
     <rect x={0} y={-12} width={62} height={12} rx={6} fill={C.char} {...OUTLINE} />
     <rect x={3} y={-10} width={56} height={8} rx={4} fill={C.charDk} />
     {[9, 20, 31, 42, 53].map((x) => (
-      <circle key={x} cx={x} cy={-6} r={3} fill={C.steel} />
+      <g key={x}>
+        <circle cx={x} cy={-6} r={3} fill={C.steel} />
+        <circle cx={x} cy={-6} r={1.2} fill={C.gray} />
+      </g>
     ))}
     <rect x={14} y={-16} width={34} height={4} fill={C.steel} />
-    {/* house & counterweight */}
+    {/* house, cooling vents & SRV counterweight badge */}
     <path d="M0,-16 V-30 Q0,-35 5,-35 H32 V-16 Z" fill={C.orange} {...OUTLINE} />
-    {[7, 11, 15].map((x) => (
-      <line key={x} x1={x} y1={-31} x2={x} y2={-21} stroke={C.orangeDk} strokeWidth={1.4} />
+    {[24, 27, 30].map((x) => (
+      <line key={x} x1={x} y1={-31} x2={x} y2={-21} stroke={C.orangeDk} strokeWidth={1.3} />
     ))}
     <line x1={3} y1={-33} x2={28} y2={-33} stroke={C.white} strokeWidth={0.9} opacity={0.75} />
-    {/* cab */}
+    <SrvMark x={3} y={-29.5} w={18.5} h={8} fg={C.white} accent="#FFB800" contour={C.orangeDk} fontSize={5.1} />
+    {/* cab + ROPS bar + amber roof beacon */}
     <path d="M32,-16 V-46 H45 L51,-33 V-16 Z" fill={C.char} {...OUTLINE} />
     <path d="M35,-43 H44 L48.5,-33 H35 Z" fill={C.glass} />
+    <rect x={35} y={-48.5} width={4} height={2.5} rx={0.8} fill="#FFB800" stroke={C.line} strokeWidth={0.45} />
+    <circle className="fa-amber-beacon fa-anim" cx={37} cy={-47.2} r={1.5} />
     {/* boom → stick → bucket, each pivoting on its own joint */}
     <g>
       <Swing values="0 47 -26;-5 47 -26;0 47 -26" dur="6s" still={still} />
@@ -390,14 +547,17 @@ const Excavator: React.FC<{ still: boolean }> = ({ still }) => (
       <line x1={50} y1={-34} x2={58} y2={-46} stroke={C.pale} strokeWidth={1.5} />
       <path d="M44,-24 Q50,-52 76,-62 L82,-60 L84,-54 Q60,-48 54,-22 Z" fill={C.orange} {...OUTLINE} />
       <line x1={52} y1={-38} x2={70} y2={-56} stroke={C.white} strokeWidth={0.9} opacity={0.7} />
+      <circle cx={47} cy={-26} r={1.6} fill={C.gray} stroke={C.line} strokeWidth={0.4} />
       <g>
         <Swing values="0 81 -58;8 81 -58;0 81 -58" dur="6s" still={still} />
         <line x1={66} y1={-57} x2={82} y2={-67} stroke={C.steel} strokeWidth={2.6} strokeLinecap="round" />
         <path d="M78,-61 L80,-68 L86,-66 L84,-62 L100,-22 L94,-20 Z" fill={C.orangeDk} {...OUTLINE} />
+        <circle cx={81} cy={-58} r={1.5} fill={C.gray} stroke={C.line} strokeWidth={0.4} />
         <g>
           <Swing values="0 97 -21;-16 97 -21;0 97 -21" dur="6s" still={still} />
           <path d="M93,-23 L104,-22 L108,-8 Q101,-1 92,-9 Z" fill={C.charDk} {...OUTLINE} />
           <path d="M106,-9 l2.5,2.5 M102,-5.5 l1.8,3" stroke={C.charDk} strokeWidth={1.4} />
+          <circle cx={97} cy={-21} r={1.3} fill={C.gray} />
         </g>
       </g>
     </g>
@@ -474,7 +634,8 @@ const TowerCrane: React.FC<{ still: boolean }> = ({ still }) => (
       stroke={C.scene}
       strokeWidth={0.8}
     />
-    <rect x={14} y={-106} width={11} height={9} fill={C.gray} />
+    <rect x={14} y={-106} width={13} height={9} fill={C.gray} />
+    <SrvMark x={14.5} y={-104.8} w={12} h={6.6} fg={C.charDk} accent={C.orange} contour="rgba(255, 255, 255, 0.35)" fontSize={4} />
     {/* apex + tie bars */}
     <path d="M44,-104 L48,-119 L52,-104 Z" fill={C.sceneDk} />
     <line x1={48} y1={-119} x2={124} y2={-104} stroke={C.sceneDk} strokeWidth={0.8} />
@@ -740,8 +901,8 @@ const FooterAnimation: React.FC = () => {
         duration={52}
         reverse
         vehicles={[
-          { x: 150, len: 112, render: (v) => <WaterTanker v={v} /> },
-          { x: 820, len: 72, render: (v) => <UtilityPickup v={v} /> },
+          { x: 150, len: 112, render: (v, rev) => <WaterTanker v={v} flipText={rev} /> },
+          { x: 820, len: 72, render: (v, rev) => <UtilityPickup v={v} flipText={rev} /> },
         ]}
       />
 
@@ -763,10 +924,10 @@ const FooterAnimation: React.FC = () => {
           </clipPath>
         }
         vehicles={[
-          { x: 40, len: 100, render: (v) => <DumpTruck v={v} /> },
-          { x: 360, len: 108, render: (v) => <MixerTruck v={v} clipId={drumClip} /> },
-          { x: 690, len: 142, render: (v) => <MaterialLorry v={v} /> },
-          { x: 1080, len: 196, render: (v) => <HeavyHauler v={v} /> },
+          { x: 40, len: 100, render: (v, rev) => <DumpTruck v={v} flipText={rev} /> },
+          { x: 360, len: 108, render: (v, rev) => <MixerTruck v={v} clipId={drumClip} flipText={rev} /> },
+          { x: 690, len: 142, render: (v, rev) => <MaterialLorry v={v} flipText={rev} /> },
+          { x: 1080, len: 196, render: (v, rev) => <HeavyHauler v={v} flipText={rev} /> },
         ]}
       />
     </div>

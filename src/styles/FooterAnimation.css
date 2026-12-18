@@ -216,9 +216,24 @@
   animation: fa-blink 2.4s ease-in-out infinite;
 }
 
+.fa-amber-beacon {
+  fill: #ffb800;
+  opacity: 0.35;
+  animation: fa-amber-blink 1.5s ease-in-out infinite;
+}
+
+.fa-beam {
+  fill: rgba(255, 224, 145, 0.14);
+}
+
 @keyframes fa-blink {
   0%, 55%, 100% { opacity: 0.25; }
   65%, 80% { opacity: 1; }
+}
+
+@keyframes fa-amber-blink {
+  0%, 40%, 100% { opacity: 0.3; }
+  50%, 62%, 75% { opacity: 1; }
 }
 
 .fa-puff {
@@ -443,5 +458,6 @@
   .fa-drift,
   .fa-birds,
   .fa-sun::after { display: none; }
-  .fa-beacon { opacity: 0.9; }
+  .fa-beacon,
+  .fa-amber-beacon { opacity: 0.9; }
 }
