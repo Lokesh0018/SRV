@@ -5,12 +5,32 @@
 
 .idea-section {
   position: relative;
-  padding-block: clamp(6rem, 16vh, 11rem) clamp(5rem, 12vh, 8rem);
-  background-color: var(--color-canvas);
+  padding-block: clamp(4.5rem, 10vh, 6.5rem) clamp(5rem, 11vh, 7.5rem);
+  background-color: #f5f3ee;
+  background-image:
+    radial-gradient(circle at 78% 22%, rgba(255, 255, 255, 0.65) 0%, transparent 52%),
+    radial-gradient(circle at 14% 72%, rgba(243, 106, 22, 0.03) 0%, transparent 48%),
+    linear-gradient(180deg, #f5f3ee 0%, #f6f4ef 100%);
   color: var(--color-ink-strong);
+  overflow: hidden;
+}
+
+.idea-section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(17, 17, 17, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(17, 17, 17, 0.025) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 84%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 84%, transparent);
+  pointer-events: none;
 }
 
 .idea-inner {
+  position: relative;
+  z-index: 1;
   max-width: 80rem;
   margin: 0 auto;
   padding-inline: var(--hp-gutter);
