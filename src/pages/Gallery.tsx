@@ -1,43 +1,228 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Layers, MapPin, Maximize2, X } from 'lucide-react';
+import gsap from 'gsap';
+import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowLeftRight,
+  ArrowRight,
+  ArrowUpRight,
+  Check,
+  Layers,
+  MapPin,
+  Maximize2,
+  X,
+} from 'lucide-react';
 import { GALLERY_CATEGORIES, GALLERY_ITEMS, type GalleryCategory } from '../data/gallery';
+import ParallaxIcons from '../components/ParallaxIcons';
+import iconTape from '../assets/construction-measuring-tape.webp';
+import iconHelmet from '../assets/construction-helmet.webp';
+import iconCones from '../assets/construction-cones.webp';
+import iconGlasses from '../assets/construction-glasses.webp';
 import '../styles/GalleryPage.css';
 
+function comparison(id: string, tab: string, discipline: string, specs: string[],
+  before: [string, string], after: [string, string]) {
+  const plates = [before, after].map(([title, alt], i) => {
+    const phase = i === 0 ? 'Before' : 'After';
+    return {
+      id: `${id}-${phase.toLowerCase()}`,
+      image: `/media/compare/${id}-${phase.toLowerCase()}.webp`,
+      title, alt, phase, discipline, specs,
+      caption: alt,
+      location: 'AI visualization',
+    };
+  });
+  return { id, tab, plates };
+}
+
+const COMPARE_PAIRS = [
+  comparison('villa', 'Blueprint → Villa', 'Architecture', ['Facade', 'Balcony', 'Sun shading'],
+    ['Villa elevation', 'A front elevation drawing outlines the balcony, entrance and vertical fins.'],
+    ['Villa exterior', 'White walls and terracotta fins frame the double-height entrance.']),
+  comparison('frame', 'Model → RCC Frame', 'Structural design', ['Columns', 'Beams', 'Slabs'],
+    ['Structural model', 'A wireframe view shows the columns and floor slabs of a three-storey structure.'],
+    ['Concrete frame', 'The same frame appears in concrete with reinforcing bars above the roof slab.']),
+  comparison('interior', 'Sketch → Fit-Out', 'Interior design', ['Lighting', 'Millwork', 'Furniture'],
+    ['Living room sketch', 'A perspective sketch places seating and cabinetry around the central window.'],
+    ['Finished interior', 'Cove lighting illuminates the ivory sofa and timber feature wall.']),
+];
+
+type LightboxDir = 'open' | 'next' | 'prev';
+
+interface LightboxState {
+  id: string | null;
+  prevId: string | null;
+  dir: LightboxDir;
+}
+
 const Gallery: React.FC = () => {
-  const [activeCategory, setActiveCategory] = useState<GalleryCategory>('All');
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const rootRef = useRef<HTMLElement>(null);
+  const heroRef = useRef<HTMLElement>(null);
+  const showcaseRef = useRef<HTMLElement>(null);
+  const compareStageRef = useRef<HTMLDivElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
-  const lastTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const lastTriggerRef = useRef<HTMLElement | null>(null);
+  const draggingRef = useRef(false);
+  const wipeRef = useRef(50);
+  const phaseRef = useRef(0);
+  const lastDirRef = useRef<1 | -1>(1);
+  const keyHoldTimerRef = useRef<number | null>(null);
+  const tabElapsedRef = useRef(0);
+  const tabStartedAtRef = useRef(0);
+
+  const [activeCategory, setActiveCategory] = useState<GalleryCategory>('All');
+  const [pairIdx, setPairIdx] = useState(0);
+  const [wipePct, setWipePct] = useState(50);
+  const [isDragging, setIsDragging] = useState(false);
+  const [isKeyHold, setIsKeyHold] = useState(false);
+  const [isTabControlsPaused, setIsTabControlsPaused] = useState(false);
+  const [heroInView, setHeroInView] = useState(true);
+
+  const [{ id: selectedId, prevId: prevSelectedId, dir: lightboxDir }, setLightbox] =
+    useState<LightboxState>({ id: null, prevId: null, dir: 'open' });
+
+  const isLightboxOpen = selectedId !== null;
+  const isTabSwitchPaused =
+    !heroInView || isDragging || isKeyHold || isTabControlsPaused || isLightboxOpen;
+  const activePair = COMPARE_PAIRS[pairIdx];
+  const [beforePlate, afterPlate] = activePair.plates;
 
   useLayoutEffect(() => {
     window.scrollTo(0, 0);
     const prevTitle = document.title;
     document.title = 'Gallery | SRV Associates';
+
+    const el = rootRef.current;
+    if (!el) {
+      return () => {
+        document.title = prevTitle;
+      };
+    }
+
+    const ctx = gsap.context(() => {
+      gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+        gsap
+          .timeline({ defaults: { ease: 'power3.out' } })
+          .from(
+            '.gp-hero-copy > *',
+            { opacity: 0, y: 16, duration: 0.52, stagger: 0.07, clearProps: 'transform,opacity' },
+            0.05,
+          )
+          .from(
+            '.gp-comparator',
+            { opacity: 0, y: 18, scale: 0.985, duration: 0.6, clearProps: 'transform,opacity' },
+            0.14,
+          );
+      });
+    }, el);
+
     return () => {
+      ctx.revert();
       document.title = prevTitle;
     };
   }, []);
+
+  useEffect(() => {
+    const el = heroRef.current;
+    if (!el || !('IntersectionObserver' in window)) return;
+
+    const io = new IntersectionObserver(
+      ([entry]) => setHeroInView(entry.isIntersecting),
+      { threshold: 0.15 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  const syncPhaseFromWipe = useCallback((pct: number) => {
+    const amp = 22;
+    const norm = Math.max(-1, Math.min(1, (pct - 50) / amp));
+    const basePhase = Math.asin(norm);
+    phaseRef.current = lastDirRef.current >= 0 ? basePhase : Math.PI - basePhase;
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (keyHoldTimerRef.current !== null) {
+        window.clearTimeout(keyHoldTimerRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!heroInView || isDragging || isKeyHold || isLightboxOpen) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const amp = 22;
+    let rafId = 0;
+    let prevTime = performance.now();
+
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, Math.max(0, (now - prevTime) / 1000));
+      prevTime = now;
+
+      phaseRef.current += dt * 0.95;
+      const targetPct = 50 + Math.sin(phaseRef.current) * amp;
+      const blend = 1 - Math.exp(-5.5 * dt);
+      const nextPct = wipeRef.current + (targetPct - wipeRef.current) * blend;
+
+      wipeRef.current = nextPct;
+      setWipePct(nextPct);
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [heroInView, isDragging, isKeyHold, isLightboxOpen]);
+
+  useEffect(() => {
+    if (isTabSwitchPaused) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    tabStartedAtRef.current = performance.now();
+    const remaining = Math.max(120, 5200 - tabElapsedRef.current);
+
+    const timer = window.setTimeout(() => {
+      tabElapsedRef.current = 0;
+      setPairIdx((prev) => (prev + 1) % COMPARE_PAIRS.length);
+    }, remaining);
+
+    return () => {
+      tabElapsedRef.current += performance.now() - tabStartedAtRef.current;
+      window.clearTimeout(timer);
+    };
+  }, [isTabSwitchPaused, pairIdx]);
 
   const filteredItems = useMemo(() => {
     if (activeCategory === 'All') return GALLERY_ITEMS;
     return GALLERY_ITEMS.filter((item) => item.category === activeCategory);
   }, [activeCategory]);
 
+  const lightboxItems = activePair.plates.some(({ id }) => id === selectedId)
+    ? activePair.plates : filteredItems;
   const selectedIndex = useMemo(() => {
     if (!selectedId) return -1;
-    return filteredItems.findIndex((item) => item.id === selectedId);
-  }, [filteredItems, selectedId]);
+    return lightboxItems.findIndex((item) => item.id === selectedId);
+  }, [lightboxItems, selectedId]);
 
-  const selectedItem = selectedIndex >= 0 ? filteredItems[selectedIndex] : null;
+  const selectedItem = selectedIndex >= 0 ? lightboxItems[selectedIndex] : null;
+  const prevSelectedItem = useMemo(() => {
+    if (!prevSelectedId || prevSelectedId === selectedId) return null;
+    return lightboxItems.find((item) => item.id === prevSelectedId) ?? null;
+  }, [lightboxItems, prevSelectedId, selectedId]);
 
-  const openLightbox = useCallback((id: string, trigger: HTMLButtonElement) => {
-    lastTriggerRef.current = trigger;
-    setSelectedId(id);
-  }, []);
+  const openLightbox = useCallback(
+    (id: string, trigger?: HTMLElement | null) => {
+      lastTriggerRef.current = trigger ?? (document.activeElement as HTMLElement | null);
+      setLightbox({ id, prevId: null, dir: 'open' });
+    },
+    [],
+  );
 
   const closeLightbox = useCallback(() => {
-    setSelectedId(null);
+    setLightbox({ id: null, prevId: null, dir: 'open' });
     requestAnimationFrame(() => {
       lastTriggerRef.current?.focus();
     });
@@ -45,15 +230,23 @@ const Gallery: React.FC = () => {
 
   const stepLightbox = useCallback(
     (delta: number) => {
-      if (selectedIndex < 0 || filteredItems.length === 0) return;
-      const next = (selectedIndex + delta + filteredItems.length) % filteredItems.length;
-      setSelectedId(filteredItems[next].id);
+      setLightbox((s) => {
+        if (!s.id || lightboxItems.length === 0) return s;
+        const currIdx = lightboxItems.findIndex((item) => item.id === s.id);
+        if (currIdx < 0) return s;
+        const nextIdx = (currIdx + delta + lightboxItems.length) % lightboxItems.length;
+        return {
+          id: lightboxItems[nextIdx].id,
+          prevId: s.id,
+          dir: delta >= 0 ? 'next' : 'prev',
+        };
+      });
     },
-    [filteredItems, selectedIndex],
+    [lightboxItems],
   );
 
   useEffect(() => {
-    if (!selectedItem) return;
+    if (!isLightboxOpen) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     closeBtnRef.current?.focus();
@@ -76,46 +269,305 @@ const Gallery: React.FC = () => {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [selectedItem, closeLightbox, stepLightbox]);
+  }, [isLightboxOpen, closeLightbox, stepLightbox]);
+
+  const setWipeAndTrackDir = useCallback((nextPct: number) => {
+    const clamped = Math.max(0, Math.min(100, nextPct));
+    const diff = clamped - wipeRef.current;
+    if (diff > 0.15) lastDirRef.current = 1;
+    else if (diff < -0.15) lastDirRef.current = -1;
+    wipeRef.current = clamped;
+    setWipePct(clamped);
+  }, []);
+
+  const updateWipeFromClientX = useCallback(
+    (clientX: number) => {
+      const el = compareStageRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      if (rect.width <= 0) return;
+      const raw = ((clientX - rect.left) / rect.width) * 100;
+      setWipeAndTrackDir(raw);
+    },
+    [setWipeAndTrackDir],
+  );
+
+  const handleStagePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if ((e.target as HTMLElement).closest('.gp-compare-inspect')) return;
+    draggingRef.current = true;
+    setIsDragging(true);
+    if (keyHoldTimerRef.current !== null) {
+      window.clearTimeout(keyHoldTimerRef.current);
+      keyHoldTimerRef.current = null;
+    }
+    setIsKeyHold(false);
+    e.currentTarget.setPointerCapture(e.pointerId);
+    updateWipeFromClientX(e.clientX);
+  };
+
+  const handleStagePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!draggingRef.current) return;
+    updateWipeFromClientX(e.clientX);
+  };
+
+  const handleStagePointerEnd = () => {
+    if (!draggingRef.current) return;
+    draggingRef.current = false;
+    syncPhaseFromWipe(wipeRef.current);
+    setIsDragging(false);
+  };
+
+  const scheduleKeyResume = () => {
+    setIsKeyHold(true);
+    if (keyHoldTimerRef.current !== null) {
+      window.clearTimeout(keyHoldTimerRef.current);
+    }
+    keyHoldTimerRef.current = window.setTimeout(() => {
+      syncPhaseFromWipe(wipeRef.current);
+      setIsKeyHold(false);
+      keyHoldTimerRef.current = null;
+    }, 1200);
+  };
+
+  const handleHandleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
+    const step = e.shiftKey ? 12 : 4;
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      setWipeAndTrackDir(wipeRef.current - step);
+      scheduleKeyResume();
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      setWipeAndTrackDir(wipeRef.current + step);
+      scheduleKeyResume();
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      setWipeAndTrackDir(0);
+      scheduleKeyResume();
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      setWipeAndTrackDir(100);
+      scheduleKeyResume();
+    }
+  };
 
   return (
-    <main className="gallery-page">
-      {/* ---------- hero ---------- */}
-      <section className="gp-hero" aria-labelledby="gp-title">
+    <main ref={rootRef} className="gallery-page">
+      {/* ---------- Studio Light-Table Hero ---------- */}
+      <section ref={heroRef} className="gp-hero" aria-labelledby="gp-title">
         <div className="gp-hero-grid" aria-hidden="true" />
-        <div className="gp-container gp-hero-inner">
-          <div className="gp-hero-copy">
-            <p className="gp-eyebrow">Visual Archive</p>
-            <h1 id="gp-title" className="gp-title">
-              From blueprint <em>to built reality.</em>
-            </h1>
-            <p className="gp-lede">
-              Field plates, structural studies, 3D interior comparisons, and finished elevations
-              across our architecture, engineering, and construction practice.
-            </p>
+
+        <div className="gp-container gp-hero-wrap">
+          {/* CAD Scale Datum Strip */}
+          <div className="gp-ruler" aria-hidden="true">
+            <span className="gp-ruler-ticks" />
+            <div className="gp-ruler-labels">
+              <span>ARCHIVE SERIES // 01—{String(GALLERY_ITEMS.length).padStart(2, '0')}</span>
+              <span>ARCHITECTURAL · STRUCTURAL · FIELD</span>
+              <span>SRV ASSOCIATES · VISAKHAPATNAM</span>
+            </div>
           </div>
 
-          <dl className="gp-facts">
-            <div>
-              <dt>Archive</dt>
-              <dd>{String(GALLERY_ITEMS.length).padStart(2, '0')} Plates</dd>
+          <div className="gp-hero-inner">
+            {/* Left: Editorial Copy & Studio Spec Strip */}
+            <div className="gp-hero-copy">
+              <p className="gp-eyebrow">Visual Archive</p>
+              <h1 id="gp-title" className="gp-title">
+                From blueprint <em>to built reality.</em>
+              </h1>
+              <p className="gp-lede">
+                Drag the divider to compare each drawing with an AI visualization of the same design.
+              </p>
+
+              <dl className="gp-facts">
+                <div>
+                  <dt>Archive</dt>
+                  <dd>{String(GALLERY_ITEMS.length).padStart(2, '0')} Plates</dd>
+                </div>
+                <div>
+                  <dt>Categories</dt>
+                  <dd>{String(GALLERY_CATEGORIES.length - 1).padStart(2, '0')} Studios</dd>
+                </div>
+                <div>
+                  <dt>Disciplines</dt>
+                  <dd>11 Integrated</dd>
+                </div>
+                <div>
+                  <dt>Practice Base</dt>
+                  <dd>Visakhapatnam</dd>
+                </div>
+              </dl>
+
+              <div className="gp-hero-actions">
+                <a href="#gp-archive" className="gp-btn">
+                  Browse All Plates
+                  <ArrowDown size={16} strokeWidth={2.25} aria-hidden="true" />
+                </a>
+                <Link to="/contact" className="gp-btn-ghost">
+                  Commission a Project
+                  <ArrowUpRight size={16} strokeWidth={2.2} aria-hidden="true" />
+                </Link>
+              </div>
             </div>
-            <div>
-              <dt>Disciplines</dt>
-              <dd>11 Integrated</dd>
+
+            {/* Right: Interactive Blueprint-to-Built Wipe Comparator */}
+            <div className="gp-comparator">
+              <span className="gp-lt-cross gp-lt-cross--tl" aria-hidden="true" />
+              <span className="gp-lt-cross gp-lt-cross--tr" aria-hidden="true" />
+              <span className="gp-lt-cross gp-lt-cross--bl" aria-hidden="true" />
+              <span className="gp-lt-cross gp-lt-cross--br" aria-hidden="true" />
+
+              <div className="gp-compare-card">
+                <div
+                  ref={compareStageRef}
+                  className="gp-compare-stage"
+                  onPointerDown={handleStagePointerDown}
+                  onPointerMove={handleStagePointerMove}
+                  onPointerUp={handleStagePointerEnd}
+                  onPointerCancel={handleStagePointerEnd}
+                  onLostPointerCapture={handleStagePointerEnd}
+                >
+                  {/* Base Layer: Blueprint / Design Concept (Left Side) */}
+                  <img
+                    key={`before-${beforePlate.id}`}
+                    src={beforePlate.image}
+                    alt={beforePlate.alt}
+                    className="gp-compare-img gp-compare-img--before"
+                    draggable={false}
+                    decoding="async"
+                  />
+
+                  {/* Clipped Top Layer: Built Site Execution (Right Side) */}
+                  <img
+                    key={`after-${afterPlate.id}`}
+                    src={afterPlate.image}
+                    alt={afterPlate.alt}
+                    className="gp-compare-img gp-compare-img--after"
+                    style={{ clipPath: `inset(0 0 0 ${wipePct}%)` }}
+                    draggable={false}
+                    decoding="async"
+                  />
+
+                  <div className="gp-compare-scrim" aria-hidden="true" />
+
+                  <span
+                    className={`gp-compare-badge gp-compare-badge--before${wipePct < 18 ? ' is-dimmed' : ''}`}
+                  >
+                    <span className="gp-compare-dot" aria-hidden="true" />
+                    BEFORE
+                  </span>
+
+                  <span
+                    className={`gp-compare-badge gp-compare-badge--after${wipePct > 82 ? ' is-dimmed' : ''}`}
+                  >
+                    AFTER
+                    <span className="gp-compare-dot is-accent" aria-hidden="true" />
+                  </span>
+
+                  {/* Interactive Brass/Orange Drafting Rule & Handle */}
+                  <div
+                    className="gp-compare-divider"
+                    style={{ left: `${wipePct}%` }}
+                  >
+                    <button
+                      type="button"
+                      role="slider"
+                      className="gp-compare-handle"
+                      aria-label={`Compare ${beforePlate.title} against ${afterPlate.title}`}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-valuenow={Math.round(wipePct)}
+                      onKeyDown={handleHandleKeyDown}
+                    >
+                      <ArrowLeftRight size={17} strokeWidth={2.2} aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Pair Readout & Quick Lightbox Inspection Footer */}
+                <div className="gp-compare-foot" aria-live="polite">
+                  <button
+                    type="button"
+                    className="gp-compare-inspect"
+                    onClick={(e) => openLightbox(beforePlate.id, e.currentTarget)}
+                  >
+                    <span className="gp-compare-side-tag">DESIGN</span>
+                    <span className="gp-compare-side-name">{beforePlate.title}</span>
+                  </button>
+
+                  <span className="gp-compare-arrow" aria-hidden="true">
+                    →
+                  </span>
+
+                  <button
+                    type="button"
+                    className="gp-compare-inspect is-built"
+                    onClick={(e) => openLightbox(afterPlate.id, e.currentTarget)}
+                  >
+                    <span className="gp-compare-side-tag">VISUALIZATION</span>
+                    <span className="gp-compare-side-name">{afterPlate.title}</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* 3-Pair Switcher Tabs */}
+              <div
+                className="gp-compare-tabs"
+                role="tablist"
+                aria-label="Comparison studies"
+                onMouseEnter={() => setIsTabControlsPaused(true)}
+                onMouseLeave={() => setIsTabControlsPaused(false)}
+                onFocusCapture={() => setIsTabControlsPaused(true)}
+                onBlurCapture={(e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                    setIsTabControlsPaused(false);
+                  }
+                }}
+              >
+                {COMPARE_PAIRS.map((pair, idx) => {
+                  const isActive = idx === pairIdx;
+                  return (
+                    <button
+                      key={pair.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      className={`gp-compare-tab${isActive ? ' is-active' : ''}`}
+                      onClick={() => {
+                        tabElapsedRef.current = 0;
+                        setPairIdx(idx);
+                      }}
+                    >
+                      <span className="gp-compare-tab-num">0{idx + 1}</span>
+                      <span>{pair.tab}</span>
+                      {isActive && (
+                        <span
+                          key={`prog-${pair.id}`}
+                          className={`gp-compare-tab-progress${isTabSwitchPaused ? ' is-paused' : ''}`}
+                          aria-hidden="true"
+                        />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-            <div>
-              <dt>Practice Base</dt>
-              <dd>Visakhapatnam</dd>
-            </div>
-          </dl>
+          </div>
         </div>
       </section>
 
-      {/* ---------- filter bar & portfolio grid ---------- */}
-      <section className="gp-showcase" aria-label="Project gallery">
+      {/* ---------- Filter Bar & Architectural Plate Archive ---------- */}
+      <section ref={showcaseRef} id="gp-archive" className="gp-showcase" aria-label="Project gallery">
+        <ParallaxIcons
+          containerRef={showcaseRef}
+          icons={[
+            { src: iconTape, className: 'px-icon-services-1' },
+            { src: iconHelmet, className: 'px-icon-services-2' },
+            { src: iconCones, className: 'px-icon-services-3' },
+            { src: iconGlasses, className: 'px-icon-services-4' },
+          ]}
+        />
         <div className="gp-container">
-          <div className="gp-controls">
+          <div className="gp-controls-bar">
             <div className="gp-filters" role="tablist" aria-label="Filter plates by discipline">
               {GALLERY_CATEGORIES.map((category) => {
                 const isSelected = activeCategory === category;
@@ -133,7 +585,7 @@ const Gallery: React.FC = () => {
                     className={`gp-filter-btn${isSelected ? ' is-active' : ''}`}
                     onClick={() => {
                       setActiveCategory(category);
-                      setSelectedId(null);
+                      setLightbox({ id: null, prevId: null, dir: 'open' });
                     }}
                   >
                     <span>{category}</span>
@@ -144,17 +596,20 @@ const Gallery: React.FC = () => {
             </div>
 
             <p className="gp-status" aria-live="polite">
-              Showing <strong>{filteredItems.length}</strong> of {GALLERY_ITEMS.length} plates
+              INDEXING <strong>{String(filteredItems.length).padStart(2, '0')}</strong> /{' '}
+              {String(GALLERY_ITEMS.length).padStart(2, '0')} PLATES
             </p>
           </div>
 
           <div
+            key={activeCategory}
             className={`gp-grid${activeCategory === 'All' ? ' gp-grid--editorial' : ' gp-grid--filtered'}`}
           >
-            {filteredItems.map((item) => (
+            {filteredItems.map((item, idx) => (
               <article
                 key={item.id}
                 className={`gp-card gp-card--${item.layout}`}
+                style={{ ['--gp-stagger' as string]: `${Math.min(idx, 6) * 45}ms` }}
               >
                 <button
                   type="button"
@@ -185,11 +640,23 @@ const Gallery: React.FC = () => {
                     </div>
                     <h2 className="gp-card-title">{item.title}</h2>
                     <p className="gp-card-caption">{item.caption}</p>
+
                     <ul className="gp-card-specs" aria-label="Technical scope">
                       {item.specs.map((spec) => (
                         <li key={spec}>{spec}</li>
                       ))}
                     </ul>
+
+                    <span className="gp-card-foot" aria-hidden="true">
+                      <span className="gp-card-loc">
+                        <MapPin size={13} strokeWidth={2} />
+                        {item.location}
+                      </span>
+                      <span className="gp-card-link">
+                        Inspect plate
+                        <ArrowRight size={14} strokeWidth={2.2} />
+                      </span>
+                    </span>
                   </div>
                 </button>
               </article>
@@ -198,7 +665,7 @@ const Gallery: React.FC = () => {
         </div>
       </section>
 
-      {/* ---------- bottom CTA ---------- */}
+      {/* ---------- Architectural Dark CTA Band ---------- */}
       <section className="gp-cta-band" aria-labelledby="gp-cta-title">
         <div className="gp-container">
           <div className="gp-cta-card">
@@ -225,107 +692,133 @@ const Gallery: React.FC = () => {
         </div>
       </section>
 
-      {/* ---------- lightbox modal ---------- */}
-      {selectedItem && (
-        <div
-          className="gp-lightbox"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="gp-lightbox-title"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) closeLightbox();
-          }}
-        >
-          <div className="gp-lightbox-panel">
-            <div className="gp-lightbox-media">
-              <img src={selectedItem.image} alt={selectedItem.alt} />
-              <span className="gp-lightbox-counter">
-                PLATE {selectedItem.id} · {selectedIndex + 1} / {filteredItems.length}
-              </span>
-            </div>
-
-            <div className="gp-lightbox-side">
-              <div className="gp-lightbox-top">
-                <span className="gp-lightbox-discipline">{selectedItem.discipline}</span>
-                <button
-                  ref={closeBtnRef}
-                  type="button"
-                  className="gp-lightbox-close"
-                  aria-label="Close plate preview"
-                  onClick={closeLightbox}
+      {/* ---------- Directional Fixed-Size Lightbox Modal ---------- */}
+      {selectedItem &&
+        createPortal(
+          <div
+            className="gp-lightbox"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="gp-lightbox-title"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) closeLightbox();
+            }}
+          >
+            <div className="gp-lightbox-panel">
+              <div className="gp-lightbox-media">
+                {prevSelectedItem && lightboxDir !== 'open' && (
+                  <div
+                    key={`lb-out-${prevSelectedItem.id}-${selectedItem.id}`}
+                    className={`gp-lb-photo gp-lb-photo--out is-${lightboxDir}`}
+                    aria-hidden="true"
+                  >
+                    <img src={prevSelectedItem.image} alt="" />
+                  </div>
+                )}
+                <div
+                  key={`lb-in-${selectedItem.id}`}
+                  className={`gp-lb-photo gp-lb-photo--in is-${lightboxDir}`}
                 >
-                  <X size={20} strokeWidth={2} />
-                </button>
+                  <img src={selectedItem.image} alt={selectedItem.alt} />
+                </div>
+                <span key={`lb-cnt-${selectedItem.id}`} className="gp-lightbox-counter">
+                  PLATE {selectedItem.id} · {selectedIndex + 1} / {lightboxItems.length}
+                </span>
               </div>
 
-              <h2 id="gp-lightbox-title" className="gp-lightbox-title">
-                {selectedItem.title}
-              </h2>
-              <p className="gp-lightbox-caption">{selectedItem.caption}</p>
-
-              <dl className="gp-lightbox-details">
-                <div>
-                  <dt>
-                    <Layers size={14} strokeWidth={1.75} aria-hidden="true" />
-                    Phase
-                  </dt>
-                  <dd>{selectedItem.phase}</dd>
-                </div>
-                <div>
-                  <dt>
-                    <MapPin size={14} strokeWidth={1.75} aria-hidden="true" />
-                    Location
-                  </dt>
-                  <dd>{selectedItem.location}</dd>
-                </div>
-              </dl>
-
-              <div className="gp-lightbox-specs">
-                <p className="gp-lightbox-specs-label">Scope Highlights</p>
-                <ul>
-                  {selectedItem.specs.map((spec) => (
-                    <li key={spec}>{spec}</li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="gp-lightbox-footer">
-                <div className="gp-lightbox-nav">
+              <div className="gp-lightbox-side">
+                <div className="gp-lightbox-top">
+                  <span className="gp-lightbox-discipline">
+                    {selectedItem.discipline} · PLATE {selectedItem.id}
+                  </span>
                   <button
+                    ref={closeBtnRef}
                     type="button"
-                    className="gp-lightbox-step"
-                    aria-label="Previous plate"
-                    onClick={() => stepLightbox(-1)}
+                    className="gp-lightbox-close"
+                    aria-label="Close plate preview"
+                    onClick={closeLightbox}
                   >
-                    <ArrowLeft size={18} strokeWidth={2} />
-                    <span>Prev</span>
-                  </button>
-                  <button
-                    type="button"
-                    className="gp-lightbox-step"
-                    aria-label="Next plate"
-                    onClick={() => stepLightbox(1)}
-                  >
-                    <span>Next</span>
-                    <ArrowRight size={18} strokeWidth={2} />
+                    <X size={20} strokeWidth={2} />
                   </button>
                 </div>
 
-                <Link
-                  to="/contact"
-                  className="gp-lightbox-cta"
-                  onClick={() => {
-                    document.body.style.overflow = '';
-                  }}
+                <div
+                  key={`lb-body-${selectedItem.id}`}
+                  className={`gp-lb-body is-${lightboxDir}`}
                 >
-                  Discuss similar scope
-                  <ArrowUpRight size={16} strokeWidth={2.25} aria-hidden="true" />
-                </Link>
+                  <h2 id="gp-lightbox-title" className="gp-lightbox-title">
+                    {selectedItem.title}
+                  </h2>
+                  <p className="gp-lightbox-caption">{selectedItem.caption}</p>
+
+                  <dl className="gp-lightbox-details">
+                    <div>
+                      <dt>
+                        <Layers size={14} strokeWidth={1.75} aria-hidden="true" />
+                        Phase
+                      </dt>
+                      <dd>{selectedItem.phase}</dd>
+                    </div>
+                    <div>
+                      <dt>
+                        <MapPin size={14} strokeWidth={1.75} aria-hidden="true" />
+                        {lightboxItems === activePair.plates ? 'Source' : 'Location'}
+                      </dt>
+                      <dd>{selectedItem.location}</dd>
+                    </div>
+                  </dl>
+
+                  <div className="gp-lightbox-specs">
+                    <p className="gp-lightbox-specs-label">Scope Highlights</p>
+                    <ul>
+                      {selectedItem.specs.map((spec) => (
+                        <li key={spec}>
+                          <Check size={14} strokeWidth={2.5} aria-hidden="true" />
+                          <span>{spec}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+
+                <div className="gp-lightbox-footer">
+                  <div className="gp-lightbox-nav">
+                    <button
+                      type="button"
+                      className="gp-lightbox-step"
+                      aria-label="Previous plate"
+                      onClick={() => stepLightbox(-1)}
+                    >
+                      <ArrowLeft size={17} strokeWidth={2} />
+                      <span>Prev</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="gp-lightbox-step"
+                      aria-label="Next plate"
+                      onClick={() => stepLightbox(1)}
+                    >
+                      <span>Next</span>
+                      <ArrowRight size={17} strokeWidth={2} />
+                    </button>
+                  </div>
+
+                  <Link
+                    to="/contact"
+                    className="gp-lightbox-cta"
+                    onClick={() => {
+                      document.body.style.overflow = '';
+                    }}
+                  >
+                    Discuss similar scope
+                    <ArrowUpRight size={16} strokeWidth={2.25} aria-hidden="true" />
+                  </Link>
+                </div>
               </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body,
+        )}
     </main>
   );
 };
