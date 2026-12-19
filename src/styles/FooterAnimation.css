@@ -1,463 +1,501 @@
-/* Decorative footer landscape — sits below the footer content and never takes
-   pointer events. Full-width layers run edge to edge; props that need a fixed
-   spot (sun, crane, excavator, turbines) live in .fa-anchors slots aligned to
-   the footer's content width. Motion is transform/opacity only. */
+/* =====================================================================
+   Footer landscape: dusk panorama of SRV worksites (no vehicles)
+   Layers: warm horizon haze, a wide sliced backdrop (hills, far city,
+   distant cranes, near city), the ground band, and a flex row of worksite
+   SVGs (viewBox height 180, ground at y 170) dropped from the edges as the
+   screen narrows. Motion: transform / opacity / stroke-dashoffset only,
+   paused off-screen ([data-paused]) and removed under reduced motion.
+   ===================================================================== */
 
 .footer-animation-wrapper {
   position: absolute;
   bottom: 0;
   left: 0;
   width: 100%;
-  height: var(--footer-scene-h, clamp(104px, 12vw, 136px));
-  /* visible so the sun can rise above the strip; lanes clip themselves and
-     .footer-main clips the sides */
+  height: var(--footer-scene-h, clamp(112px, 13vw, 168px));
   overflow: visible;
   pointer-events: none;
   z-index: 1;
 }
-
-.footer-animation-wrapper * {
-  pointer-events: none;
-}
-
-/* ---------- anchor grids (mirror .footer-grid columns) ---------- */
-
-.fa-anchors {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  grid-template-columns: 2fr 1fr 1.5fr;
-  grid-template-rows: 100%;
-  column-gap: 3rem;
-  max-width: var(--footer-max, 75rem);
-  margin: 0 auto;
-  padding-inline: var(--footer-gutter, var(--hp-gutter));
-}
-
-.fa-slot {
-  position: relative;
-  grid-row: 1;
-  min-width: 0;
-}
-
-.fa-z-sky { z-index: 1; }
-.fa-z-mid { z-index: 4; }
-.fa-z-site { z-index: 7; }
-
-/* Desktop placement */
-/* sun always sits in the right corner of the scene (last column, flush right) */
-.fa-slot-sun { grid-column: -2 / -1; }
-.fa-slot-crane,
-.fa-slot-excavator,
-.fa-slot-gutter-l { grid-column: 1; }
-.fa-slot-gutter-r { grid-column: 3; }
-
-/* ---------- sun ---------- */
-
-.fa-sun {
-  position: absolute;
-  bottom: 100px;
-  right: 0;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #ffb36b, #f7953f 60%, #f36a16);
-  box-shadow: 0 0 0 10px rgba(247, 149, 63, 0.08), 0 0 28px 4px rgba(247, 149, 63, 0.3);
-}
-
-/* soft rays, turning slowly */
-.fa-sun::before {
-  content: '';
-  position: absolute;
-  inset: -45%;
-  border-radius: 50%;
-  background: repeating-conic-gradient(rgba(247, 149, 63, 0.28) 0deg 5deg, transparent 5deg 22.5deg);
-  -webkit-mask: radial-gradient(circle, transparent 46%, #000 50%, transparent 70%);
-  mask: radial-gradient(circle, transparent 46%, #000 50%, transparent 70%);
-  animation: fa-rays 48s linear infinite;
-}
-
-/* a glow ring that breathes outwards */
-.fa-sun::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  border: 2px solid rgba(247, 149, 63, 0.35);
-  animation: fa-pulse 4.5s ease-out infinite;
-}
-
-@keyframes fa-rays {
-  to { transform: rotate(360deg); }
-}
-
-@keyframes fa-pulse {
-  0% { transform: scale(1); opacity: 0.9; }
-  100% { transform: scale(1.7); opacity: 0; }
-}
-
-/* ---------- clouds ---------- */
-
-.fa-cloud {
-  position: absolute;
-  display: block;
-  height: auto;
-  animation: fa-cloud-drift 14s ease-in-out infinite alternate;
-}
-
-.fa-cloud-sun {
-  bottom: 122px;
-  right: 34px;
-}
-
-.fa-slot-gutter-l .fa-cloud-gutter {
-  bottom: 90px;
-  right: calc(100% + 120px);
-  animation-duration: 18s;
-}
-
-.fa-slot-gutter-r .fa-cloud-gutter {
-  bottom: 86px;
-  left: calc(100% + 110px);
-  animation-duration: 16s;
-  animation-direction: alternate-reverse;
-}
-
-/* full-width sky layer: clouds crossing slowly, staggered by negative delays */
-.fa-sky {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-}
-
-.fa-cloud.fa-drift {
-  left: 0;
-  animation-name: fa-cloud-cross;
-  animation-timing-function: linear;
-  animation-direction: normal;
-  opacity: 0.9;
-}
-
-.fa-drift-1 { bottom: 64px; animation-duration: 140s; animation-delay: -30s; }
-.fa-drift-2 { bottom: 92px; animation-duration: 110s; animation-delay: -75s; opacity: 0.7; }
-.fa-drift-3 { bottom: 48px; animation-duration: 170s; animation-delay: -120s; }
-
-@keyframes fa-cloud-cross {
-  from { transform: translateX(-80px); }
-  to { transform: translateX(calc(100vw + 20px)); }
-}
-
-.fa-birds {
-  position: absolute;
-  left: 0;
-  bottom: 76px;
-  width: 44px;
-  height: auto;
-  overflow: visible;
-  animation: fa-fly 30s linear infinite;
-  animation-delay: -6s;
-}
-
-@keyframes fa-fly {
-  0% { transform: translate(calc(100vw + 40px), 0); }
-  50% { transform: translate(calc(50vw - 20px), -10px); }
-  100% { transform: translate(-80px, 4px); }
-}
-
-@keyframes fa-cloud-drift {
-  from { transform: translateX(-8px); }
-  to { transform: translateX(8px); }
-}
-
-/* ---------- background layers ---------- */
-
-.fa-wide {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 100%;
-  display: block;
-}
-
-.fa-mountains { height: 46px; z-index: 2; }
-.fa-skyline { height: 40px; z-index: 3; bottom: 6px; }
-
-/* ---------- middle-ground props ---------- */
-
-.fa-turbine,
-.fa-crane {
-  display: block;
-  width: auto;
-}
-
-.fa-prop-row {
-  position: absolute;
-  bottom: 6px;
-  display: flex;
-  align-items: flex-end;
-  gap: 10px;
-}
-
-.fa-slot-gutter-l .fa-prop-row { right: calc(100% + 28px); }
-.fa-slot-gutter-r .fa-prop-row { left: calc(100% + 28px); }
-
-.fa-crane {
-  position: absolute;
-  bottom: 6px;
-  right: 128px;
-  height: 106px;
-}
-
-/* ---------- small details: beacons, exhaust, dig dust ---------- */
-
-.fa-beacon {
-  fill: #e5484d;
-  opacity: 0.25;
-  animation: fa-blink 2.4s ease-in-out infinite;
-}
-
-.fa-amber-beacon {
-  fill: #ffb800;
-  opacity: 0.35;
-  animation: fa-amber-blink 1.5s ease-in-out infinite;
-}
-
-.fa-beam {
-  fill: rgba(255, 224, 145, 0.14);
-}
-
-@keyframes fa-blink {
-  0%, 55%, 100% { opacity: 0.25; }
-  65%, 80% { opacity: 1; }
-}
-
-@keyframes fa-amber-blink {
-  0%, 40%, 100% { opacity: 0.3; }
-  50%, 62%, 75% { opacity: 1; }
-}
-
-.fa-puff {
-  fill: #7c838d;
-  opacity: 0;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: fa-puff 1.8s ease-out infinite;
-}
-
-/* drifts back (against travel) and up; mirrored lanes mirror it for free */
-@keyframes fa-puff {
-  0% { opacity: 0; transform: translate(0, 0) scale(0.4); }
-  15% { opacity: 0.85; }
-  100% { opacity: 0; transform: translate(-10px, -9px) scale(1.7); }
-}
-
-.fa-dig {
-  fill: #6b655d;
-  opacity: 0;
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  animation: fa-dig 6s ease-out infinite;
-}
-
-/* peaks as the bucket bites, mid-way through the 6s dig cycle */
-@keyframes fa-dig {
-  0%, 38% { opacity: 0; transform: translateY(0) scale(0.4); }
-  50% { opacity: 0.9; transform: translateY(-3px) scale(1); }
-  75%, 100% { opacity: 0; transform: translateY(-8px) scale(1.6); }
-}
-
-/* ---------- road + vehicle lanes ---------- */
-
-.fa-road {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 10px;
-  z-index: 5;
-  border-top: 1px solid #353a41;
-  background:
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.4) 0 16px, transparent 16px 34px) 0 4px / 100% 1.5px no-repeat,
-    #25282d;
-}
-
-.fa-lane {
-  position: absolute;
-  left: 0;
-  right: 0;
-  overflow: hidden;
-}
-
-.fa-lane-svg {
-  display: block;
-  height: 100%;
-  width: auto;
-  max-width: none;
-  animation: fa-lane-left linear infinite;
-  will-change: transform;
-}
-
-/* Far lane: smaller and slightly faded so it reads as depth, not overlap */
-.fa-lane-back {
-  z-index: 6;
-  bottom: 7px;
-  height: 32px;
-  opacity: 0.82;
-}
-
-.fa-lane-front {
-  z-index: 8;
-  bottom: 0;
-  height: 46px;
-}
-
-.fa-lane-front .fa-lane-svg {
-  animation-name: fa-lane-right;
-}
-
-/* --fa-shift is exactly one tile, so the loop is seamless */
-@keyframes fa-lane-left {
-  from { transform: translateX(0); }
-  to { transform: translateX(var(--fa-shift)); }
-}
-
-@keyframes fa-lane-right {
-  from { transform: translateX(var(--fa-shift)); }
-  to { transform: translateX(0); }
-}
-
-.fa-wheel {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: fa-spin linear infinite;
-}
-
-@keyframes fa-spin {
-  to { transform: rotate(360deg); }
-}
-
-.fa-drum {
-  animation: fa-drum-turn 1.4s linear infinite;
-}
-
-@keyframes fa-drum-turn {
-  from { transform: translateX(0); }
-  to { transform: translateX(12px); }
-}
-
-.fa-dump-bed {
-  transform-box: fill-box;
-  transform-origin: 0% 100%;
-  animation: fa-bed-tilt 7s ease-in-out infinite;
-}
-
-@keyframes fa-bed-tilt {
-  0%, 60%, 100% { transform: rotate(0deg); }
-  75%, 85% { transform: rotate(-3deg); }
-}
-
-/* ---------- excavator ---------- */
-
-.fa-excavator {
-  position: absolute;
-  bottom: 3px;
-  right: 0;
-  display: block;
-  width: auto;
-  height: 76px;
-}
-
-/* ---------- responsive ---------- */
-
-/* Outer gutters (outside the 90rem footer content) are too narrow for props below this width */
-@media (max-width: 1699px) {
-  .fa-slot-gutter-l,
-  .fa-slot-gutter-r { display: none; }
-}
-
-/* Between desktop and tablet the crane would crowd the social icons */
-@media (max-width: 1199px) {
-  .fa-slot-crane { display: none; }
-}
-
-/* Tablet: footer-grid becomes two columns with the brand on its own row.
-   The open space is under the (short) Explore column, i.e. column 1. */
-@media (max-width: 1024px) {
-  .fa-anchors { grid-template-columns: 1fr 1fr; }
-
-  .fa-slot-crane,
-  .fa-slot-excavator { grid-column: 1; }
-
-  .fa-sun {
-    bottom: 66px;
-    width: 40px;
-    height: 40px;
-  }
-
-  .fa-cloud-sun { display: none; }
-
-  .fa-excavator {
-    right: auto;
-    left: 0;
-  }
-
-  .fa-crane {
-    right: auto;
-    left: 150px;
-    height: 84px;
-  }
-}
-
-@media (min-width: 860px) and (max-width: 1024px) {
-  .fa-slot-crane { display: block; }
-}
-
-/* Mobile: single column, Contact sits at the bottom. Keep only the low
-   layers, the small sun in the right corner, and the lanes. */
-@media (max-width: 640px) {
-  .fa-anchors { grid-template-columns: 1fr; }
-
-  .fa-slot-excavator { display: none; }
-
-  .fa-sun {
-    bottom: 68px;
-    width: 34px;
-    height: 34px;
-    box-shadow: 0 0 0 6px rgba(247, 149, 63, 0.08), 0 0 14px 1px rgba(247, 149, 63, 0.25);
-  }
-
-  .fa-mountains { height: 34px; }
-  .fa-skyline { height: 28px; }
-  .fa-road { height: 8px; }
-  .fa-lane-back { bottom: 5px; height: 26px; }
-  .fa-lane-front { height: 36px; }
-}
-
-/* ---------- motion ---------- */
-
-.footer-animation-wrapper[data-paused] *::before,
-.footer-animation-wrapper[data-paused] *::after,
+.footer-animation-wrapper * { pointer-events: none; }
 .footer-animation-wrapper[data-paused] *,
-.footer-animation-wrapper[data-paused] .fa-anim,
-.footer-animation-wrapper[data-paused] .fa-lane-svg,
-.footer-animation-wrapper[data-paused] .fa-cloud,
-.footer-animation-wrapper[data-paused] .fa-wheel,
-.footer-animation-wrapper[data-paused] .fa-drum,
-.footer-animation-wrapper[data-paused] .fa-dump-bed {
+.footer-animation-wrapper[data-paused] *::before,
+.footer-animation-wrapper[data-paused] *::after {
   animation-play-state: paused !important;
 }
 
-/* Static fallback: the convoy rests in place; SMIL animations are not rendered. */
+.fa-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+/* shared svg text */
+.fa-t { font-family: var(--font-display); font-weight: 700; text-anchor: middle; }
+.fa-t-board { font-size: 3.6px; fill: #fff; letter-spacing: 0.3px; }
+.fa-t-hoard { font-size: 5px; fill: rgba(255, 255, 255, 0.9); letter-spacing: 1.6px; }
+.fa-t-jib { font-size: 3.6px; fill: #fff; letter-spacing: 0.5px; }
+.fa-t-cw { font-size: 3.4px; fill: rgba(255, 255, 255, 0.85); }
+.fa-t-screen { font-size: 17px; font-weight: 800; fill: #fff; letter-spacing: 1px; }
+.fa-t-screen-sub { font-size: 4.6px; fill: rgba(255, 255, 255, 0.92); letter-spacing: 1.8px; }
+.fa-t-plant { font-size: 6px; fill: rgba(255, 255, 255, 0.85); letter-spacing: 0.6px; }
+.fa-t-silo { font-size: 5px; fill: #ff8a3d; letter-spacing: 0.5px; }
+.fa-t-sign { font-size: 4.6px; fill: #fff; letter-spacing: 0.9px; }
+.fa-t-road { font-size: 4.6px; font-weight: 800; fill: #fff; letter-spacing: 0.6px; }
+.fa-t-road-sub { font-size: 3.2px; fill: #fff; letter-spacing: 0.4px; }
+.fa-t-layer { font-family: var(--font-mono); font-weight: 500; font-size: 2.6px; fill: rgba(255, 255, 255, 0.6); text-anchor: start; letter-spacing: 0.3px; }
+.fa-t-mark { font-size: 3.6px; fill: rgba(255, 255, 255, 0.7); }
+.fa-t-n { font-size: 3.6px; font-weight: 800; fill: #f36a16; }
+
+/* ---------- haze + backdrop ---------- */
+
+.fa-haze {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 150%;
+  background:
+    radial-gradient(45% 60% at 30% 100%, rgba(255, 150, 70, 0.07), transparent 70%),
+    radial-gradient(40% 55% at 78% 100%, rgba(255, 150, 70, 0.06), transparent 70%),
+    linear-gradient(to top, rgba(243, 116, 40, 0.11), rgba(243, 116, 40, 0.035) 32%, rgba(243, 116, 40, 0) 66%);
+}
+
+.fa-backdrop { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; }
+.fa-hills { fill: rgba(10, 9, 9, 0.32); }
+.fa-far { fill: rgba(17, 17, 20, 0.72); }
+.fa-far-win { fill: rgba(255, 205, 140, 0.13); }
+.fa-dcrane path { fill: none; stroke: #2b2f36; stroke-width: 1; }
+.fa-dcrane .fa-dcrane-rope { stroke-width: 0.6; }
+.fa-dcrane-cw { fill: #2b2f36; }
+.fa-near { fill: #141519; }
+.fa-near-ant { fill: none; stroke: #262a31; stroke-width: 1; }
+.fa-near-win { fill: rgba(255, 201, 120, 0.36); }
+.fa-tw { fill: #ffd28a; animation: fa-tw 9s steps(1, end) infinite; }
+@keyframes fa-tw {
+  0%, 44% { opacity: 0.08; }
+  45%, 90% { opacity: 0.85; }
+  91%, 100% { opacity: 0.08; }
+}
+
+/* distant cranes slew round: the jib foreshortens through the line of sight */
+.fa-slew { transform-box: view-box; transform-origin: 0 0; animation: fa-slew 24s ease-in-out infinite; }
+.fa-slew--1 { animation-duration: 30s; animation-delay: -11s; }
+.fa-slew--2 { animation-duration: 27s; animation-delay: -19s; }
+@keyframes fa-slew {
+  0%, 16% { transform: scaleX(1); }
+  44%, 58% { transform: scaleX(-0.6); }
+  86%, 100% { transform: scaleX(1); }
+}
+
+/* ---------- ground + worksite row ---------- */
+
+.fa-ground {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(var(--footer-scene-h, 168px) * 10 / 180);
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 11px),
+    linear-gradient(to bottom, #1d2025, #131518);
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.fa-sites {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: clamp(6px, 1vw, 18px);
+  padding-inline: clamp(0px, 1.6vw, 24px);
+}
+.fa-m { display: block; flex: none; height: 100%; width: auto; overflow: visible; }
+
+/* worksites drop from least to most essential as the row runs out of room */
+@media (max-width: 2279px) { .fa-m-plant { display: none; } }
+@media (max-width: 2079px) { .fa-m-bricks { display: none; } }
+@media (max-width: 1839px) { .fa-m-pile { display: none; } }
+@media (max-width: 1699px) { .fa-m-survey { display: none; } }
+@media (max-width: 1409px) { .fa-m-studio { display: none; } }
+@media (max-width: 805px) { .fa-m-villa { display: none; } }
+@media (max-width: 601px) {
+  .fa-m-bridge { display: none; }
+  .fa-sites { justify-content: center; }
+}
+
+/* ---------- shared lights ---------- */
+
+.fa-beam { animation: fa-beam 5s ease-in-out infinite; }
+@keyframes fa-beam { 50% { opacity: 0.7; } }
+
+.fa-avi { fill: #ff3b30; animation: fa-avi 1.6s steps(1, end) infinite; }
+.fa-avi--slow { animation-duration: 2.4s; }
+@keyframes fa-avi { 50% { fill: #4a1512; } }
+.fa-avi-halo { animation: fa-avi-halo 1.6s steps(1, end) infinite; }
+@keyframes fa-avi-halo { 50% { opacity: 0; } }
+
+.fa-beacon { fill: #ffb020; animation: fa-lamp 0.9s steps(1, end) infinite; }
+.fa-lamp { fill: #ffb020; animation: fa-lamp 1.1s steps(1, end) infinite; }
+.fa-lamp--b { animation-delay: 0.55s; }
+@keyframes fa-lamp { 50% { fill: #4a3a12; } }
+
+.fa-pane { animation: fa-pane 16s steps(1, end) infinite; }
+@keyframes fa-pane {
+  0%, 58% { opacity: 1; }
+  59%, 100% { opacity: 0; }
+}
+
+/* ---------- workers ---------- */
+
+.fa-wave { transform-box: view-box; transform-origin: 1.5px -9.4px; animation: fa-wave 1.3s ease-in-out infinite alternate; }
+@keyframes fa-wave { from { transform: rotate(-14deg); } to { transform: rotate(16deg); } }
+
+.fa-screen { animation: fa-screen 3s ease-in-out infinite; }
+@keyframes fa-screen { 50% { opacity: 0.55; } }
+
+.fa-dig { transform-box: view-box; transform-origin: 1.5px -8.6px; animation: fa-dig 1.5s ease-in-out infinite alternate; }
+@keyframes fa-dig { from { transform: rotate(-28deg); } to { transform: rotate(14deg); } }
+
+.fa-rake { animation: fa-rake 1.6s ease-in-out infinite alternate; }
+@keyframes fa-rake { from { transform: translateX(-1.6px); } to { transform: translateX(1.6px); } }
+
+.fa-jack { animation: fa-jack 0.12s steps(2, end) infinite; }
+@keyframes fa-jack { 50% { transform: translateY(-0.6px); } }
+
+.fa-trowel { transform-box: view-box; transform-origin: 1.5px -8.6px; animation: fa-trowel 0.9s ease-in-out infinite alternate; }
+@keyframes fa-trowel { from { transform: rotate(-14deg); } to { transform: rotate(16deg); } }
+
+/* ---------- hero: high-rise, tower crane, hoist ---------- */
+
+.fa-lobby { opacity: 0.55; }
+.fa-cab-glow { opacity: 0.5; }
+
+.fa-sheen { animation: fa-sheen 10s ease-in-out infinite; }
+@keyframes fa-sheen {
+  0%, 25% { transform: translateX(0); }
+  65%, 100% { transform: translateX(210px); }
+}
+
+.fa-weld { animation: fa-weld 0.4s steps(2, end) infinite; }
+@keyframes fa-weld { 50% { opacity: 0.35; } }
+.fa-spark { animation: fa-spark 0.66s ease-out infinite; }
+@keyframes fa-spark {
+  0% { transform: translate(0, 0); opacity: 1; }
+  55% { transform: translate(var(--dx), var(--dy)); opacity: 1; }
+  100% { transform: translate(calc(var(--dx) * 1.5), calc(var(--dy) + 5px)); opacity: 0; }
+}
+
+/* hoist cycle (18s): rigged beam hoisted -> trolley out (load swings) ->
+   lowered onto the deck behind the screen -> unhooked -> trolley back ->
+   empty hook lowered to the stack */
+.fa-hoist,
+.fa-swing,
+.fa-rope,
+.fa-hookblock { animation-duration: 18s; animation-iteration-count: infinite; animation-timing-function: ease-in-out; }
+
+.fa-hoist { animation-name: fa-hoist; }
+@keyframes fa-hoist {
+  0%, 26% { transform: translateX(0); }
+  42%, 64% { transform: translateX(102px); }
+  80%, 100% { transform: translateX(0); }
+}
+
+.fa-swing { transform-box: view-box; transform-origin: 128px 28px; animation-name: fa-swing; }
+@keyframes fa-swing {
+  0%, 26% { transform: rotate(0deg); }
+  30% { transform: rotate(4deg); }
+  38% { transform: rotate(1.5deg); }
+  42% { transform: rotate(-3.5deg); }
+  45% { transform: rotate(2deg); }
+  48% { transform: rotate(-0.8deg); }
+  51%, 64% { transform: rotate(0deg); }
+  68% { transform: rotate(-4deg); }
+  76% { transform: rotate(-1.5deg); }
+  80% { transform: rotate(3.5deg); }
+  83% { transform: rotate(-2deg); }
+  86% { transform: rotate(0.8deg); }
+  89%, 100% { transform: rotate(0deg); }
+}
+
+.fa-rope { transform-box: fill-box; transform-origin: 50% 0; animation-name: fa-rope; }
+@keyframes fa-rope {
+  0%, 8% { transform: scaleY(1); }
+  26%, 42% { transform: scaleY(0.0435); }
+  50%, 58% { transform: scaleY(0.13); }
+  64%, 80% { transform: scaleY(0.0435); }
+  96%, 100% { transform: scaleY(1); }
+}
+
+.fa-hookblock { animation-name: fa-hookblock; }
+@keyframes fa-hookblock {
+  0%, 8% { transform: translateY(0); }
+  26%, 42% { transform: translateY(-110px); }
+  50%, 58% { transform: translateY(-100px); }
+  64%, 80% { transform: translateY(-110px); }
+  96%, 100% { transform: translateY(0); }
+}
+
+.fa-load { animation: fa-load 18s linear infinite; }
+@keyframes fa-load {
+  0%, 54% { opacity: 1; }
+  55%, 96% { opacity: 0; }
+  97%, 100% { opacity: 1; }
+}
+
+.fa-cage { animation: fa-cage 16s ease-in-out infinite; }
+@keyframes fa-cage {
+  0%, 10% { transform: translateY(0); }
+  30%, 42% { transform: translateY(-45px); }
+  62%, 74% { transform: translateY(-105px); }
+  96%, 100% { transform: translateY(0); }
+}
+
+.fa-led { animation: fa-led 2.4s steps(1, end) infinite; }
+@keyframes fa-led { 50% { opacity: 0.2; } }
+
+.fa-exhaust { transform-box: fill-box; transform-origin: center; opacity: 0; animation: fa-exhaust 2.6s ease-out infinite; }
+.fa-exhaust--b { animation-delay: 1.3s; }
+@keyframes fa-exhaust {
+  0% { opacity: 0.4; transform: translate(0, 0) scale(0.5); }
+  100% { opacity: 0; transform: translate(3px, -10px) scale(1.9); }
+}
+
+/* ---------- batching plant ---------- */
+
+.fa-belt { animation: fa-belt 0.8s linear infinite; }
+@keyframes fa-belt { to { stroke-dashoffset: -12.8; } }
+
+.fa-puff { transform-box: fill-box; transform-origin: center; opacity: 0; animation: fa-puff 3.4s ease-out infinite; }
+.fa-puff--b { animation-delay: 1.7s; }
+@keyframes fa-puff {
+  0% { opacity: 0.45; transform: translateY(0) scale(0.6); }
+  100% { opacity: 0; transform: translateY(-14px) scale(2); }
+}
+
+/* ---------- piling rig: slow lift, fast drop, dust + ripple on impact ---------- */
+
+.fa-hammer { animation: fa-hammer 2s infinite; }
+@keyframes fa-hammer {
+  0% { transform: translateY(0); animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
+  58% { transform: translateY(-26px); animation-timing-function: cubic-bezier(0.7, 0, 1, 0.6); }
+  68%, 100% { transform: translateY(0); }
+}
+.fa-dust { transform-box: fill-box; transform-origin: 50% 100%; animation: fa-dust 2s ease-out infinite; }
+@keyframes fa-dust {
+  0%, 67% { opacity: 0; transform: scale(0.4); }
+  72% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.7) translateY(-2px); }
+}
+.fa-ripple { transform-box: fill-box; transform-origin: center; animation: fa-ripple 2s ease-out infinite; }
+@keyframes fa-ripple {
+  0%, 67% { opacity: 0; transform: scale(0.3); }
+  70% { opacity: 0.8; }
+  100% { opacity: 0; transform: scale(1.5); }
+}
+
+/* ---------- site office ---------- */
+
+.fa-sign { animation: fa-sign 7s steps(1, end) infinite; }
+@keyframes fa-sign {
+  0%, 90% { opacity: 1; }
+  91% { opacity: 0.45; }
+  92% { opacity: 1; }
+  94% { opacity: 0.6; }
+  95%, 100% { opacity: 1; }
+}
+
+/* blueprint lines draw themselves in sequence, hold, then clear (9s) */
+.fa-draw { stroke-dasharray: 1; stroke-dashoffset: 0; animation: fa-draw 9s ease-in-out infinite backwards; }
+.fa-draw--2 { animation-delay: 0.9s; }
+.fa-draw--3 { animation-delay: 1.8s; }
+.fa-draw--4 { animation-delay: 2.7s; }
+@keyframes fa-draw {
+  0% { stroke-dashoffset: 1; opacity: 1; }
+  22%, 82% { stroke-dashoffset: 0; opacity: 1; }
+  94%, 100% { stroke-dashoffset: 0; opacity: 0; }
+}
+.fa-screen-glow { opacity: 0.45; animation: fa-screen 4s ease-in-out infinite; }
+
+/* 3D model turning on the walkthrough screen, camera orbiting it */
+.fa-turn { transform-box: fill-box; transform-origin: center; animation: fa-turn 8s ease-in-out infinite; }
+@keyframes fa-turn {
+  0%, 10% { transform: scaleX(1); }
+  45%, 55% { transform: scaleX(-1); }
+  90%, 100% { transform: scaleX(1); }
+}
+.fa-orbit { animation: fa-orbit 6s linear infinite; }
+@keyframes fa-orbit { to { transform: rotate(360deg); } }
+
+.fa-fan { transform-box: fill-box; transform-origin: center; animation: fa-orbit 0.6s linear infinite; }
+
+/* ---------- highway + survey ---------- */
+
+.fa-laser { animation: fa-laser 1.2s linear infinite; }
+@keyframes fa-laser {
+  0% { stroke-dashoffset: 0; opacity: 0.95; }
+  50% { opacity: 0.4; }
+  100% { stroke-dashoffset: -7.2; opacity: 0.95; }
+}
+.fa-ping { transform-box: fill-box; transform-origin: center; animation: fa-ping 2.4s ease-out infinite; }
+@keyframes fa-ping {
+  0% { opacity: 0.9; transform: scale(0.3); }
+  70%, 100% { opacity: 0; transform: scale(1.8); }
+}
+
+.fa-compact { animation: fa-compact 6s ease-in-out infinite alternate; }
+@keyframes fa-compact { from { transform: translateX(0); } to { transform: translateX(10px); } }
+.fa-jitter { animation: fa-jitter 0.1s steps(2, end) infinite; }
+@keyframes fa-jitter { 50% { transform: translateY(-0.45px); } }
+
+/* ---------- villa ---------- */
+
+.fa-palm { transform-box: view-box; animation: fa-palm 4.6s ease-in-out infinite alternate; }
+@keyframes fa-palm { from { transform: rotate(-3deg); } to { transform: rotate(4deg); } }
+
+.fa-needle { transform-box: view-box; transform-origin: 76px 146px; animation: fa-needle 7s ease-in-out infinite; }
+@keyframes fa-needle {
+  0% { transform: rotate(120deg); }
+  14% { transform: rotate(-60deg); }
+  26% { transform: rotate(32deg); }
+  36% { transform: rotate(-16deg); }
+  45% { transform: rotate(7deg); }
+  53% { transform: rotate(-3deg); }
+  60%, 90% { transform: rotate(0deg); }
+  100% { transform: rotate(120deg); }
+}
+
+.fa-room { animation: fa-room 6s ease-in-out infinite; }
+.fa-room--b { animation-delay: -2.4s; }
+@keyframes fa-room { 50% { opacity: 0.78; } }
+
+.fa-pendant { transform-box: view-box; transform-origin: 118px 136px; animation: fa-pendant 3.6s ease-in-out infinite alternate; }
+@keyframes fa-pendant { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+.fa-bulb { animation: fa-bulb 6s ease-in-out infinite; }
+@keyframes fa-bulb { 50% { opacity: 0.6; } }
+
+.fa-poolglow { animation: fa-bulb 5s ease-in-out infinite; }
+.fa-ripple-line { animation: fa-ripple-line 3s ease-in-out infinite alternate; }
+@keyframes fa-ripple-line { from { transform: translateX(-2px); opacity: 0.5; } to { transform: translateX(2px); opacity: 1; } }
+
+/* cladding panels fixed one after another (elevations) */
+.fa-panel { animation: fa-panel 10s ease-out infinite backwards; }
+@keyframes fa-panel {
+  0% { opacity: 0; transform: translateY(-4px); }
+  5%, 86% { opacity: 1; transform: translateY(0); }
+  96%, 100% { opacity: 0; transform: translateY(0); }
+}
+
+.fa-cradle,
+.fa-cradle-rope { animation-duration: 10s; animation-iteration-count: infinite; animation-timing-function: ease-in-out; }
+.fa-cradle { animation-name: fa-cradle; }
+@keyframes fa-cradle {
+  0%, 10% { transform: translateY(0); }
+  50%, 60% { transform: translateY(12px); }
+  100% { transform: translateY(0); }
+}
+.fa-cradle-rope { transform-box: fill-box; transform-origin: 50% 0; animation-name: fa-cradle-rope; }
+@keyframes fa-cradle-rope {
+  0%, 10% { transform: scaleY(1); }
+  50%, 60% { transform: scaleY(1.857); }
+  100% { transform: scaleY(1); }
+}
+
+/* ---------- masonry ---------- */
+
+.fa-brick { animation: fa-brick 7s ease-out infinite backwards; }
+@keyframes fa-brick {
+  0% { opacity: 0; transform: translateY(-3px); }
+  6%, 84% { opacity: 1; transform: translateY(0); }
+  94%, 100% { opacity: 0; transform: translateY(0); }
+}
+
+.fa-bucket,
+.fa-bucket-rope { animation-duration: 6s; animation-iteration-count: infinite; animation-direction: alternate; animation-timing-function: ease-in-out; }
+.fa-bucket { animation-name: fa-bucket; }
+@keyframes fa-bucket {
+  0%, 12% { transform: translateY(0); }
+  88%, 100% { transform: translateY(-22px); }
+}
+.fa-bucket-rope { transform-box: fill-box; transform-origin: 50% 0; animation-name: fa-bucket-rope; }
+@keyframes fa-bucket-rope {
+  0%, 12% { transform: scaleY(1); }
+  88%, 100% { transform: scaleY(0.5417); }
+}
+
+.fa-drum { transform-box: fill-box; transform-origin: center; animation: fa-orbit 2.4s linear infinite; }
+
+/* ---------- bridge: gantry places four segments, one per trip (24s) ---------- */
+
+.fa-waves { animation: fa-waves 6s linear infinite; }
+@keyframes fa-waves { to { transform: translateX(40px); } }
+.fa-reflect { animation: fa-reflect 2.2s ease-in-out infinite alternate; }
+@keyframes fa-reflect { from { opacity: 0.25; } to { opacity: 0.6; } }
+.fa-ring { transform-box: fill-box; transform-origin: center; animation: fa-ring 3.6s ease-out infinite; }
+@keyframes fa-ring {
+  0% { opacity: 0.7; transform: scale(0.6); }
+  100% { opacity: 0; transform: scale(1.3); }
+}
+
+.fa-carriage,
+.fa-segload,
+.fa-seg { animation-duration: 24s; animation-iteration-count: infinite; }
+
+.fa-carriage { animation-name: fa-carriage; animation-timing-function: ease-in-out; }
+@keyframes fa-carriage {
+  0%, 2% { transform: translateX(0); }
+  12%, 17% { transform: translateX(54px); }
+  25%, 27% { transform: translateX(0); }
+  37%, 42% { transform: translateX(82px); }
+  50%, 52% { transform: translateX(0); }
+  62%, 67% { transform: translateX(110px); }
+  75%, 77% { transform: translateX(0); }
+  87%, 92% { transform: translateX(138px); }
+  100% { transform: translateX(0); }
+}
+
+.fa-segload { animation-name: fa-segload; animation-timing-function: ease-in-out; }
+@keyframes fa-segload {
+  0% { transform: translate(0, 0); opacity: 0; }
+  2% { transform: translate(0, 0); opacity: 1; }
+  12% { transform: translate(54px, 0); opacity: 1; }
+  17% { transform: translate(54px, 18px); opacity: 1; }
+  17.1%, 24.9% { transform: translate(54px, 18px); opacity: 0; }
+  25% { transform: translate(0, 0); opacity: 0; }
+  27% { transform: translate(0, 0); opacity: 1; }
+  37% { transform: translate(82px, 0); opacity: 1; }
+  42% { transform: translate(82px, 18px); opacity: 1; }
+  42.1%, 49.9% { transform: translate(82px, 18px); opacity: 0; }
+  50% { transform: translate(0, 0); opacity: 0; }
+  52% { transform: translate(0, 0); opacity: 1; }
+  62% { transform: translate(110px, 0); opacity: 1; }
+  67% { transform: translate(110px, 18px); opacity: 1; }
+  67.1%, 74.9% { transform: translate(110px, 18px); opacity: 0; }
+  75% { transform: translate(0, 0); opacity: 0; }
+  77% { transform: translate(0, 0); opacity: 1; }
+  87% { transform: translate(138px, 0); opacity: 1; }
+  92% { transform: translate(138px, 18px); opacity: 1; }
+  92.1%, 100% { transform: translate(138px, 18px); opacity: 0; }
+}
+
+.fa-seg { animation-timing-function: linear; }
+.fa-seg--0 { animation-name: fa-seg-0; }
+.fa-seg--1 { animation-name: fa-seg-1; }
+.fa-seg--2 { animation-name: fa-seg-2; }
+.fa-seg--3 { animation-name: fa-seg-3; }
+@keyframes fa-seg-0 { 0%, 17% { opacity: 0; } 17.1%, 97% { opacity: 1; } 99.5%, 100% { opacity: 0; } }
+@keyframes fa-seg-1 { 0%, 42% { opacity: 0; } 42.1%, 97% { opacity: 1; } 99.5%, 100% { opacity: 0; } }
+@keyframes fa-seg-2 { 0%, 67% { opacity: 0; } 67.1%, 97% { opacity: 1; } 99.5%, 100% { opacity: 0; } }
+@keyframes fa-seg-3 { 0%, 92% { opacity: 0; } 92.1%, 97% { opacity: 1; } 99.5%, 100% { opacity: 0; } }
+
+/* ---------- reduced motion: everything rests in its finished state ---------- */
+
 @media (prefers-reduced-motion: reduce) {
-  .fa-anim,
-  .fa-sun::before,
-  .fa-sun::after {
-    animation: none !important;
-  }
-  /* travellers would sit frozen off-screen; leave them out */
-  .fa-drift,
-  .fa-birds,
-  .fa-sun::after { display: none; }
-  .fa-beacon,
-  .fa-amber-beacon { opacity: 0.9; }
+  .footer-animation-wrapper *,
+  .footer-animation-wrapper *::before,
+  .footer-animation-wrapper *::after { animation: none !important; }
+  .fa-dust,
+  .fa-ripple,
+  .fa-puff,
+  .fa-exhaust,
+  .fa-spark,
+  .fa-ping,
+  .fa-segload { opacity: 0; }
 }

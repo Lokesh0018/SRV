@@ -1,6 +1,6 @@
 .footer {
   /* height of the landscape strip (.footer-animation-wrapper reads this too) */
-  --footer-scene-h: clamp(104px, 12vw, 136px);
+  --footer-scene-h: clamp(112px, 13vw, 168px);
   /* dark theme */
   --footer-bg: #121212;
   --footer-surface: #1b1b1a;
@@ -42,7 +42,7 @@
   /* content stays clear of the landscape strip along the bottom */
   padding: clamp(3.75rem, 5vw, 4.25rem) 0 calc(var(--footer-scene-h) + 0.75rem);
   background:
-    /* warm dusk glow rising behind the sun */
+    /* warm dusk glow over the worksite panorama */
     radial-gradient(52rem 18rem at 100% 100%, rgba(243, 106, 22, 0.16), transparent 70%),
     radial-gradient(40rem 14rem at 0% 0%, rgba(255, 255, 255, 0.04), transparent 70%),
     var(--footer-bg);
