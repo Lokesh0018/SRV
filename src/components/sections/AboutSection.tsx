@@ -1,6 +1,5 @@
 import React, { useRef, useLayoutEffect } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { gsap } from '../../lib/scrollTrigger';
 import { ArrowUpRight } from 'lucide-react';
 import poster from '../../assets/home-about.webp';
 import imgCones from '../../assets/construction-cones.webp';
@@ -9,8 +8,6 @@ import imgHelmet from '../../assets/construction-helmet.webp';
 import imgMegaphone from '../../assets/construction-megaphone.webp';
 import imgVest from '../../assets/construction-vest.webp';
 import '../../styles/AboutSection.css';
-
-gsap.registerPlugin(ScrollTrigger);
 
 const stats = [
   { value: '15+', label: 'Years in practice' },

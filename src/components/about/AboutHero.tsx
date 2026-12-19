@@ -1,11 +1,12 @@
 import React, { useLayoutEffect, useRef } from 'react';
-import gsap from 'gsap';
+import { gsap } from '../../lib/scrollTrigger';
 import { ArrowDownRight, BadgeCheck, GraduationCap, MapPin } from 'lucide-react';
 import imgFounder from '../../assets/srv-founder.webp';
 import '../../styles/AboutHero.css';
 
 /* Engineers reviewing a plan on site, Visakhapatnam coastline behind. */
 const PHOTO_SM = '/media/services/civil-consultant-640.webp';
+const PHOTO_MD = '/media/services/civil-consultant-960.webp';
 const PHOTO_LG = '/media/services/civil-consultant-1440.webp';
 
 const CREDENTIALS = [
@@ -45,7 +46,7 @@ const AboutHero: React.FC = () => {
         <img
           className="ah-photo"
           src={PHOTO_LG}
-          srcSet={`${PHOTO_SM} 640w, ${PHOTO_LG} 1440w`}
+          srcSet={`${PHOTO_SM} 640w, ${PHOTO_MD} 960w, ${PHOTO_LG} 1440w`}
           sizes="(max-width: 1023px) 178vh, 100vw"
           alt=""
           width={1440}
@@ -86,7 +87,7 @@ const AboutHero: React.FC = () => {
         {/* ---------- credentials bar ---------- */}
         <div className="ah-creds">
           <figure className="ah-cred ah-cred--founder">
-            <span className="ah-avatar"><img src={imgFounder} alt="" decoding="async" /></span>
+            <span className="ah-avatar"><img src={imgFounder} alt="" width={800} height={800} decoding="async" /></span>
             <figcaption>
               <span className="ah-cred-label">Founder &amp; Principal</span>
               <span className="ah-cred-value">P. Narasimha Murthy</span>

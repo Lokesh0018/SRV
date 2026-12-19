@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && node scripts/check-budgets.mjs",
     "lint": "oxlint",
     "preview": "vite preview",
     "check:size": "node scripts/check-budgets.mjs"
@@ -15,12 +15,11 @@
     "@fontsource-variable/geist-mono": "^5.3.0",
     "@fontsource-variable/space-grotesk": "^5.3.0",
     "@fontsource/instrument-serif": "^5.3.0",
-    "@gsap/react": "^2.1.2",
     "gsap": "^3.15.0",
     "lucide-react": "^1.52.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
-    "react-router-dom": "^7.18.4"
+    "react-router": "^7.18.4"
   },
   "devDependencies": {
     "@types/node": "^24.13.3",

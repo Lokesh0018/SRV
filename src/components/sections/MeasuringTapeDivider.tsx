@@ -1,9 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { gsap } from '../../lib/scrollTrigger';
 import '../../styles/MeasuringTapeDivider.css';
-
-gsap.registerPlugin(ScrollTrigger);
 
 const getMarkCount = (width: number) => Math.max(4, Math.floor(width / 108));
 

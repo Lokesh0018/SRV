@@ -1,3 +1,4 @@
+import { prefersLightData } from './lib/network';
 // Route chunks, shared by the lazy() routes in App.tsx and the prefetching below.
 // import() is cached by the browser, so prefetching then navigating costs one fetch.
 const loaders = {
@@ -8,7 +9,7 @@ const loaders = {
   '/contact': () => import('./pages/Contact'),
 } as const;
 
-export type RoutePath = keyof typeof loaders;
+type RoutePath = keyof typeof loaders;
 export const loadRoute = loaders;
 
 const requested = new Set<string>();
@@ -23,11 +24,10 @@ export function prefetchRoute(path: string) {
 
 /**
  * Once the current page has loaded and the browser is idle, warm the other
- * routes so in-app navigation is instant. Skipped for Data Saver and 2G.
+ * routes so in-app navigation is instant. Skipped on Data Saver, 2G and 3G.
  */
 export function prefetchAllWhenIdle() {
-  const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-  if (conn?.saveData || /(^|-)2g$/.test(conn?.effectiveType ?? '')) return;
+  if (prefersLightData()) return;
 
   const run = () => Object.keys(loaders).forEach(prefetchRoute);
   const idle = () => ('requestIdleCallback' in window ? window.requestIdleCallback(run, { timeout: 4000 }) : setTimeout(run, 1500));

@@ -1,9 +1,6 @@
 import React, { useLayoutEffect, useRef } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { gsap } from '../../lib/scrollTrigger';
 import '../../styles/CautionTapeSection.css';
-
-gsap.registerPlugin(ScrollTrigger);
 
 // Printed legend cycles through these; 21 units = 7 full cycles, enough to cover the track
 const LEGEND = ['Caution', 'SRV Associates', 'Site in progress'];

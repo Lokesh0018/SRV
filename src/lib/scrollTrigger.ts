@@ -7,6 +7,21 @@ gsap.registerPlugin(ScrollTrigger);
 // scrolling; without this every such resize recalculates every trigger.
 ScrollTrigger.config({ ignoreMobileResize: true });
 
+/*
+ * The one place that refreshes ScrollTrigger. A refresh re-measures every
+ * trigger on the page (a forced layout), so callers ask for one here and
+ * requests that arrive close together collapse into a single refresh.
+ */
+let refreshTimer = 0;
+let lastHeight = 0;
+export function requestRefresh(delay = 150) {
+  window.clearTimeout(refreshTimer);
+  refreshTimer = window.setTimeout(() => {
+    ScrollTrigger.refresh();
+    lastHeight = document.body.scrollHeight;
+  }, delay);
+}
+
 /**
  * Keeps trigger positions correct as the page settles (fonts swapping in,
  * lazy images and the footer scene loading, route content mounting) by
@@ -18,27 +33,27 @@ ScrollTrigger.config({ ignoreMobileResize: true });
 export function refreshOnLayoutChange(target: Element = document.body): () => void {
   if (!('ResizeObserver' in window)) return () => {};
 
-  let lastHeight = target.scrollHeight;
+  lastHeight = target.scrollHeight;
   let timer = 0;
 
   const ro = new ResizeObserver(() => {
     window.clearTimeout(timer);
     timer = window.setTimeout(() => {
-      const h = target.scrollHeight;
       // pin spacers resize the page during a refresh; only react to real changes
-      if (Math.abs(h - lastHeight) < 2) return;
-      ScrollTrigger.refresh();
+      if (Math.abs(target.scrollHeight - lastHeight) < 2) return;
       lastHeight = target.scrollHeight;
+      requestRefresh(0);
     }, 150);
   });
   ro.observe(target);
 
   // web fonts change line heights everywhere once they arrive
-  document.fonts?.ready.then(() => ScrollTrigger.refresh()).catch(() => {});
+  document.fonts?.ready.then(() => requestRefresh()).catch(() => {});
 
   return () => {
     ro.disconnect();
     window.clearTimeout(timer);
+    window.clearTimeout(refreshTimer);
   };
 }
 

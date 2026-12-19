@@ -1,8 +1,9 @@
 import React, { useLayoutEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { ArrowRight, ArrowUpRight, BadgeCheck, GraduationCap, Quote } from 'lucide-react';
 import { SERVICES } from '../../data/services';
 import { gsap } from '../../lib/scrollTrigger';
+import { playOnEnter } from '../../lib/reveal';
 import imgFounder from '../../assets/srv-founder.webp';
 import imgCones from '../../assets/construction-cones.webp';
 import imgHelmet from '../../assets/construction-helmet.webp';
@@ -39,39 +40,41 @@ const AboutFounder: React.FC = () => {
     const ctx = gsap.context(() => {
       const mm = gsap.matchMedia();
       mm.add('(prefers-reduced-motion: no-preference)', () => {
+        const stops: Array<() => void> = [];
         // portrait opens upward like a revealed drawing
-        gsap.from('.af-portrait', {
+        stops.push(playOnEnter(el.querySelector('.af-portrait'), gsap.from('.af-portrait', {
           clipPath: 'inset(100% 0 0 0 round 1.25rem)',
           duration: 1.2,
           ease: 'power4.inOut',
-          scrollTrigger: { trigger: '.af-portrait', start: 'top 82%', once: true },
-        });
+          paused: true,
+        }), 82));
         // settles onto the CSS zoom (1.32)
-        gsap.from('.af-portrait img', {
+        stops.push(playOnEnter(el.querySelector('.af-portrait'), gsap.from('.af-portrait img', {
           scale: 1.5,
           duration: 1.6,
           ease: 'power3.out',
-          scrollTrigger: { trigger: '.af-portrait', start: 'top 82%', once: true },
-        });
+          paused: true,
+        }), 82));
 
         gsap.utils.toArray<HTMLElement>('.af-reveal').forEach((node) => {
-          gsap.from(node, {
+          stops.push(playOnEnter(node, gsap.from(node, {
             y: 28,
             opacity: 0,
             duration: 0.9,
             ease: 'power3.out',
-            scrollTrigger: { trigger: node, start: 'top 88%', once: true },
-          });
+            paused: true,
+          }), 88));
         });
 
-        gsap.from('.af-discipline', {
+        stops.push(playOnEnter(el.querySelector('.af-disciplines'), gsap.from('.af-discipline', {
           y: 14,
           opacity: 0,
           duration: 0.6,
           stagger: 0.05,
           ease: 'power3.out',
-          scrollTrigger: { trigger: '.af-disciplines', start: 'top 85%', once: true },
-        });
+          paused: true,
+        }), 85));
+        return () => stops.forEach((stop) => stop());
       });
     }, el);
 

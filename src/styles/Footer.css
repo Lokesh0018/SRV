@@ -128,8 +128,23 @@
 .footer-divider.is-drawn .footer-divider-line::after {
   opacity: 1;
   transform: scaleY(1);
-  animation: footer-cap-pulse 6s ease-in-out 0.9s infinite;
 }
+
+/* glow on the cap nodes: a soft disc whose opacity pulses (GPU-friendly) */
+.footer-divider-glow {
+  position: absolute;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(243, 106, 22, 0.75) 0 3px, rgba(243, 106, 22, 0.3) 5px, transparent 9px);
+  opacity: 0;
+  pointer-events: none;
+}
+.footer-divider-glow--start { left: 3.5px; }
+.footer-divider-glow--end { left: calc(100% - 3.5px); }
+.footer-divider.is-drawn .footer-divider-glow { animation: footer-cap-pulse 6s ease-in-out 0.9s infinite; }
 
 /* each run: baseline + minor ticks (8px) + major ticks (40px) hanging below */
 .footer-divider-run {
@@ -221,6 +236,7 @@
 }
 
 .footer-divider-label {
+  position: relative;
   flex: none;
   font-family: var(--font-mono);
   font-size: 0.6875rem;
@@ -238,8 +254,17 @@
 .footer-divider.is-drawn .footer-divider-label {
   opacity: 1;
   transform: translateY(0);
-  animation: footer-label-pulse 6s ease-in-out 0.9s infinite;
 }
+
+/* the label's orange pulse: an orange copy of the text fading in and out */
+.footer-divider-label::after {
+  content: attr(data-label);
+  position: absolute;
+  inset: 0;
+  color: var(--footer-accent-soft);
+  opacity: 0;
+}
+.footer-divider.is-drawn .footer-divider-label::after { animation: footer-label-pulse 6s ease-in-out 0.9s infinite; }
 
 @keyframes footer-seam-sweep {
   0%, 10% {
@@ -293,24 +318,13 @@
 }
 
 @keyframes footer-label-pulse {
-  0%, 100% {
-    color: var(--footer-muted);
-  }
-  10%, 24% {
-    color: var(--footer-accent-soft);
-  }
-  42% {
-    color: var(--footer-muted);
-  }
+  0%, 42%, 100% { opacity: 0; }
+  10%, 24% { opacity: 1; }
 }
 
 @keyframes footer-cap-pulse {
-  0%, 38%, 62%, 100% {
-    filter: drop-shadow(0 0 0 transparent);
-  }
-  48% {
-    filter: drop-shadow(0 0 6px rgba(243, 106, 22, 0.75));
-  }
+  0%, 38%, 62%, 100% { opacity: 0; }
+  48% { opacity: 1; }
 }
 
 .footer-inner {
@@ -733,7 +747,9 @@
   }
 
   .footer-main::after,
-  .footer-divider-tracer {
+  .footer-divider-tracer,
+  .footer-divider-glow,
+  .footer-divider-label::after {
     display: none;
   }
 

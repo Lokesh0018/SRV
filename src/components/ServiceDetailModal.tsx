@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, X } from 'lucide-react';
 import { SERVICES, serviceImage } from '../data/services';
 import type { ModalDirection } from '../hooks/useServiceModal';
@@ -77,6 +77,9 @@ const ServiceDetailModal: React.FC<ServiceDetailModalProps> = ({
                 srcSet={prevModalMedia.srcSet}
                 sizes="(max-width: 900px) 100vw, 50vw"
                 alt=""
+                width={1440}
+                height={810}
+                decoding="async"
               />
             </div>
           )}
@@ -89,6 +92,9 @@ const ServiceDetailModal: React.FC<ServiceDetailModalProps> = ({
               srcSet={modalMedia.srcSet}
               sizes="(max-width: 900px) 100vw, 50vw"
               alt={modalService.title}
+              width={1440}
+              height={810}
+              decoding="async"
             />
           </div>
           <span key={`counter-${modalService.slug}`} className="sp-modal-counter">

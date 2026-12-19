@@ -11,15 +11,6 @@
   --color-accent: #F36A16;
   --color-accent-deep: #F26B18;
 
-  /* Aliases kept for the other sections still using them */
-  --color-warm-white: #F7F6F3;
-  --color-concrete: #787774;
-  --color-concrete-ink: #787774;
-  --color-charcoal: #2F3437;
-  --color-navy: #111111;
-  --color-orange: #F36A16;
-  --srv-orange: #F36A16;
-
   --font-primary: 'Geist Variable', 'SF Pro Display', 'Helvetica Neue', sans-serif;
   --font-serif: 'Instrument Serif', 'Newsreader', Georgia, serif;
   --font-display: 'Space Grotesk Variable', 'Geist Variable', 'Helvetica Neue', sans-serif;
@@ -120,47 +111,6 @@ h1, h2, h3, h4, h5, h6 {
   line-height: 1.15;
 }
 
-/* Layout */
-.container {
-  width: 100%;
-  max-width: 72rem;
-  margin: 0 auto;
-  padding: 0 clamp(1.5rem, 5vw, 3rem);
-}
-
-/* Buttons */
-.btn-primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  min-height: 46px;
-  padding: 0.75rem 1.5rem;
-  border-radius: 6px;
-  font-family: inherit;
-  font-size: 0.9375rem;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease,
-              border-color 0.2s ease, transform 0.12s ease;
-}
-
-.btn-primary {
-  background-color: var(--color-ink-strong);
-  color: var(--color-surface);
-  border: 1px solid var(--color-ink-strong);
-}
-
-.btn-primary:hover {
-  background-color: #333333;
-  border-color: #333333;
-}
-
-.btn-primary:active {
-  transform: scale(0.98);
-}
-
 /* Sections */
 section {
   position: relative;
@@ -185,4 +135,13 @@ section {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* set by useOffscreenPause (src/hooks): a section's looping animations stop
+   while it is off-screen */
+[data-offscreen],
+[data-offscreen] *,
+[data-offscreen] *::before,
+[data-offscreen] *::after {
+  animation-play-state: paused !important;
 }

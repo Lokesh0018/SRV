@@ -89,18 +89,29 @@
 }
 @media (min-width: 860px) { .ac-coords { display: block; } }
 
-/* hazard band across the top edge, stripes march slowly */
+/* hazard band across the top edge, stripes march slowly. The stripes sit on
+   a strip one period wider than the band that slides along, so the march
+   is a GPU transform rather than a repaint every frame. */
 .ac-hazard {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   height: 12px;
+  overflow: hidden;
+}
+.ac-hazard::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -39.6px;
+  right: 0;
   background: repeating-linear-gradient(-45deg, var(--site-yellow) 0 14px, var(--site-ink) 14px 28px);
   background-size: 39.6px 100%;
   animation: ac-march 1.6s linear infinite;
 }
-@keyframes ac-march { to { background-position: 39.6px 0; } }
+@keyframes ac-march { to { transform: translateX(39.6px); } }
 
 /* ---------- copy ---------- */
 .ac-kicker {
@@ -380,7 +391,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ac-hazard,
+  .ac-hazard::before,
   .ac-beacon,
   .ac-avi,
   .ac-win,

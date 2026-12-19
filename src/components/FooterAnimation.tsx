@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useId, useRef } from 'react';
+import { prefersLightData } from '../lib/network';
 import '../styles/FooterAnimation.css';
 
 /*
@@ -23,9 +24,9 @@ import '../styles/FooterAnimation.css';
  *   RC frame + masonry ................ Constructions
  *   bridge + launching gantry ......... Civil Consultant
  *
- * Motion is CSS transform / opacity / stroke-dashoffset only, paused while the
- * footer is off-screen and removed under prefers-reduced-motion. Every
- * element's resting style is its finished state.
+ * Motion is CSS transform / opacity / stroke-dashoffset only. Every element's
+ * resting style is its finished state, which is what phones, Data Saver and
+ * prefers-reduced-motion get: a still frame (see useSceneClock below).
  */
 
 const H = 180; // viewBox height of every layer
@@ -292,7 +293,7 @@ const Worker: React.FC<{ x: number; y?: number; pose?: Pose; flip?: boolean; hat
       </g>
     )}
     {pose === 'jack' && (
-      <g className="fa-jack">
+      <g>
         <path d="M1.5 -8.4 3.7 -6.8" stroke={P.vest} strokeWidth={1.1} strokeLinecap="round" />
         <rect x={2.6} y={-7.9} width={3.4} height={1} rx={0.4} fill="#22262c" />
         <rect x={3.5} y={-7.1} width={1.6} height={4.8} rx={0.3} fill={P.org} />
@@ -379,37 +380,56 @@ const DCRANES = [
   { x: 2880, top: 68, l: 32, r: 96 },
 ];
 
-const Backdrop: React.FC = () => (
-  <svg className="fa-backdrop" viewBox={`0 0 ${BW} ${H}`} preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
-    <path className="fa-hills" d={HILLS} />
-
-    <path className="fa-far" d={FAR.body + FAR.caps} />
-    <path className="fa-far-win" d={FAR.wins} />
-
-    {DCRANES.map((c, i) => (
-      <g key={c.x} className="fa-dcrane" transform={`translate(${c.x} 0)`}>
-        <path d={`M-2.2 ${G}V${c.top}M2.2 ${G}V${c.top}${mastLacing(-2.2, 2.2, c.top, G, 6)}M-2.2 ${c.top}L0 ${c.top - 11}L2.2 ${c.top}`} />
-        <g className={`fa-slew fa-slew--${i % 3}`}>
-          <path
-            d={`M${-c.l} ${c.top - 1}H${c.r}M2.2 ${c.top + 2.5}H${c.r - 4}M0 ${c.top - 11}L${-c.l} ${c.top - 1}M0 ${c.top - 11}L${f(c.r * 0.66)} ${c.top - 1}${trussLacing(c.top - 1, c.top + 2.5, 2.2, c.r - 4, 5)}`}
-          />
-          <rect x={-c.l} y={c.top - 1} width={9} height={6} className="fa-dcrane-cw" />
-          <path d={`M${f(c.r * 0.55)} ${c.top + 2.5}v${f(18 + i * 7)}`} className="fa-dcrane-rope" />
-        </g>
-        <circle className="fa-avi" cx={0} cy={c.top - 11.5} r={1.3} style={{ animationDelay: `${i * 0.37}s` }} />
-      </g>
-    ))}
-
-    <path className="fa-near" d={NEAR.body + NEAR.caps} />
-    <path className="fa-near-ant" d={NEAR.ants} />
-    <path className="fa-near-win" d={NEAR.wins} />
-    {NEAR.tw.map((w, i) => (
-      <rect key={i} className="fa-tw" x={w.x} y={w.y} width={1.6} height={2.2} style={{ animationDelay: `${-((i * 1.7) % 9)}s` }} />
-    ))}
-    {NEAR.beacons.map((b, i) => (
-      <circle key={i} className="fa-avi fa-avi--slow" cx={b.x} cy={b.y} r={1.1} style={{ animationDelay: `${-((i * 0.53) % 2.4)}s` }} />
-    ))}
+/*
+ * Four stacked SVGs with the same viewBox, so each repaints on its own: the
+ * large still city paths are drawn once, and only the small moving parts
+ * (slewing cranes, twinkling windows, beacons) repaint as they animate.
+ */
+const Layer: React.FC<{ className?: string; children: React.ReactNode }> = ({ className = '', children }) => (
+  <svg className={`fa-backdrop ${className}`} viewBox={`0 0 ${BW} ${H}`} preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+    {children}
   </svg>
+);
+
+const Backdrop: React.FC = () => (
+  <>
+    <Layer>
+      <path className="fa-hills" d={HILLS} />
+      <path className="fa-far" d={FAR.body + FAR.caps} />
+      <path className="fa-far-win" d={FAR.wins} />
+    </Layer>
+
+    <Layer className="fa-backdrop--live">
+      {DCRANES.map((c, i) => (
+        <g key={c.x} className="fa-dcrane" transform={`translate(${c.x} 0)`}>
+          <path d={`M-2.2 ${G}V${c.top}M2.2 ${G}V${c.top}${mastLacing(-2.2, 2.2, c.top, G, 6)}M-2.2 ${c.top}L0 ${c.top - 11}L2.2 ${c.top}`} />
+          <g className={`fa-slew fa-slew--${i % 3}`}>
+            <path
+              d={`M${-c.l} ${c.top - 1}H${c.r}M2.2 ${c.top + 2.5}H${c.r - 4}M0 ${c.top - 11}L${-c.l} ${c.top - 1}M0 ${c.top - 11}L${f(c.r * 0.66)} ${c.top - 1}${trussLacing(c.top - 1, c.top + 2.5, 2.2, c.r - 4, 5)}`}
+            />
+            <rect x={-c.l} y={c.top - 1} width={9} height={6} className="fa-dcrane-cw" />
+            <path d={`M${f(c.r * 0.55)} ${c.top + 2.5}v${f(18 + i * 7)}`} className="fa-dcrane-rope" />
+          </g>
+          <circle className="fa-avi" cx={0} cy={c.top - 11.5} r={1.3} style={{ animationDelay: `${i * 0.37}s` }} />
+        </g>
+      ))}
+    </Layer>
+
+    <Layer>
+      <path className="fa-near" d={NEAR.body + NEAR.caps} />
+      <path className="fa-near-ant" d={NEAR.ants} />
+      <path className="fa-near-win" d={NEAR.wins} />
+    </Layer>
+
+    <Layer className="fa-backdrop--live">
+      {NEAR.tw.map((w, i) => (
+        <rect key={i} className="fa-tw" x={w.x} y={w.y} width={1.6} height={2.2} style={{ animationDelay: `${-((i * 1.7) % 9)}s` }} />
+      ))}
+      {NEAR.beacons.map((b, i) => (
+        <circle key={i} className="fa-avi fa-avi--slow" cx={b.x} cy={b.y} r={1.1} style={{ animationDelay: `${-((i * 0.53) % 2.4)}s` }} />
+      ))}
+    </Layer>
+  </>
 );
 
 /* =====================================================================
@@ -902,7 +922,7 @@ const Highway: React.FC = () => {
 
       {/* plate compactor working the base course */}
       <g className="fa-compact">
-        <g className="fa-jitter">
+        <g>
           <rect x={170} y={BASE - 3.1} width={11} height={3.1} rx={0.4} fill={P.steel} />
           <rect x={171.6} y={BASE - 8.9} width={8} height={5.8} rx={0.8} fill={P.org} />
           <circle cx={175.6} cy={BASE - 6.1} r={1.4} fill="#22262c" />
@@ -1208,33 +1228,125 @@ const Bridge: React.FC = () => {
    Scene
    ===================================================================== */
 
-const FooterAnimation: React.FC = () => {
-  const rootRef = useRef<HTMLDivElement>(null);
-  const uid = `fa-${useId().replace(/:/g, '')}`;
+/*
+ * The scene's ~120 CSS animations run on SVG elements, which the browser can't
+ * hand to the GPU: every frame restyles and repaints the scene on the main
+ * thread. To keep that affordable this clock owns their timing:
+ *   - it advances them FPS times a second instead of on every display frame
+ *     (the motions are slow, so 30 fps reads the same and costs half);
+ *   - it stops while the scene is off-screen or the tab is hidden;
+ *   - on phones and under Data Saver it never starts: the wrapper gets
+ *     data-still and CSS shows the finished frame (as for reduced motion).
+ */
+const FPS = 30;
+const STILL_QUERY = '(max-width: 767px)';
 
-  // Pause all CSS animation while the footer is off-screen.
+const wantsStill = () => prefersLightData() || window.matchMedia(STILL_QUERY).matches;
+
+function useSceneClock(rootRef: React.RefObject<HTMLDivElement | null>) {
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
-    if (!('IntersectionObserver' in window)) {
-      root.removeAttribute('data-paused');
-      return;
-    }
+
+    // Scene time only advances while running, so a paused scene resumes where it left off.
+    let sceneTime = 0;
+    let lastWall = 0;
+    let timer = 0;
+    let frame = 0;
+    let inView = false;
+    const start = new WeakMap<Animation, { base: number; at: number }>();
+    // CSS cancels an animation when its module is hidden; setting a time would revive it.
+    const cancelled = new WeakSet<Animation>();
+    let anims: Animation[] = [];
+
+    // CSS creates animations as modules appear (resize), so collect them again when needed.
+    const collect = () => {
+      anims = root.getAnimations({ subtree: true });
+      for (const a of anims) {
+        if (start.has(a)) continue;
+        a.addEventListener('cancel', () => cancelled.add(a), { once: true });
+        a.pause();
+        start.set(a, { base: Number(a.currentTime ?? 0), at: sceneTime });
+      }
+    };
+
+    const apply = () => {
+      frame = 0;
+      for (const a of anims) {
+        const s = start.get(a);
+        // (reading playState here would force a style recalc per animation)
+        if (s && !cancelled.has(a)) a.currentTime = s.base + (sceneTime - s.at);
+      }
+    };
+
+    const tick = () => {
+      const now = performance.now();
+      sceneTime += Math.min(now - lastWall, 250); // no jump after a stall
+      lastWall = now;
+      if (!frame) frame = requestAnimationFrame(apply);
+      timer = window.setTimeout(tick, 1000 / FPS);
+    };
+
+    const stop = () => {
+      window.clearTimeout(timer);
+      cancelAnimationFrame(frame);
+      timer = 0;
+      frame = 0;
+    };
+
+    const update = () => {
+      const still = wantsStill();
+      root.toggleAttribute('data-still', still);
+      const run = !still && inView && !document.hidden;
+      if (run && !timer) {
+        collect();
+        lastWall = performance.now();
+        tick();
+      } else if (!run && timer) {
+        stop();
+      }
+    };
+
+    let resizeTimer = 0;
+    const onResize = () => {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        update();
+        if (timer) collect();
+      }, 200);
+    };
+
     const io = new IntersectionObserver(
       (entries) => {
         // one element observed: the last entry is its latest state
-        if (entries[entries.length - 1]?.isIntersecting) root.removeAttribute('data-paused');
-        else root.setAttribute('data-paused', '');
+        inView = entries[entries.length - 1].isIntersecting;
+        update();
       },
-      { rootMargin: '100px 0px', threshold: 0 },
+      { rootMargin: '100px 0px' },
     );
     io.observe(root);
-    return () => io.disconnect();
-  }, []);
+    document.addEventListener('visibilitychange', update);
+    window.addEventListener('resize', onResize);
+    update();
+
+    return () => {
+      stop();
+      io.disconnect();
+      window.clearTimeout(resizeTimer);
+      document.removeEventListener('visibilitychange', update);
+      window.removeEventListener('resize', onResize);
+    };
+  }, [rootRef]);
+}
+
+const FooterAnimation: React.FC = () => {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const uid = `fa-${useId().replace(/:/g, '')}`;
+  useSceneClock(rootRef);
 
   return (
     <Uid.Provider value={uid}>
-      <div className="footer-animation-wrapper" ref={rootRef} aria-hidden="true" data-paused="">
+      <div className="footer-animation-wrapper" ref={rootRef} aria-hidden="true" data-still="">
         <Defs u={uid} />
         <div className="fa-haze" />
         <Backdrop />

@@ -172,9 +172,7 @@
   width: 7.25rem;
   height: 7.25rem;
   border-radius: 50%;
-  background: rgba(16, 16, 16, 0.55);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: rgba(16, 16, 16, 0.72);
   border: 1px solid rgba(255, 255, 255, 0.16);
 }
 .aw-seal-ring {

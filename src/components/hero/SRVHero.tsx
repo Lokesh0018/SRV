@@ -23,10 +23,25 @@ const SRVHero: React.FC = () => {
     return () => { delete document.body.dataset.heroDark; };
   }, []);
 
-  // No longer keeping track of playing state since timeline is removed
+  // The footage is the heaviest file on the site, so it waits: the poster (its
+  // first frame) carries the hero until the page has finished loading and the
+  // intro has lifted, and only then are the video's sources attached. Fonts,
+  // scripts and the poster get the connection to themselves first.
+  const [videoOn, setVideoOn] = useState(false);
+  useEffect(() => {
+    if (!revealed) return;
+    const start = () => setVideoOn(true);
+    if (document.readyState === 'complete') {
+      const id = window.setTimeout(start, 0);
+      return () => window.clearTimeout(id);
+    }
+    window.addEventListener('load', start, { once: true });
+    return () => window.removeEventListener('load', start);
+  }, [revealed]);
 
-  // pause while the hero is off-screen; resume when it returns. The footage
+  // Plays only while the hero is on screen and the tab is visible. The footage
   // also plays under prefers-reduced-motion: it's a slow, decorative loop.
+  const inView = useRef(true);
   useEffect(() => {
     const el = root.current;
     const v = video.current;
@@ -36,25 +51,34 @@ const SRVHero: React.FC = () => {
     v.muted = true;
     v.defaultMuted = true;
     v.setAttribute('muted', '');
-    v.play().catch(() => {});
+    const sync = () => {
+      if (userChoice.current) return;
+      if (inView.current && !document.hidden) v.play().catch(() => {});
+      else v.pause();
+    };
     // Coming back from another page, the window is still scrolled down for a moment, so one batch
     // can hold a stale "off-screen" entry and the fresh "on-screen" one: act on the latest.
     const io = new IntersectionObserver((entries) => {
-      const entry = entries[entries.length - 1];
-      if (userChoice.current) return;
-      if (entry.isIntersecting) v.play().catch(() => {});
-      else v.pause();
+      inView.current = entries[entries.length - 1].isIntersecting;
+      sync();
     }, { threshold: 0.05 });
     io.observe(el);
-    return () => io.disconnect();
-  }, []);
+    document.addEventListener('visibilitychange', sync);
+    // the sources were just attached: make the element pick one, then play
+    if (videoOn && v.networkState !== HTMLMediaElement.NETWORK_LOADING && !v.currentSrc) v.load();
+    sync();
+    return () => {
+      io.disconnect();
+      document.removeEventListener('visibilitychange', sync);
+    };
+  }, [videoOn]);
 
 
 
   return (
     <section ref={root} id="home" className="srv-hero" aria-labelledby="srv-hero-title">
       <div className="srv-hero-frame">
-        <HeroVideo videoRef={video} />
+        <HeroVideo videoRef={video} load={videoOn} />
         <HeroContent />
 
       </div>

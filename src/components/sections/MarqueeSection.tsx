@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useRef } from 'react';
+import { useOffscreenPause } from '../../hooks/useOffscreenPause';
 import '../../styles/MarqueeSection.css';
 
 /**
@@ -31,17 +32,21 @@ const Track: React.FC<{ hidden?: boolean }> = ({ hidden }) => (
   </ul>
 );
 
-const MarqueeSection: React.FC = () => (
-  <section className="marquee-section" aria-label="What we do">
-    <div className="marquee-viewport">
-      <div className="marquee-rail">
-        {/* first copy is read by assistive tech; the clones only fill the loop */}
-        <Track />
-        <Track hidden />
-        <Track hidden />
+const MarqueeSection: React.FC = () => {
+  const root = useRef<HTMLElement>(null);
+  useOffscreenPause(root);
+  return (
+    <section ref={root} className="marquee-section" aria-label="What we do">
+      <div className="marquee-viewport">
+        <div className="marquee-rail">
+          {/* first copy is read by assistive tech; the clones only fill the loop */}
+          <Track />
+          <Track hidden />
+          <Track hidden />
+        </div>
       </div>
-    </div>
-  </section>
-);
+    </section>
+  );
+};
 
 export default MarqueeSection;

@@ -529,9 +529,7 @@
 .sp-sheet-stamp {
   padding: 0.34rem 0.7rem;
   border-radius: 999px;
-  background: rgba(17, 17, 17, 0.72);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: rgba(17, 17, 17, 0.8);
   border: 1px solid rgba(255, 255, 255, 0.16);
   font-family: var(--font-mono);
   font-size: 0.6875rem;

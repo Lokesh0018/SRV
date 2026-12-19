@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router';
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { SERVICES, serviceImage } from '../../data/services';
+import { prefersReducedMotion } from '../../lib/motion';
 import '../../styles/ServicesSection.css';
 
 const CYCLE_MS = 3200;
@@ -35,7 +36,7 @@ const ServicesSection: React.FC = () => {
 
   useEffect(() => {
     if (!inView || isPaused) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (prefersReducedMotion()) return;
 
     const timer = window.setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % SERVICES.length);

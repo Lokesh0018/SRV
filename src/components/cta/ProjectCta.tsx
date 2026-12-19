@@ -1,7 +1,9 @@
 import React, { useLayoutEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { useOffscreenPause } from '../../hooks/useOffscreenPause';
+import { Link } from 'react-router';
 import { ArrowRight, Clock, Mail, Phone } from 'lucide-react';
 import { gsap } from '../../lib/scrollTrigger';
+import { playOnEnter } from '../../lib/reveal';
 import { CONTACT } from '../../data/contact';
 import AboutScrollObjects, { type ScrollObject } from '../about/AboutScrollObjects';
 import imgCones from '../../assets/construction-cones.webp';
@@ -56,6 +58,7 @@ const ProjectCta: React.FC<ProjectCtaProps> = ({
   background = 'surface',
 }) => {
   const root = useRef<HTMLElement>(null);
+  useOffscreenPause(root);
   // trolley travel loop + "hold" flag, so hovering/focusing the sign can park the crane
   const travel = useRef<gsap.core.Timeline | null>(null);
   const holding = useRef(false);
@@ -67,10 +70,8 @@ const ProjectCta: React.FC<ProjectCtaProps> = ({
       gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
         let stopCrane: (() => void) | undefined;
 
-        const tl = gsap.timeline({
-          scrollTrigger: { trigger: '.ac-card', start: 'top 88%', once: true },
-          defaults: { ease: 'power3.out' },
-        });
+        const tl = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' } });
+        const stopReveal = playOnEnter(el.querySelector('.ac-card'), tl, 88);
 
         tl.from('.ac-reveal', { y: 22, opacity: 0, duration: 0.55, stagger: 0.05 }, 0)
           // site set-up: ground line surveys in, skyline fades up
@@ -94,7 +95,10 @@ const ProjectCta: React.FC<ProjectCtaProps> = ({
             stopCrane = runCrane(el);
           });
 
-        return () => stopCrane?.();
+        return () => {
+          stopReveal();
+          stopCrane?.();
+        };
       });
     }, el);
     return () => {

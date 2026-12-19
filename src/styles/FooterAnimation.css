@@ -4,7 +4,8 @@
    distant cranes, near city), the ground band, and a flex row of worksite
    SVGs (viewBox height 180, ground at y 170) dropped from the edges as the
    screen narrows. Motion: transform / opacity / stroke-dashoffset only,
-   paused off-screen ([data-paused]) and removed under reduced motion.
+   timed by useSceneClock in FooterAnimation.tsx (30 fps, stopped off-screen).
+   [data-still] (phones, Data Saver) and reduced motion show the finished frame.
    ===================================================================== */
 
 .footer-animation-wrapper {
@@ -18,11 +19,6 @@
   z-index: 1;
 }
 .footer-animation-wrapper * { pointer-events: none; }
-.footer-animation-wrapper[data-paused] *,
-.footer-animation-wrapper[data-paused] *::before,
-.footer-animation-wrapper[data-paused] *::after {
-  animation-play-state: paused !important;
-}
 
 .fa-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 
@@ -156,9 +152,6 @@
 
 .fa-rake { animation: fa-rake 1.6s ease-in-out infinite alternate; }
 @keyframes fa-rake { from { transform: translateX(-1.6px); } to { transform: translateX(1.6px); } }
-
-.fa-jack { animation: fa-jack 0.12s steps(2, end) infinite; }
-@keyframes fa-jack { 50% { transform: translateY(-0.6px); } }
 
 .fa-trowel { transform-box: view-box; transform-origin: 1.5px -8.6px; animation: fa-trowel 0.9s ease-in-out infinite alternate; }
 @keyframes fa-trowel { from { transform: rotate(-14deg); } to { transform: rotate(16deg); } }
@@ -342,8 +335,6 @@
 
 .fa-compact { animation: fa-compact 6s ease-in-out infinite alternate; }
 @keyframes fa-compact { from { transform: translateX(0); } to { transform: translateX(10px); } }
-.fa-jitter { animation: fa-jitter 0.1s steps(2, end) infinite; }
-@keyframes fa-jitter { 50% { transform: translateY(-0.45px); } }
 
 /* ---------- villa ---------- */
 
@@ -485,7 +476,12 @@
 @keyframes fa-seg-2 { 0%, 67% { opacity: 0; } 67.1%, 97% { opacity: 1; } 99.5%, 100% { opacity: 0; } }
 @keyframes fa-seg-3 { 0%, 92% { opacity: 0; } 92.1%, 97% { opacity: 1; } 99.5%, 100% { opacity: 0; } }
 
-/* ---------- reduced motion: everything rests in its finished state ---------- */
+/* ---------- still frame: everything rests in its finished state ---------- */
+
+.footer-animation-wrapper[data-still] *,
+.footer-animation-wrapper[data-still] *::before,
+.footer-animation-wrapper[data-still] *::after { animation: none !important; }
+.footer-animation-wrapper[data-still] :is(.fa-dust, .fa-ripple, .fa-puff, .fa-exhaust, .fa-spark, .fa-ping, .fa-segload) { opacity: 0; }
 
 @media (prefers-reduced-motion: reduce) {
   .footer-animation-wrapper *,

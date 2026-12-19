@@ -14,8 +14,8 @@
       if (window.location.pathname === '/') {
         [
           ['/media/srv-logo-light.webp'],
-          ['/media/hero-poster-960.webp', '(max-width: 800px)'],
-          ['/media/hero-poster-1600.webp', '(min-width: 801px)'],
+          ['/media/hero-poster-1280.webp', '(max-width: 800px)'],
+          ['/media/hero-poster-1920.webp', '(min-width: 801px)'],
         ].forEach(function (p) {
           var l = document.createElement('link');
           l.rel = 'preload'; l.as = 'image'; l.href = p[0];
@@ -89,10 +89,13 @@
       <span class="ldr-sr">Loading SRV Associates</span>
     </div>
     <script>
-      // The loader only fronts the home hero; other routes start without it.
+      // The loader only fronts the home hero, and only on the first visit of a
+      // browser session; other routes and return visits start without it.
       (function () {
         var loader = document.getElementById('srv-loader');
-        if (window.location.pathname !== '/') { loader.remove(); return; }
+        var seen = false;
+        try { seen = sessionStorage.getItem('srv-intro') === '1'; sessionStorage.setItem('srv-intro', '1'); } catch (e) {}
+        if (window.location.pathname !== '/' || seen) { loader.remove(); return; }
         document.documentElement.classList.add('srv-loading');
         // Safety net if the app never takes over (e.g. the bundle failed).
         setTimeout(function () {

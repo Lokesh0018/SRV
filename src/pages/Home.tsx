@@ -1,7 +1,6 @@
 import React, { useRef, useLayoutEffect } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useLocation } from 'react-router-dom';
+import { ScrollTrigger, requestRefresh } from '../lib/scrollTrigger';
+import { useLocation } from 'react-router';
 import SRVHero from '../components/hero/SRVHero';
 import MarqueeSection from '../components/sections/MarqueeSection';
 import IdeaSection from '../components/sections/IdeaSection';
@@ -10,8 +9,7 @@ import AboutSection from '../components/sections/AboutSection';
 import ServicesSection from '../components/sections/ServicesSection';
 import MeasuringTapeDivider from '../components/sections/MeasuringTapeDivider';
 import ContactSection from '../components/sections/ContactSection';
-
-gsap.registerPlugin(ScrollTrigger);
+import { prefersReducedMotion } from '../lib/motion';
 
 const Home: React.FC = () => {
   const mainRef = useRef<HTMLDivElement>(null);
@@ -41,7 +39,7 @@ const Home: React.FC = () => {
     if (location.key === 'default' || !location.hash) return;
     const id = decodeURIComponent(location.hash.slice(1));
     const align = (smooth: boolean) => {
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const reduced = prefersReducedMotion();
       document.getElementById(id)?.scrollIntoView({ behavior: smooth && !reduced ? 'smooth' : 'auto', block: 'start' });
     };
 
@@ -55,7 +53,7 @@ const Home: React.FC = () => {
     // moving the target, so jump after the initial refresh and re-align on each later refresh.
     const realign = () => align(false);
     const timer = setTimeout(() => {
-      ScrollTrigger.refresh();
+      requestRefresh(0);
       realign();
       ScrollTrigger.addEventListener('refresh', realign);
     }, 650);

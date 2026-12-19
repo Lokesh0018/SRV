@@ -1,7 +1,9 @@
 import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useOffscreenPause } from '../hooks/useOffscreenPause';
+import { Link } from 'react-router';
 import { ArrowUp, ArrowUpRight, Clock, Mail, MapPin, Phone } from 'lucide-react';
 import { CONTACT, MAPS_DIRECTIONS_URL } from '../data/contact';
+import { prefersReducedMotion } from '../lib/motion';
 import '../styles/Footer.css';
 
 // The animated landscape is a large SVG scene at the very bottom of every page:
@@ -9,12 +11,13 @@ import '../styles/Footer.css';
 const FooterAnimation = lazy(() => import('./FooterAnimation'));
 
 const Footer: React.FC = () => {
+  const footerRef = useRef<HTMLElement>(null);
   const mainRef = useRef<HTMLDivElement>(null);
   const dividerRef = useRef<HTMLDivElement>(null);
   const [showScene, setShowScene] = useState(false);
   const [dividerDrawn, setDividerDrawn] = useState(() =>
     typeof window !== 'undefined' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    prefersReducedMotion(),
   );
 
   useEffect(() => {
@@ -68,13 +71,16 @@ const Footer: React.FC = () => {
     };
   }, []);
 
+  // The divider's looping glows pause while the footer is off-screen.
+  useOffscreenPause(footerRef);
+
   const toTop = () => {
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduce = prefersReducedMotion();
     window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
   };
 
   return (
-    <footer className="footer">
+    <footer className="footer" ref={footerRef}>
       <div className="footer-main" ref={mainRef}>
         {/* Decorative panoramic construction landscape along the bottom of footer-main */}
         {showScene && (
@@ -90,10 +96,12 @@ const Footer: React.FC = () => {
           aria-hidden="true"
         >
           <div className="footer-divider-line">
+            <span className="footer-divider-glow footer-divider-glow--start" />
+            <span className="footer-divider-glow footer-divider-glow--end" />
             <span className="footer-divider-run footer-divider-run--start">
               <span className="footer-divider-tracer" />
             </span>
-            <span className="footer-divider-label">From ground to sky</span>
+            <span className="footer-divider-label" data-label="From ground to sky">From ground to sky</span>
             <span className="footer-divider-run footer-divider-run--end">
               <span className="footer-divider-tracer" />
             </span>

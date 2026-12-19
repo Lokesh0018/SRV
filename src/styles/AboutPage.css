@@ -50,13 +50,6 @@
   color: var(--color-accent);
 }
 
-.ap-lede {
-  margin-top: 1.25rem;
-  max-width: 36rem;
-  font-size: clamp(1.0625rem, 1.5vw, 1.1875rem);
-  line-height: 1.65;
-  color: #55534f;
-}
 
 /* ---------- buttons ---------- */
 
@@ -93,34 +86,21 @@
   outline-offset: 3px;
 }
 
-/* hero styles live in AboutHero.css */
-
-/* founder section styles live in AboutFounder.css */
+/* Section styles live with their components: AboutHero.css, AboutFounder.css,
+   AboutWhy.css, AboutServices.css and components/cta/ProjectCta.css. */
 
 /* ---------- services ---------- */
 
 .ap-services {
+  position: relative;
   padding-block: clamp(5rem, 12vh, 8rem);
   /* sits after the dark "why choose us" section, so a clean white surface */
   background: var(--color-surface);
 }
 
-/* 03 what we do styles live in AboutServices.css */
-
-/* 02 why choose us styles live in AboutWhy.css */
-
-/* closing CTA styles live in components/cta/ProjectCta.css */
-
-/* ---------- small screens ---------- */
+/* tape divider between 03 what we do and the CTA: white, so the three read as one surface */
+.caution-tape-section.ap-tape--surface { background: var(--color-surface); }
 
 @media (prefers-reduced-motion: reduce) {
   .about-page *, .about-page *::before { transition: none !important; }
 }
-
-
-.ap-services {
-  position: relative;
-}
-
-/* tape divider between 03 what we do and the CTA: white, so the three read as one surface */
-.caution-tape-section.ap-tape--surface { background: var(--color-surface); }

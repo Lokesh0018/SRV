@@ -13,13 +13,17 @@ import {
   Trees,
 } from 'lucide-react';
 
+/** Each service photo ships at 640, 960 and 1440 px wide (16:9 WebP in public/media/services). */
 export function serviceImage(slug: string) {
   const base = `/media/services/${slug}`;
   return {
     src: `${base}-1440.webp`,
-    srcSet: `${base}-640.webp 640w, ${base}-1440.webp 1440w`,
+    srcSet: `${base}-640.webp 640w, ${base}-960.webp 960w, ${base}-1440.webp 1440w`,
   };
 }
+
+/** The smallest file, for images that are mostly hidden (sheets stacked out of view). */
+export const serviceImageSmall = (slug: string) => `/media/services/${slug}-640.webp`;
 
 export type Service = {
   id: string;

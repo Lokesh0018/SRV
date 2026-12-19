@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { prefetchRoute } from '../routes';
 import '../styles/Navbar.css';

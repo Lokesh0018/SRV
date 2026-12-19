@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import gsap from 'gsap';
+import { Link, useLocation } from 'react-router';
+import { gsap } from '../lib/scrollTrigger';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Maximize2 } from 'lucide-react';
-import { SERVICES, serviceImage } from '../data/services';
+import { SERVICES, serviceImage, serviceImageSmall } from '../data/services';
 import ParallaxIcons from '../components/ParallaxIcons';
 import ServiceDetailModal from '../components/ServiceDetailModal';
 import { ProjectCta } from '../components/cta';
@@ -12,6 +12,7 @@ import iconHelmet from '../assets/construction-helmet.webp';
 import iconCones from '../assets/construction-cones.webp';
 import iconGlasses from '../assets/construction-glasses.webp';
 import iconHammer from '../assets/construction-hammer.webp';
+import { prefersReducedMotion } from '../lib/motion';
 import '../styles/ServicesPage.css';
 
 const CONTACT_HREF = '/contact';
@@ -59,7 +60,7 @@ const Services: React.FC = () => {
         window.clearTimeout(scrollOpenTimerRef.current);
       }
 
-      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const prefersReduced = prefersReducedMotion();
       const cardEl = document.getElementById(target.slug);
       cardEl?.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'center' });
 
@@ -99,7 +100,7 @@ const Services: React.FC = () => {
         inspectService(idx);
       } else {
         selectIndex(idx);
-        const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const prefersReduced = prefersReducedMotion();
         document
           .getElementById(targetSlug)
           ?.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'center' });
@@ -133,7 +134,7 @@ const Services: React.FC = () => {
 
   useEffect(() => {
     if (isCyclingPaused) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (prefersReducedMotion()) return;
 
     const interval = window.setInterval(() => {
       setDeckState((s) => ({
@@ -297,65 +298,75 @@ const Services: React.FC = () => {
                               : undefined
                       }
                     >
-                      <div className="sp-sheet-media">
-                        <img
-                          src={img.src}
-                          srcSet={isFront ? img.srcSet : undefined}
-                          sizes="(max-width: 960px) 100vw, 44vw"
-                          alt={isFront ? sheet.title : ''}
-                          loading={Math.abs(delta) <= 2 ? 'eager' : 'lazy'}
-                          decoding="async"
-                          className="sp-sheet-img"
-                        />
-                        <div className="sp-sheet-scrim" aria-hidden="true" />
+                      {/* sheets three or more steps back are fully transparent and
+                          never animate into view, so they render as empty shells */}
+                      {Math.abs(delta) <= 2 && (
+                        <>
+                          <div className="sp-sheet-media">
+                            {/* the front sheet and its neighbours (one step away) get full
+                                resolution; sheets stacked further back only show a
+                                sliver, so they get the 640 px file, loaded lazily */}
+                            <img
+                              src={Math.abs(delta) <= 1 ? img.src : serviceImageSmall(sheet.slug)}
+                              srcSet={Math.abs(delta) <= 1 ? img.srcSet : undefined}
+                              sizes="(max-width: 960px) 100vw, 44vw"
+                              alt={isFront ? sheet.title : ''}
+                              loading={Math.abs(delta) <= 1 ? 'eager' : 'lazy'}
+                              fetchPriority={isFront ? 'high' : 'auto'}
+                              decoding="async"
+                              className="sp-sheet-img"
+                            />
+                            <div className="sp-sheet-scrim" aria-hidden="true" />
 
-                        <div className="sp-sheet-top">
-                          <span className="sp-sheet-stamp">DWG · {sheet.id}</span>
-                          {isFront && (
-                            <div className="sp-sheet-controls">
-                              <button
-                                type="button"
-                                className="sp-sheet-step"
-                                onClick={(e) => { e.stopPropagation(); step(-1); }}
-                                aria-label="Previous drawing sheet"
-                              >
-                                <ArrowLeft size={16} strokeWidth={2} aria-hidden="true" />
-                              </button>
-                              <button
-                                type="button"
-                                className="sp-sheet-step"
-                                onClick={(e) => { e.stopPropagation(); step(1); }}
-                                aria-label="Next drawing sheet"
-                              >
-                                <ArrowRight size={16} strokeWidth={2} aria-hidden="true" />
-                              </button>
-                              <button
-                                type="button"
-                                className="sp-sheet-step"
-                                onClick={(e) => { e.stopPropagation(); inspectService(idx); }}
-                                aria-label={`Inspect ${sheet.title} details`}
-                              >
-                                <Maximize2 size={15} strokeWidth={2} aria-hidden="true" />
-                              </button>
+                            <div className="sp-sheet-top">
+                              <span className="sp-sheet-stamp">DWG · {sheet.id}</span>
+                              {isFront && (
+                                <div className="sp-sheet-controls">
+                                  <button
+                                    type="button"
+                                    className="sp-sheet-step"
+                                    onClick={(e) => { e.stopPropagation(); step(-1); }}
+                                    aria-label="Previous drawing sheet"
+                                  >
+                                    <ArrowLeft size={16} strokeWidth={2} aria-hidden="true" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="sp-sheet-step"
+                                    onClick={(e) => { e.stopPropagation(); step(1); }}
+                                    aria-label="Next drawing sheet"
+                                  >
+                                    <ArrowRight size={16} strokeWidth={2} aria-hidden="true" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="sp-sheet-step"
+                                    onClick={(e) => { e.stopPropagation(); inspectService(idx); }}
+                                    aria-label={`Inspect ${sheet.title} details`}
+                                  >
+                                    <Maximize2 size={15} strokeWidth={2} aria-hidden="true" />
+                                  </button>
+                                </div>
+                              )}
                             </div>
-                          )}
-                        </div>
-                      </div>
+                          </div>
 
-                      {/* Architectural Paper Title Block */}
-                      <div className="sp-sheet-titleblock">
-                        <div className="sp-tb-cell sp-tb-icon" aria-hidden="true">
-                          <SheetIcon size={18} strokeWidth={1.85} />
-                        </div>
-                        <div className="sp-tb-cell sp-tb-main">
-                          <span className="sp-tb-kicker">DISCIPLINE SHEET · {sheet.scope[0]}</span>
-                          <span className="sp-tb-title">{sheet.title}</span>
-                        </div>
-                        <div className="sp-tb-cell sp-tb-meta">
-                          <span className="sp-tb-kicker">INDEX</span>
-                          <span className="sp-tb-num">{sheet.id} / {String(SERVICES.length).padStart(2, '0')}</span>
-                        </div>
-                      </div>
+                          {/* Architectural Paper Title Block */}
+                          <div className="sp-sheet-titleblock">
+                            <div className="sp-tb-cell sp-tb-icon" aria-hidden="true">
+                              <SheetIcon size={18} strokeWidth={1.85} />
+                            </div>
+                            <div className="sp-tb-cell sp-tb-main">
+                              <span className="sp-tb-kicker">DISCIPLINE SHEET · {sheet.scope[0]}</span>
+                              <span className="sp-tb-title">{sheet.title}</span>
+                            </div>
+                            <div className="sp-tb-cell sp-tb-meta">
+                              <span className="sp-tb-kicker">INDEX</span>
+                              <span className="sp-tb-num">{sheet.id} / {String(SERVICES.length).padStart(2, '0')}</span>
+                            </div>
+                          </div>
+                        </>
+                      )}
                     </article>
                   );
                 })}

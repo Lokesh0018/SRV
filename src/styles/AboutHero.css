@@ -51,9 +51,7 @@
   padding: 0.5rem 0.95rem 0.5rem 0.8rem;
   border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+  background: rgba(255, 255, 255, 0.12);
   font-family: var(--font-display);
   font-size: 0.75rem;
   font-weight: 600;
@@ -106,9 +104,7 @@
 
 .ah-btn-glass {
   border-color: rgba(255, 255, 255, 0.4);
-  background: rgba(255, 255, 255, 0.06);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+  background: rgba(255, 255, 255, 0.1);
   color: #fff;
 }
 .ah-btn-glass:hover { border-color: #fff; background: rgba(255, 255, 255, 0.16); }
@@ -122,9 +118,7 @@
   margin-top: clamp(2.5rem, 7vh, 4.5rem);
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 1rem;
-  background: rgba(20, 19, 18, 0.45);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
+  background: rgba(20, 19, 18, 0.68);
 }
 
 .ah-cred {
@@ -179,6 +173,7 @@
 .ah-avatar img {
   position: absolute;
   width: 512%;
+  height: auto;
   max-width: none;
   left: -214%;
   top: -243%;

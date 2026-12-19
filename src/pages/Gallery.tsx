@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Link } from 'react-router-dom';
-import gsap from 'gsap';
+import { Link } from 'react-router';
+import { gsap } from '../lib/scrollTrigger';
 import {
   ArrowDown,
   ArrowLeft,
@@ -14,13 +14,14 @@ import {
   Maximize2,
   X,
 } from 'lucide-react';
-import { GALLERY_CATEGORIES, GALLERY_ITEMS, type GalleryCategory } from '../data/gallery';
+import { GALLERY_CATEGORIES, GALLERY_ITEMS, plateThumb, type GalleryCategory } from '../data/gallery';
 import ParallaxIcons from '../components/ParallaxIcons';
 import iconTape from '../assets/construction-measuring-tape.webp';
 import iconHelmet from '../assets/construction-helmet.webp';
 import iconCones from '../assets/construction-cones.webp';
 import iconGlasses from '../assets/construction-glasses.webp';
 import { ProjectCta } from '../components/cta';
+import { prefersReducedMotion } from '../lib/motion';
 import '../styles/GalleryPage.css';
 
 function comparison(id: string, tab: string, discipline: string, specs: string[],
@@ -30,6 +31,7 @@ function comparison(id: string, tab: string, discipline: string, specs: string[]
     return {
       id: `${id}-${phase.toLowerCase()}`,
       image: `/media/compare/${id}-${phase.toLowerCase()}.webp`,
+      srcSet: `/media/compare/${id}-${phase.toLowerCase()}-960.webp 960w, /media/compare/${id}-${phase.toLowerCase()}.webp 1440w`,
       title, alt, phase, discipline, specs,
       caption: alt,
       location: 'AI visualization',
@@ -37,6 +39,9 @@ function comparison(id: string, tab: string, discipline: string, specs: string[]
   });
   return { id, tab, plates };
 }
+
+/* the compare stage is full width below 980 px, about half the page above */
+const COMPARE_SIZES = '(min-width: 980px) 52vw, 100vw';
 
 const COMPARE_PAIRS = [
   comparison('villa', 'Blueprint → Villa', 'Architecture', ['Facade', 'Balcony', 'Sun shading'],
@@ -49,6 +54,25 @@ const COMPARE_PAIRS = [
     ['Living room sketch', 'A perspective sketch places seating and cabinetry around the central window.'],
     ['Finished interior', 'Cove lighting illuminates the ivory sofa and timber feature wall.']),
 ];
+
+/*
+ * Only the visible pair is in the page. The next pair is fetched once the
+ * current one has loaded (the tabs advance on their own), or as soon as
+ * a tab is hovered or focused, so switching never shows an empty stage.
+ */
+const prefetchedPairs = new Set<string>();
+function prefetchPair(idx: number) {
+  const pair = COMPARE_PAIRS[idx % COMPARE_PAIRS.length];
+  if (prefetchedPairs.has(pair.id)) return;
+  prefetchedPairs.add(pair.id);
+  for (const plate of pair.plates) {
+    const img = new Image();
+    img.decoding = 'async';
+    img.sizes = COMPARE_SIZES;
+    img.srcset = plate.srcSet;
+    img.src = plate.image;
+  }
+}
 
 type LightboxDir = 'open' | 'next' | 'prev';
 
@@ -154,7 +178,7 @@ const Gallery: React.FC = () => {
 
   useEffect(() => {
     if (!heroInView || isDragging || isKeyHold || isLightboxOpen) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (prefersReducedMotion()) return;
 
     const amp = 22;
     let rafId = 0;
@@ -180,7 +204,7 @@ const Gallery: React.FC = () => {
 
   useEffect(() => {
     if (isTabSwitchPaused) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (prefersReducedMotion()) return;
 
     tabStartedAtRef.current = performance.now();
     const remaining = Math.max(120, 5200 - tabElapsedRef.current);
@@ -431,17 +455,27 @@ const Gallery: React.FC = () => {
                   <img
                     key={`before-${beforePlate.id}`}
                     src={beforePlate.image}
+                    srcSet={beforePlate.srcSet}
+                    sizes={COMPARE_SIZES}
                     alt={beforePlate.alt}
+                    width={1440}
+                    height={810}
                     className="gp-compare-img gp-compare-img--before"
                     draggable={false}
                     decoding="async"
+                    fetchPriority={pairIdx === 0 ? 'high' : 'auto'}
+                    onLoad={() => prefetchPair(pairIdx + 1)}
                   />
 
                   {/* Clipped Top Layer: Built Site Execution (Right Side) */}
                   <img
                     key={`after-${afterPlate.id}`}
                     src={afterPlate.image}
+                    srcSet={afterPlate.srcSet}
+                    sizes={COMPARE_SIZES}
                     alt={afterPlate.alt}
+                    width={1440}
+                    height={810}
                     className="gp-compare-img gp-compare-img--after"
                     style={{ clipPath: `inset(0 0 0 ${wipePct}%)` }}
                     draggable={false}
@@ -533,6 +567,8 @@ const Gallery: React.FC = () => {
                       role="tab"
                       aria-selected={isActive}
                       className={`gp-compare-tab${isActive ? ' is-active' : ''}`}
+                      onPointerEnter={() => prefetchPair(idx)}
+                      onFocus={() => prefetchPair(idx)}
                       onClick={() => {
                         tabElapsedRef.current = 0;
                         setPairIdx(idx);
@@ -620,7 +656,8 @@ const Gallery: React.FC = () => {
                 >
                   <div className={`gp-card-media${item.fit === 'contain' ? ' is-contain' : ''}`}>
                     <img
-                      src={item.image}
+                      {...plateThumb(item.image)}
+                      sizes="(min-width: 1024px) 58vw, (min-width: 768px) 50vw, 100vw"
                       alt={item.alt}
                       loading={item.id === '01' || item.id === '02' ? 'eager' : 'lazy'}
                       decoding="async"
@@ -689,14 +726,14 @@ const Gallery: React.FC = () => {
                     className={`gp-lb-photo gp-lb-photo--out is-${lightboxDir}${'fit' in prevSelectedItem && prevSelectedItem.fit === 'contain' ? ' is-contain' : ''}`}
                     aria-hidden="true"
                   >
-                    <img src={prevSelectedItem.image} alt="" />
+                    <img src={prevSelectedItem.image} alt="" decoding="async" />
                   </div>
                 )}
                 <div
                   key={`lb-in-${selectedItem.id}`}
                   className={`gp-lb-photo gp-lb-photo--in is-${lightboxDir}${'fit' in selectedItem && selectedItem.fit === 'contain' ? ' is-contain' : ''}`}
                 >
-                  <img src={selectedItem.image} alt={selectedItem.alt} />
+                  <img src={selectedItem.image} alt={selectedItem.alt} decoding="async" />
                 </div>
                 <span key={`lb-cnt-${selectedItem.id}`} className="gp-lightbox-counter">
                   PLATE {selectedItem.id} · {selectedIndex + 1} / {lightboxItems.length}

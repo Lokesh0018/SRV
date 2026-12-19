@@ -341,19 +341,25 @@
   color: rgba(255, 255, 255, 0.86);
 }
 .cp-status-dot {
+  position: relative;
   width: 8px;
   height: 8px;
   border-radius: 50%;
   background: #f0a31a;
 }
-.cp-status.is-open .cp-status-dot {
-  background: #34d17a;
-  box-shadow: 0 0 0 0 rgba(52, 209, 122, 0.55);
+.cp-status.is-open .cp-status-dot { background: #34d17a; }
+/* pulse ring: transform + opacity only, so it runs on the GPU */
+.cp-status.is-open .cp-status-dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: inherit;
   animation: cp-pulse 2s ease-out infinite;
 }
 @keyframes cp-pulse {
-  70% { box-shadow: 0 0 0 8px rgba(52, 209, 122, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(52, 209, 122, 0); }
+  0% { transform: scale(1); opacity: 0.55; }
+  70%, 100% { transform: scale(3); opacity: 0; }
 }
 .cp-status--light {
   border-color: var(--cp-line);
@@ -815,11 +821,6 @@
   gap: 0.9rem 1.25rem;
   padding-top: 1.75rem;
   border-top: 1px dashed var(--cp-line);
-}
-.cp-submit-note {
-  margin: 0;
-  font-size: 0.9375rem;
-  color: #6b6863;
 }
 
 /* sent state */

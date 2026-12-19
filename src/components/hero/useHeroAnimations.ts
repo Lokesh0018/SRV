@@ -1,8 +1,5 @@
 import { useLayoutEffect, type RefObject } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-
-gsap.registerPlugin(ScrollTrigger);
+import { gsap, ScrollTrigger, requestRefresh } from '../../lib/scrollTrigger';
 
 /**
  * Two-beat scroll: the first scroll clears the copy, after that the footage
@@ -89,10 +86,11 @@ export function useHeroAnimations(root: RefObject<HTMLElement | null>, revealed:
       );
 
       // This hook mounts hero pins only after `revealed` flips true, which is
-      // after downstream sections register their ScrollTriggers. Sort & refresh
-      // so pin-spacer offsets are included in every downstream trigger.
+      // after downstream sections register their ScrollTriggers. Sort, then
+      // ask for the shared refresh so pin-spacer offsets reach every
+      // downstream trigger (merged with any other pending refresh).
       ScrollTrigger.sort();
-      ScrollTrigger.refresh();
+      requestRefresh(0);
     }, el);
 
     return () => ctx.revert();

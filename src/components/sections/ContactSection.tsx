@@ -1,13 +1,12 @@
 import React, { useLayoutEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useOffscreenPause } from '../../hooks/useOffscreenPause';
+import { Link } from 'react-router';
+import { gsap } from '../../lib/scrollTrigger';
+import { playOnEnter } from '../../lib/reveal';
 import { ArrowUpRight } from 'lucide-react';
 import { CONTACT, MAPS_DIRECTIONS_URL } from '../../data/contact';
 import { useOfficeStatus } from '../../hooks/useOfficeStatus';
 import '../../styles/ContactSection.css';
-
-gsap.registerPlugin(ScrollTrigger);
 
 /*
  * Home "Have a project in mind?" section, editorial layout:
@@ -16,6 +15,7 @@ gsap.registerPlugin(ScrollTrigger);
  */
 const ContactSection: React.FC = () => {
   const root = useRef<HTMLElement>(null);
+  useOffscreenPause(root);
   const status = useOfficeStatus();
 
   useLayoutEffect(() => {
@@ -24,10 +24,8 @@ const ContactSection: React.FC = () => {
 
     const ctx = gsap.context(() => {
       gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
-        const tl = gsap.timeline({
-          scrollTrigger: { trigger: el, start: 'top 75%', once: true },
-          defaults: { ease: 'power3.out' },
-        });
+        const tl = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' } });
+        const stopReveal = playOnEnter(el, tl, 75);
 
         tl.from('.contact-bg', { opacity: 0, duration: 0.9, ease: 'power2.out', clearProps: 'opacity' }, 0)
           .from('.contact-eyebrow', { opacity: 0, y: 14, duration: 0.5, clearProps: 'transform,opacity' }, 0.05)
@@ -36,6 +34,7 @@ const ContactSection: React.FC = () => {
           .from('.contact-aside > *', { opacity: 0, y: 18, duration: 0.6, stagger: 0.08, clearProps: 'transform,opacity' }, 0.35)
           .from('.contact-rule', { scaleX: 0, duration: 1.1, ease: 'expo.inOut', clearProps: 'transform' }, 0.45)
           .from('.contact-col', { opacity: 0, y: 22, duration: 0.6, stagger: 0.08, clearProps: 'transform,opacity' }, 0.6);
+        return stopReveal;
       });
     }, el);
 

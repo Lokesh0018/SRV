@@ -19,6 +19,19 @@ export type GalleryItem = {
   fit?: 'cover' | 'contain';
 };
 
+/**
+ * Every plate ships at 480 and 960 px wide next to the full file
+ * (plate-01-480.webp, plate-01-960.webp, plate-01.webp). The grid never
+ * needs more than 960 px; only the lightbox loads the full file.
+ */
+export function plateThumb(image: string) {
+  const base = image.replace(/\.webp$/, '');
+  return {
+    src: `${base}-960.webp`,
+    srcSet: `${base}-480.webp 480w, ${base}-960.webp 960w`,
+  };
+}
+
 export const GALLERY_CATEGORIES: GalleryCategory[] = [
   'All',
   'Villas & Residences',

@@ -15,7 +15,6 @@ export const CONTACT = {
     '13-460, Parvathinagar, Sector-2',
     'Arilova, Visakhapatnam, Andhra Pradesh',
   ],
-  addressQuery: '13-460, Parvathinagar, Sector-2, Arilova, Visakhapatnam, Andhra Pradesh',
   hours: [
     { days: 'Monday – Saturday', time: '9:00 AM – 6:00 PM' },
     { days: 'Sunday', time: 'Closed' },

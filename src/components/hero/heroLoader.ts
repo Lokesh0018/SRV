@@ -1,7 +1,8 @@
-import gsap from 'gsap';
+import { gsap } from '../../lib/scrollTrigger';
 import { CHAPTERS } from './heroData';
+import { prefersReducedMotion } from '../../lib/motion';
 
-const MIN_SHOW = 600; // ms — never flash the loader on a warm cache
+const MIN_SHOW = 300; // ms — never flash the loader on a warm cache
 const MAX_WAIT = 2000; // ms — on a slow line, reveal anyway rather than hold the page
 
 /**
@@ -23,7 +24,7 @@ export function revealHero(video: HTMLVideoElement | null, onReveal: () => void)
   el.dataset.live = '';
   const stage = el.querySelector<HTMLElement>('.ldr-stage');
   const pct = el.querySelector<HTMLElement>('.ldr-pct');
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduced = prefersReducedMotion();
   const started = performance.now();
 
   let fontsDone = false;

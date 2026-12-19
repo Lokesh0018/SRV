@@ -1,6 +1,8 @@
 import React, { useLayoutEffect, useRef } from 'react';
+import { useOffscreenPause } from '../../hooks/useOffscreenPause';
 import { Check, Handshake, Lightbulb, Trophy } from 'lucide-react';
 import { gsap } from '../../lib/scrollTrigger';
+import { playOnEnter } from '../../lib/reveal';
 import { serviceImage } from '../../data/services';
 import '../../styles/AboutWhy.css';
 
@@ -21,40 +23,43 @@ const SEAL_TEXT = 'SRV ASSOCIATES • ENGINEERED WITH PRECISION • ';
 
 const AboutWhy: React.FC = () => {
   const root = useRef<HTMLElement>(null);
+  useOffscreenPause(root);
 
   useLayoutEffect(() => {
     const el = root.current;
     if (!el) return;
     const ctx = gsap.context(() => {
       gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
-        gsap.from('.aw-reveal', {
+        const stops: Array<() => void> = [];
+        stops.push(playOnEnter(el.querySelector('.aw-head'), gsap.from('.aw-reveal', {
           y: 28,
           opacity: 0,
           duration: 0.9,
           ease: 'power3.out',
           stagger: 0.08,
-          scrollTrigger: { trigger: '.aw-head', start: 'top 85%', once: true },
-        });
-        gsap.from('.aw-photo', {
+          paused: true,
+        }), 85));
+        stops.push(playOnEnter(el.querySelector('.aw-body'), gsap.from('.aw-photo', {
           clipPath: 'inset(18% 10% 18% 10% round 1.25rem)',
           duration: 1.4,
           ease: 'power3.inOut',
-          scrollTrigger: { trigger: '.aw-body', start: 'top 80%', once: true },
-        });
-        gsap.from('.aw-photo img', {
+          paused: true,
+        }), 80));
+        stops.push(playOnEnter(el.querySelector('.aw-body'), gsap.from('.aw-photo img', {
           scale: 1.3,
           duration: 1.8,
           ease: 'power3.out',
-          scrollTrigger: { trigger: '.aw-body', start: 'top 80%', once: true },
-        });
-        gsap.from('.aw-pillar, .aw-reasons', {
+          paused: true,
+        }), 80));
+        stops.push(playOnEnter(el.querySelector('.aw-pillars'), gsap.from('.aw-pillar, .aw-reasons', {
           y: 36,
           opacity: 0,
           duration: 0.9,
           ease: 'power3.out',
           stagger: 0.12,
-          scrollTrigger: { trigger: '.aw-pillars', start: 'top 82%', once: true },
-        });
+          paused: true,
+        }), 82));
+        return () => stops.forEach((stop) => stop());
       });
     }, el);
     return () => ctx.revert();

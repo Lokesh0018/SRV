@@ -1,11 +1,10 @@
 /* =====================================================================
    SRV hero — "From ground to sky"
-   Full-bleed construction time-lapse (src/assets/hero-{960,1920}.webm,
-   hero-1280.mp4) with the headline copy over it.
+   Full-bleed construction time-lapse (src/assets/hero-{1280,1920}.webm)
+   with the headline copy over it.
    ===================================================================== */
 
 .srv-hero {
-  --srv-orange: var(--color-accent, #EA580C);
   --srv-charcoal: #1E2124;
   --font-tech: var(--font-mono, 'Geist Mono Variable', monospace);
   position: relative;
@@ -43,8 +42,9 @@
   object-fit: cover;
   /* the building rises right of centre; keep it in frame on narrow screens */
   object-position: 62% 50%;
-  /* premium cinematic construction grade: realistic contrast, controlled highlights, natural warmth */
-  filter: saturate(1.05) contrast(1.08) brightness(0.95) sepia(0.04);
+  /* The cinematic grade (saturate 1.05, contrast 1.08, brightness 0.95,
+     sepia 0.04) is baked into the video and posters, exactly as this filter
+     rendered it, so no per-frame CSS filter is needed. */
   pointer-events: none;
 }
 
@@ -173,8 +173,6 @@
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
 }
 
-/* the copy sits flush with the bottom of its column */
-.srv-content { padding-bottom: 0; }
 
 /* ---------------------------------------------------------------------
    Tablet landscape: a wider text-safe area

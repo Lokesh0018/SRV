@@ -1,5 +1,5 @@
 import React, { useLayoutEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -11,6 +11,7 @@ import {
   Sofa,
 } from 'lucide-react';
 import { gsap } from '../../lib/scrollTrigger';
+import { playOnEnter } from '../../lib/reveal';
 import { SERVICES as ALL_SERVICES, serviceImage } from '../../data/services';
 import AboutScrollObjects, { type ScrollObject } from './AboutScrollObjects';
 import imgGlasses from '../../assets/construction-glasses.webp';
@@ -51,29 +52,31 @@ const AboutServices: React.FC = () => {
     if (!el) return;
     const ctx = gsap.context(() => {
       gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
-        gsap.from('.as-reveal', {
+        const stops: Array<() => void> = [];
+        stops.push(playOnEnter(el.querySelector('.as-head'), gsap.from('.as-reveal', {
           y: 28,
           opacity: 0,
           duration: 0.9,
           ease: 'power3.out',
           stagger: 0.08,
-          scrollTrigger: { trigger: '.as-head', start: 'top 85%', once: true },
-        });
-        gsap.from('.as-tile', {
+          paused: true,
+        }), 85));
+        stops.push(playOnEnter(el.querySelector('.as-bento'), gsap.from('.as-tile', {
           y: 48,
           opacity: 0,
           duration: 1,
           ease: 'power3.out',
           stagger: 0.09,
-          scrollTrigger: { trigger: '.as-bento', start: 'top 82%', once: true },
-        });
-        gsap.from('.as-tile img', {
+          paused: true,
+        }), 82));
+        stops.push(playOnEnter(el.querySelector('.as-bento'), gsap.from('.as-tile img', {
           scale: 1.25,
           duration: 1.6,
           ease: 'power3.out',
           stagger: 0.09,
-          scrollTrigger: { trigger: '.as-bento', start: 'top 82%', once: true },
-        });
+          paused: true,
+        }), 82));
+        return () => stops.forEach((stop) => stop());
       });
     }, el);
     return () => ctx.revert();

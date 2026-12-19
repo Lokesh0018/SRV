@@ -1,9 +1,6 @@
 import React, { useLayoutEffect, useRef } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { gsap } from '../lib/scrollTrigger';
 import '../styles/ParallaxIcons.css';
-
-gsap.registerPlugin(ScrollTrigger);
 
 interface ParallaxIconsProps {
   icons: { src: string; className: string }[];
