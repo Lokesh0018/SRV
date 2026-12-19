@@ -6,7 +6,7 @@ import MeasuringTapeDivider from '../components/sections/MeasuringTapeDivider';
 import CautionTapeSection from '../components/sections/CautionTapeSection';
 import AboutServices from '../components/about/AboutServices';
 import AboutWhy from '../components/about/AboutWhy';
-import AboutCta from '../components/about/AboutCta';
+import { ProjectCta } from '../components/cta';
 
 const About: React.FC = () => {
   const root = useRef<HTMLElement>(null);
@@ -42,7 +42,7 @@ const About: React.FC = () => {
       <CautionTapeSection className="ap-tape--surface" />
 
       {/* ---------- closing CTA ---------- */}
-      <AboutCta />
+      <ProjectCta />
     </main>
   );
 };

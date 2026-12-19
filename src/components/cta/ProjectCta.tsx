@@ -3,10 +3,10 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Clock, Mail, Phone } from 'lucide-react';
 import { gsap } from '../../lib/scrollTrigger';
 import { CONTACT } from '../../data/contact';
-import AboutScrollObjects, { type ScrollObject } from './AboutScrollObjects';
+import AboutScrollObjects, { type ScrollObject } from '../about/AboutScrollObjects';
 import imgCones from '../../assets/construction-cones.webp';
 import imgHelmet from '../../assets/construction-helmet.webp';
-import '../../styles/AboutCta.css';
+import './ProjectCta.css';
 
 const CONTACT_HREF = '/contact';
 const SERVICES_HREF = '/services';
@@ -38,7 +38,23 @@ const FLOORS = [0, 1, 2, 3];
 const TOP_FLOOR = FLOORS.length - 1;
 const floorTop = (f: number) => GROUND - (f + 1) * FLOOR_H;
 
-const AboutCta: React.FC = () => {
+/*
+ * Shared closing CTA (tower crane banner) used on About, Services and Gallery.
+ * Prefix: ac-
+ */
+export type ProjectCtaProps = {
+  /** Secondary button. Defaults to the services page; the services page itself passes another target. */
+  secondaryHref?: string;
+  secondaryLabel?: string;
+  /** Section ground: match the background of the section above so there is no seam. */
+  background?: 'surface' | 'canvas';
+};
+
+const ProjectCta: React.FC<ProjectCtaProps> = ({
+  secondaryHref = SERVICES_HREF,
+  secondaryLabel = 'View all services',
+  background = 'surface',
+}) => {
   const root = useRef<HTMLElement>(null);
   // trolley travel loop + "hold" flag, so hovering/focusing the sign can park the crane
   const travel = useRef<gsap.core.Timeline | null>(null);
@@ -165,7 +181,7 @@ const AboutCta: React.FC = () => {
   };
 
   return (
-    <section ref={root} className="ac" aria-labelledby="ac-title">
+    <section ref={root} className={`ac ac--${background}`} aria-labelledby="ac-title">
       <AboutScrollObjects items={OBJECTS} />
       <div className="ac-wrap">
         <div className="ac-card">
@@ -192,8 +208,8 @@ const AboutCta: React.FC = () => {
                 Get free consultation
                 <span className="ac-btn-arrow" aria-hidden="true"><ArrowRight size={16} strokeWidth={2.5} /></span>
               </Link>
-              <Link to={SERVICES_HREF} className="ac-btn ac-btn--ghost">
-                View all services
+              <Link to={secondaryHref} className="ac-btn ac-btn--ghost">
+                {secondaryLabel}
               </Link>
             </div>
           </div>
@@ -366,4 +382,4 @@ const AboutCta: React.FC = () => {
   );
 };
 
-export default AboutCta;
+export default ProjectCta;

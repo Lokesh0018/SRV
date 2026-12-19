@@ -5,6 +5,7 @@ import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Maximize2 } from 'lucid
 import { SERVICES, serviceImage } from '../data/services';
 import ParallaxIcons from '../components/ParallaxIcons';
 import ServiceDetailModal from '../components/ServiceDetailModal';
+import { ProjectCta } from '../components/cta';
 import { useServiceModal } from '../hooks/useServiceModal';
 import iconTape from '../assets/construction-measuring-tape.webp';
 import iconHelmet from '../assets/construction-helmet.webp';
@@ -22,7 +23,6 @@ const Services: React.FC = () => {
   const root = useRef<HTMLElement>(null);
   const heroRef = useRef<HTMLElement>(null);
   const listRef = useRef<HTMLElement>(null);
-  const ctaRef = useRef<HTMLElement>(null);
   const scrollOpenTimerRef = useRef<number | null>(null);
   const handledLocationKeyRef = useRef<string | null>(null);
   const [{ index: activeIndex, prev: prevIndex }, setDeckState] = useState<{
@@ -498,27 +498,8 @@ const Services: React.FC = () => {
         </div>
       </section>
 
-      {/* ---------- CTA ---------- */}
-      <section ref={ctaRef} className="sp-cta" aria-labelledby="sp-cta-title">
-        <ParallaxIcons
-          containerRef={ctaRef}
-          icons={[
-            { src: iconHelmet, className: 'px-icon-cta-1' },
-            { src: iconTape, className: 'px-icon-cta-2' },
-          ]}
-        />
-        <div className="sp-container">
-          <div className="sp-cta-card">
-            <div>
-              <h2 id="sp-cta-title" className="sp-cta-title">Ready to Start Your Next Project?</h2>
-              <p className="sp-cta-text">Let's transform your vision into reality with expert engineering and design solutions</p>
-            </div>
-            <Link to={CONTACT_HREF} className="sp-btn">
-              Get Free Consultation <ArrowUpRight size={18} strokeWidth={2.25} aria-hidden="true" />
-            </Link>
-          </div>
-        </div>
-      </section>
+      {/* ---------- CTA: shared crane banner ---------- */}
+      <ProjectCta background="canvas" secondaryHref="/gallery" secondaryLabel="See our projects" />
 
       <ServiceDetailModal
         modalIndex={modalIndex}

@@ -15,9 +15,12 @@
   position: relative;
   padding-block: clamp(3rem, 8vh, 5rem);
   overflow: hidden;
-  /* same white surface as "03 What we do" above, so the banner sits on one continuous ground */
   background: var(--color-surface);
 }
+
+/* ground options (prop `background`): match the section above the banner */
+.ac--surface { background: var(--color-surface); }
+.ac--canvas { background: var(--color-canvas); }
 /* wider than the page container: the banner reads as a full site hoarding */
 .ac-wrap {
   width: 100%;

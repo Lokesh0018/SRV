@@ -1057,44 +1057,6 @@
 
 /* Modal styles live in src/styles/ServiceDetailModal.css */
 
-/* ---------- CTA ---------- */
-
-.sp-cta {
-  padding-bottom: clamp(4rem, 10vh, 6rem);
-}
-
-.sp-cta-card {
-  display: grid;
-  gap: 1.75rem;
-  padding: clamp(2rem, 5vw, 3.25rem);
-  border-radius: 1.5rem;
-  background: var(--color-ink-strong);
-  color: #fff;
-}
-
-@media (min-width: 900px) {
-  .sp-cta-card {
-    grid-template-columns: 1fr auto;
-    align-items: center;
-  }
-}
-
-.sp-cta-title {
-  font-family: var(--font-display);
-  font-size: clamp(1.875rem, 3.4vw, 2.75rem);
-  font-weight: 600;
-  line-height: 1.08;
-  letter-spacing: -0.03em;
-}
-
-.sp-cta-text {
-  margin-top: 0.75rem;
-  max-width: 34rem;
-  font-size: 1.0625rem;
-  line-height: 1.6;
-  color: rgba(255, 255, 255, 0.72);
-}
-
 .sp-btn {
   display: inline-flex;
   align-items: center;
@@ -1186,10 +1148,4 @@
   .services-page * {
     transition: none !important;
   }
-}
-
-.sp-cta {
-  position: relative;
-  overflow: hidden;
-  padding-block: clamp(4rem, 10vh, 6rem);
 }

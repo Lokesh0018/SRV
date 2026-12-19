@@ -20,6 +20,7 @@ import iconTape from '../assets/construction-measuring-tape.webp';
 import iconHelmet from '../assets/construction-helmet.webp';
 import iconCones from '../assets/construction-cones.webp';
 import iconGlasses from '../assets/construction-glasses.webp';
+import { ProjectCta } from '../components/cta';
 import '../styles/GalleryPage.css';
 
 function comparison(id: string, tab: string, discipline: string, specs: string[],
@@ -665,32 +666,8 @@ const Gallery: React.FC = () => {
         </div>
       </section>
 
-      {/* ---------- Architectural Dark CTA Band ---------- */}
-      <section className="gp-cta-band" aria-labelledby="gp-cta-title">
-        <div className="gp-container">
-          <div className="gp-cta-card">
-            <div className="gp-cta-copy">
-              <p className="gp-cta-eyebrow">Commission a project</p>
-              <h2 id="gp-cta-title" className="gp-cta-title">
-                Ready to shape your <em>next site?</em>
-              </h2>
-              <p className="gp-cta-text">
-                Share your plot dimensions, drawings, or scope with our engineering and design
-                team in Visakhapatnam.
-              </p>
-            </div>
-            <div className="gp-cta-actions">
-              <Link to="/contact" className="gp-cta-btn">
-                Start a project
-                <ArrowUpRight size={18} strokeWidth={2.25} aria-hidden="true" />
-              </Link>
-              <Link to="/services" className="gp-cta-ghost">
-                Explore services
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* ---------- CTA: shared crane banner ---------- */}
+      <ProjectCta background="canvas" />
 
       {/* ---------- Directional Fixed-Size Lightbox Modal ---------- */}
       {selectedItem &&

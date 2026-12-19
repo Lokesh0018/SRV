@@ -964,125 +964,6 @@
   transform: translateX(4px);
 }
 
-/* ---------- Dark Architectural CTA Band ------------------------------- */
-
-.gp-cta-band {
-  padding-bottom: clamp(4.5rem, 10vh, 7rem);
-}
-
-.gp-cta-card {
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 2rem;
-  padding: clamp(2.25rem, 5vw, 3.5rem);
-  border-radius: 1.5rem;
-  background: var(--color-ink-strong);
-  color: #ffffff;
-  background-image:
-    radial-gradient(circle at 88% 18%, rgba(243, 106, 22, 0.22) 0%, transparent 48%),
-    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  background-size: 100% 100%, 44px 44px, 44px 44px;
-  box-shadow: 0 28px 64px -32px rgba(17, 17, 17, 0.55);
-}
-
-.gp-cta-copy {
-  max-width: 36rem;
-}
-
-.gp-cta-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin-bottom: 0.875rem;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--color-accent);
-}
-
-.gp-cta-eyebrow::before {
-  content: '';
-  width: 1.5rem;
-  height: 2px;
-  background: var(--color-accent);
-}
-
-.gp-cta-title {
-  font-family: var(--font-display);
-  font-size: clamp(1.85rem, 3.5vw, 2.75rem);
-  font-weight: 600;
-  line-height: 1.08;
-  letter-spacing: -0.03em;
-  color: #ffffff;
-  margin-bottom: 0.75rem;
-}
-
-.gp-cta-title em {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 400;
-  color: var(--color-accent);
-}
-
-.gp-cta-text {
-  font-size: 1.02rem;
-  line-height: 1.62;
-  color: rgba(255, 255, 255, 0.74);
-}
-
-.gp-cta-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.875rem;
-}
-
-.gp-cta-btn,
-.gp-cta-ghost {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  min-height: 50px;
-  padding: 0.8rem 1.55rem;
-  border-radius: 999px;
-  font-family: var(--font-display);
-  font-size: 0.8125rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s var(--ease-quiet);
-}
-
-.gp-cta-btn {
-  background: var(--color-accent);
-  color: var(--color-ink-strong);
-}
-
-.gp-cta-btn:hover {
-  background: #ff7d2e;
-  transform: translateY(-1px);
-}
-
-.gp-cta-ghost {
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  color: #ffffff;
-}
-
-.gp-cta-ghost:hover {
-  border-color: #ffffff;
-  background: rgba(255, 255, 255, 0.14);
-}
-
 /* ---------- Directional Fixed-Size Lightbox Modal --------------------- */
 
 .gp-lightbox {
@@ -1479,18 +1360,11 @@
 .gp-compare-tab:focus-visible,
 .gp-filter-btn:focus-visible,
 .gp-card-trigger:focus-visible,
-.gp-cta-btn:focus-visible,
-.gp-cta-ghost:focus-visible,
 .gp-lightbox-close:focus-visible,
 .gp-lightbox-step:focus-visible,
 .gp-lightbox-cta:focus-visible {
   outline: 2px solid #c4500c;
   outline-offset: 3px;
-}
-
-.gp-cta-btn:focus-visible,
-.gp-cta-ghost:focus-visible {
-  outline-color: #ffffff;
 }
 
 @media (max-width: 640px) {
