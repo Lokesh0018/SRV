@@ -105,11 +105,8 @@ const ContactSection: React.FC = () => {
           <div className="contact-row">
             <span className="contact-icon" aria-hidden="true"><MapPin size={20} strokeWidth={1.75} /></span>
             <div className="contact-body">
-              <h3 className="contact-label">Office &amp; Arilova Studio</h3>
-              <address className="contact-value">
-                <strong>Office:</strong> {CONTACT.officeLines.join(', ')}<br />
-                <strong>Arilova:</strong> {CONTACT.addressLines.join(', ')}
-              </address>
+              <h3 className="contact-label">Office · Arilova</h3>
+              <address className="contact-value">{CONTACT.addressLines.join(', ')}</address>
               <a href={MAPS_DIRECTIONS_URL} target="_blank" rel="noopener noreferrer" className="contact-inline-link">
                 Get directions <ArrowUpRight size={14} strokeWidth={2.25} aria-hidden="true" />
               </a>

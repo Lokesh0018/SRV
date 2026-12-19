@@ -8,12 +8,9 @@ export const CONTACT = {
   email: 'hr.srvassociates@gmail.com',
   phoneDisplay: '+91 95736 60701',
   phoneHref: 'tel:+919573660701',
-  /** Primary office address */
-  officeLines: [
-    '50-53-3, Seethammadhara North Extension',
-    'Visakhapatnam, Andhra Pradesh',
-  ],
-  /** Arilova address (Google Maps pin location) */
+  /** WhatsApp chat with the same number (wa.me takes the number without + or spaces). Used by the contact form. */
+  whatsappHref: 'https://wa.me/919573660701',
+  /** The office (the only one), in Arilova. Also the Google Maps pin location. */
   addressLines: [
     '13-460, Parvathinagar, Sector-2',
     'Arilova, Visakhapatnam, Andhra Pradesh',
@@ -23,6 +20,8 @@ export const CONTACT = {
     { days: 'Monday – Saturday', time: '9:00 AM – 6:00 PM' },
     { days: 'Sunday', time: 'Closed' },
   ],
+  /** Same hours, machine-readable, for the contact page's open/closed status. Days: 0 = Sunday. Minutes from midnight, IST. */
+  schedule: { days: [1, 2, 3, 4, 5, 6], open: 9 * 60, close: 18 * 60, timeZone: 'Asia/Kolkata' },
 };
 
 export const MAPS_DIRECTIONS_URL =
