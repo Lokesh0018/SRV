@@ -24,8 +24,9 @@ const Footer: React.FC = () => {
       return;
     }
     const io = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
+      (entries) => {
+        // one element observed: the last entry is its latest state
+        if (!entries[entries.length - 1].isIntersecting) return;
         setDividerDrawn(true);
         io.disconnect();
       },
@@ -41,8 +42,8 @@ const Footer: React.FC = () => {
       setShowScene(true);
       return;
     }
-    const io = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
+    const io = new IntersectionObserver((entries) => {
+      if (!entries[entries.length - 1].isIntersecting) return;
       setShowScene(true);
       io.disconnect();
     }, { rootMargin: '800px 0px' });

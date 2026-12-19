@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   ArrowDown,
@@ -20,6 +20,7 @@ import ParallaxIcons from '../components/ParallaxIcons';
 import iconGlasses from '../assets/construction-glasses.webp';
 import iconHammer from '../assets/construction-hammer.webp';
 import iconMegaphone from '../assets/construction-megaphone.webp';
+import { useOfficeStatus } from '../hooks/useOfficeStatus';
 import '../styles/ContactPage.css';
 
 /*
@@ -46,7 +47,6 @@ const OTHER = 'Other / not sure yet';
 const TIMELINES = ['As soon as possible', 'Within 3 months', '3 – 6 months', 'Just exploring'];
 
 const DAY_LETTERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
-const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const LAT_LNG = '17.7664° N · 83.3150° E';
 
 const NEXT_STEPS = [
@@ -55,51 +55,6 @@ const NEXT_STEPS = [
   { title: 'Free consultation', text: 'Meet at our office or on your site to walk through options and approvals.' },
   { title: 'Proposal & drawings', text: 'A clear scope, fee and timeline before any work begins.' },
 ];
-
-/* ---------- office hours (IST) ---------- */
-
-type OfficeStatus = { open: boolean; day: number; label: string };
-
-function minutesLabel(m: number) {
-  const h = Math.floor(m / 60);
-  const min = m % 60;
-  const suffix = h >= 12 ? 'PM' : 'AM';
-  return `${((h + 11) % 12) + 1}:${String(min).padStart(2, '0')} ${suffix}`;
-}
-
-function officeStatus(now: Date): OfficeStatus {
-  const { days, open, close, timeZone } = CONTACT.schedule;
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone,
-    weekday: 'short',
-    hour: 'numeric',
-    minute: 'numeric',
-    hourCycle: 'h23',
-  }).formatToParts(now);
-  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? '';
-  const day = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(get('weekday'));
-  const mins = Number(get('hour')) * 60 + Number(get('minute'));
-
-  if (days.includes(day) && mins >= open && mins < close) {
-    return { open: true, day, label: `Open now · until ${minutesLabel(close)}` };
-  }
-  // next opening: later today, or the next working day
-  if (days.includes(day) && mins < open) return { open: false, day, label: `Closed · opens ${minutesLabel(open)} today` };
-  let next = (day + 1) % 7;
-  while (!days.includes(next)) next = (next + 1) % 7;
-  const when = next === (day + 1) % 7 ? 'tomorrow' : DAY_NAMES[next];
-  return { open: false, day, label: `Closed · opens ${when} ${minutesLabel(open)}` };
-}
-
-/** Office status, refreshed every minute. */
-function useOfficeStatus() {
-  const [status, setStatus] = useState<OfficeStatus>(() => officeStatus(new Date()));
-  useEffect(() => {
-    const id = window.setInterval(() => setStatus(officeStatus(new Date())), 60_000);
-    return () => window.clearInterval(id);
-  }, []);
-  return status;
-}
 
 /* ---------- form ---------- */
 

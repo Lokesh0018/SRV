@@ -37,7 +37,10 @@ const SRVHero: React.FC = () => {
     v.defaultMuted = true;
     v.setAttribute('muted', '');
     v.play().catch(() => {});
-    const io = new IntersectionObserver(([entry]) => {
+    // Coming back from another page, the window is still scrolled down for a moment, so one batch
+    // can hold a stale "off-screen" entry and the fresh "on-screen" one: act on the latest.
+    const io = new IntersectionObserver((entries) => {
+      const entry = entries[entries.length - 1];
       if (userChoice.current) return;
       if (entry.isIntersecting) v.play().catch(() => {});
       else v.pause();

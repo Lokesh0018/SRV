@@ -1221,8 +1221,9 @@ const FooterAnimation: React.FC = () => {
       return;
     }
     const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) root.removeAttribute('data-paused');
+      (entries) => {
+        // one element observed: the last entry is its latest state
+        if (entries[entries.length - 1]?.isIntersecting) root.removeAttribute('data-paused');
         else root.setAttribute('data-paused', '');
       },
       { rootMargin: '100px 0px', threshold: 0 },

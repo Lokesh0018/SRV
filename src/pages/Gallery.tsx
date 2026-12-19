@@ -130,7 +130,7 @@ const Gallery: React.FC = () => {
     if (!el || !('IntersectionObserver' in window)) return;
 
     const io = new IntersectionObserver(
-      ([entry]) => setHeroInView(entry.isIntersecting),
+      (entries) => setHeroInView(entries[entries.length - 1].isIntersecting), // latest state of the one element
       { threshold: 0.15 },
     );
     io.observe(el);

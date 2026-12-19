@@ -25,7 +25,7 @@ const ServicesSection: React.FC = () => {
     if (!el || !('IntersectionObserver' in window)) return;
 
     const io = new IntersectionObserver(
-      ([entry]) => setInView(entry.isIntersecting),
+      (entries) => setInView(entries[entries.length - 1].isIntersecting), // latest state of the one element
       { threshold: 0.2 },
     );
 
