@@ -138,11 +138,7 @@ const Footer: React.FC = () => {
               <li>
                 <MapPin size={16} strokeWidth={1.75} aria-hidden="true" />
                 <a href={MAPS_DIRECTIONS_URL} target="_blank" rel="noopener noreferrer">
-                  <address>
-                    Office: {CONTACT.officeLines.join(', ')}
-                    <br />
-                    Arilova: {CONTACT.addressLines.join(', ')}
-                  </address>
+                  <address>{CONTACT.addressLines.join(', ')}</address>
                 </a>
               </li>
               <li>

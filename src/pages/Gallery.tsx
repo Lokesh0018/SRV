@@ -618,7 +618,7 @@ const Gallery: React.FC = () => {
                   onClick={(e) => openLightbox(item.id, e.currentTarget)}
                   aria-label={`Inspect plate ${item.id}: ${item.title}`}
                 >
-                  <div className="gp-card-media">
+                  <div className={`gp-card-media${item.fit === 'contain' ? ' is-contain' : ''}`}>
                     <img
                       src={item.image}
                       alt={item.alt}
@@ -686,7 +686,7 @@ const Gallery: React.FC = () => {
                 {prevSelectedItem && lightboxDir !== 'open' && (
                   <div
                     key={`lb-out-${prevSelectedItem.id}-${selectedItem.id}`}
-                    className={`gp-lb-photo gp-lb-photo--out is-${lightboxDir}`}
+                    className={`gp-lb-photo gp-lb-photo--out is-${lightboxDir}${'fit' in prevSelectedItem && prevSelectedItem.fit === 'contain' ? ' is-contain' : ''}`}
                     aria-hidden="true"
                   >
                     <img src={prevSelectedItem.image} alt="" />
@@ -694,7 +694,7 @@ const Gallery: React.FC = () => {
                 )}
                 <div
                   key={`lb-in-${selectedItem.id}`}
-                  className={`gp-lb-photo gp-lb-photo--in is-${lightboxDir}`}
+                  className={`gp-lb-photo gp-lb-photo--in is-${lightboxDir}${'fit' in selectedItem && selectedItem.fit === 'contain' ? ' is-contain' : ''}`}
                 >
                   <img src={selectedItem.image} alt={selectedItem.alt} />
                 </div>
