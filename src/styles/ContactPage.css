@@ -10,8 +10,35 @@
   --cp-error: #b3261e;
 
   position: relative;
+  overflow-x: clip; /* props tucked past the edges never cause sideways scroll */
   background-color: var(--color-canvas);
   color: var(--color-ink);
+}
+
+/* ---------- floating props (FloatingProps), one layer for the whole page ----------
+   Under every section (sections sit at z-index: var(--z-content) and share the
+   page canvas). Positions are fractions of the page height, alternating sides:
+   small and tucked into the edges on phones, in the side gutters on desktop. */
+.fp-layer.cp-props {
+  /* the page is tall: fade only the very top and bottom */
+  mask-image: linear-gradient(180deg, transparent 0%, #000 3%, #000 96%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 3%, #000 96%, transparent 100%);
+}
+.cp-obj-megaphone { top: 4%; right: -7%; width: 92px; transform: rotate(-16deg); }
+.cp-obj-hammer { top: 17%; left: -8%; width: 96px; transform: rotate(18deg); }
+.cp-obj-vest { top: 31%; right: -9%; width: 110px; transform: rotate(10deg); }
+.fp-prop.cp-obj-cones { top: 45%; left: -7%; width: 86px; opacity: 0.24; transform: rotate(-8deg); }
+.cp-obj-glasses { top: 58%; right: -6%; width: 90px; transform: rotate(-12deg); }
+.cp-obj-helmet { top: 72%; left: -6%; width: 104px; transform: rotate(-6deg); }
+.cp-obj-tape { top: 86%; right: -6%; width: 96px; transform: rotate(-12deg); }
+@media (min-width: 851px) {
+  .cp-obj-megaphone { top: 3%; right: 1%; width: 170px; }
+  .cp-obj-hammer { top: 15%; left: -1.5%; width: 180px; }
+  .cp-obj-vest { top: 29%; right: -2%; width: 210px; }
+  .fp-prop.cp-obj-cones { top: 44%; left: 0; width: 150px; }
+  .cp-obj-glasses { top: 57%; right: 1%; width: 160px; }
+  .cp-obj-helmet { top: 70%; left: 1%; width: 190px; }
+  .cp-obj-tape { top: 85%; right: 2%; width: 180px; }
 }
 
 .cp-container {
@@ -146,8 +173,9 @@
   overflow-x: clip;
   padding-top: clamp(6.5rem, 13vh, 8.25rem);
   padding-bottom: clamp(3rem, 7vh, 4.5rem);
-  background: linear-gradient(180deg, var(--color-canvas) 0%, #f5f3ee 72%, var(--color-canvas) 100%);
-  border-bottom: 1px solid var(--color-border);
+  /* no ground of its own: every section shows the one page canvas (and the
+     floating props behind it), so nothing seams from hero to FAQ */
+  background: transparent;
 }
 
 .cp-hero-grid {
@@ -538,6 +566,8 @@
    ====================================================================== */
 
 .cp-enquiry {
+  position: relative;
+  overflow: clip; /* the floating props drift past the edges (clip keeps sticky working) */
   padding-block: clamp(4rem, 10vh, 6.5rem);
   scroll-margin-top: 4.5rem;
 }
@@ -983,10 +1013,11 @@
    ====================================================================== */
 
 .cp-visit {
+  position: relative;
+  overflow: clip;
   padding-top: clamp(3.5rem, 8vh, 5.5rem);
   padding-bottom: clamp(4.5rem, 11vh, 7rem);
-  border-top: 1px solid var(--color-border);
-  background: linear-gradient(180deg, #f3f1ec 0%, var(--color-canvas) 60%);
+  background: transparent; /* shares the page canvas, like every section */
 }
 
 .cp-visit-grid {
@@ -1179,3 +1210,4 @@
   .cp-head--row .cp-btn-ghost { width: 100%; }
   .cp-ruler-labels span:nth-child(2) { display: none; }
 }
+

@@ -1,8 +1,9 @@
+import FaqSection from '../components/sections/FaqSection';
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { gsap } from '../lib/scrollTrigger';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Maximize2 } from 'lucide-react';
-import { SERVICES, serviceImage, serviceImageSmall } from '../data/services';
+import { PHONE_SIZES, SERVICES, serviceImage, serviceImageSmall } from '../data/services';
 import ParallaxIcons from '../components/ParallaxIcons';
 import ServiceDetailModal from '../components/ServiceDetailModal';
 import { ProjectCta } from '../components/cta';
@@ -306,14 +307,17 @@ const Services: React.FC = () => {
                           <div className="sp-sheet-media">
                             {/* the front sheet and its neighbours (one step away) get full
                                 resolution; sheets stacked further back only show a
-                                sliver, so they get the 640 px file, loaded lazily */}
+                                sliver, so they get the 640 px file, loaded lazily.
+                                Only the front sheet is high priority: the neighbours
+                                peek out beside it and come next, so they load right
+                                after it rather than competing with it. */}
                             <img
                               src={Math.abs(delta) <= 1 ? img.src : serviceImageSmall(sheet.slug)}
                               srcSet={Math.abs(delta) <= 1 ? img.srcSet : undefined}
-                              sizes="(max-width: 960px) 100vw, 44vw"
+                              sizes={`${PHONE_SIZES}, (max-width: 960px) 100vw, 44vw`}
                               alt={isFront ? sheet.title : ''}
                               loading={Math.abs(delta) <= 1 ? 'eager' : 'lazy'}
-                              fetchPriority={isFront ? 'high' : 'auto'}
+                              fetchPriority={isFront ? 'high' : 'low'}
                               decoding="async"
                               className="sp-sheet-img"
                             />
@@ -466,9 +470,9 @@ const Services: React.FC = () => {
                     <div className="sp-card-media">
                       <img
                         {...serviceImage(s.slug)}
-                        sizes={isFeatured ? '(max-width: 900px) 100vw, 45vw' : '(max-width: 760px) 100vw, 33vw'}
+                        sizes={`${PHONE_SIZES}, ${isFeatured ? '(max-width: 900px) 100vw, 45vw' : '(max-width: 760px) 100vw, 33vw'}`}
                         alt=""
-                        loading={i < 3 ? 'eager' : 'lazy'}
+                        loading="lazy"
                         decoding="async"
                       />
                       <span className="sp-card-badge">
@@ -510,8 +514,9 @@ const Services: React.FC = () => {
         </div>
       </section>
 
+      <FaqSection page="services" />
       {/* ---------- site-perimeter tapes: hand-off from the catalogue to the CTA ---------- */}
-      <CautionTapeSection className="sp-tape" />
+      <CautionTapeSection className="tape--surface-to-canvas" />
 
       {/* ---------- CTA: shared crane banner ---------- */}
       <ProjectCta background="canvas" secondaryHref="/gallery" secondaryLabel="See our projects" />

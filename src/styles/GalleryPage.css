@@ -327,6 +327,7 @@
 }
 
 .gp-compare-stage {
+  --wipe: 50; /* 0-100, written by Gallery.tsx on every frame of the sweep */
   position: relative;
   aspect-ratio: 16 / 9;
   border-radius: 0.72rem 0.72rem 0 0;
@@ -363,9 +364,23 @@
   z-index: 1;
 }
 
-.gp-compare-img--after {
+/* Composited wipe: the window moves right by --wipe % and the image inside
+   moves back left by the same amount, so the after-photo stays put while its
+   left edge is revealed. Transforms only, so a frame never repaints the photo. */
+.gp-compare-reveal,
+.gp-compare-reveal-inner {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+.gp-compare-reveal {
   z-index: 2;
-  will-change: clip-path;
+  overflow: hidden;
+  transform: translateX(calc(var(--wipe) * 1%));
+}
+.gp-compare-reveal-inner {
+  transform: translateX(calc(var(--wipe) * -1%));
 }
 
 .gp-compare-scrim {
@@ -414,11 +429,21 @@
   background: var(--color-accent);
 }
 
+/* full-stage layer whose left edge follows --wipe; the rule sits on that edge */
+.gp-compare-track {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  transform: translateX(calc(var(--wipe) * 1%));
+  will-change: transform;
+}
+
 .gp-compare-divider {
   position: absolute;
   top: 0;
   bottom: 0;
-  z-index: 5;
+  left: 0;
   width: 2px;
   background: var(--color-accent);
   box-shadow: 0 0 0 1px rgba(17, 17, 17, 0.35), 0 0 16px rgba(243, 106, 22, 0.5);

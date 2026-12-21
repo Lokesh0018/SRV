@@ -1,3 +1,4 @@
+import FaqSection from '../components/sections/FaqSection';
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import {
@@ -16,10 +17,14 @@ import {
 } from 'lucide-react';
 import { SERVICES } from '../data/services';
 import { CONTACT, MAPS_DIRECTIONS_URL, MAPS_EMBED_URL } from '../data/contact';
-import ParallaxIcons from '../components/ParallaxIcons';
-import iconGlasses from '../assets/construction-glasses.webp';
-import iconHammer from '../assets/construction-hammer.webp';
-import iconMegaphone from '../assets/construction-megaphone.webp';
+import FloatingProps, { type FloatingProp } from '../components/FloatingProps';
+import imgMegaphone from '../assets/construction-megaphone.webp';
+import imgHammer from '../assets/construction-hammer.webp';
+import imgVest from '../assets/construction-vest.webp';
+import imgCones from '../assets/construction-cones.webp';
+import imgGlasses from '../assets/construction-glasses.webp';
+import imgHelmet from '../assets/construction-helmet.webp';
+import imgTape from '../assets/construction-measuring-tape.webp';
 import { useOfficeStatus } from '../hooks/useOfficeStatus';
 import '../styles/ContactPage.css';
 
@@ -109,6 +114,22 @@ const StepHead: React.FC<{ no: string; title: string; hint: string; done: boolea
   </div>
 );
 
+
+
+/* Construction props drifting behind the whole page, top to bottom, scrubbed
+   with scroll like Home and Services. One layer under every section (they
+   share the page canvas), alternating sides. Module-level so FloatingProps
+   sets them up once. */
+const PAGE_PROPS: FloatingProp[] = [
+  { src: imgMegaphone, className: 'cp-obj-megaphone', travel: 45, turn: -30 },
+  { src: imgHammer, className: 'cp-obj-hammer', travel: -50, turn: 35 },
+  { src: imgVest, className: 'cp-obj-vest', travel: 55, turn: 25 },
+  { src: imgCones, className: 'cp-obj-cones', travel: -45, turn: -30 },
+  { src: imgGlasses, className: 'cp-obj-glasses', travel: 50, turn: -35 },
+  { src: imgHelmet, className: 'cp-obj-helmet', travel: -55, turn: 20 },
+  { src: imgTape, className: 'cp-obj-tape', travel: 45, turn: 30 },
+];
+
 const Contact: React.FC = () => {
   const root = useRef<HTMLElement>(null);
   const [params] = useSearchParams();
@@ -182,15 +203,7 @@ const Contact: React.FC = () => {
 
   return (
     <main ref={root} className="contact-page">
-      <ParallaxIcons
-        containerRef={root}
-        icons={[
-          { src: iconGlasses, className: 'px-icon-contact-1' },
-          { src: iconHammer, className: 'px-icon-contact-2' },
-          { src: iconMegaphone, className: 'px-icon-contact-3' },
-        ]}
-      />
-
+      <FloatingProps props={PAGE_PROPS} className="cp-props" />
       {/* ---------- 1. hero: headline + site office board ---------- */}
       <section className="cp-hero" aria-labelledby="cp-title">
         <div className="cp-hero-grid" aria-hidden="true" />
@@ -630,6 +643,7 @@ const Contact: React.FC = () => {
           </div>
         </div>
       </section>
+      <FaqSection page="contact" />
     </main>
   );
 };

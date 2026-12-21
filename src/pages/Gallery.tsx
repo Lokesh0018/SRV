@@ -88,6 +88,9 @@ const Gallery: React.FC = () => {
   const heroRef = useRef<HTMLElement>(null);
   const showcaseRef = useRef<HTMLElement>(null);
   const compareStageRef = useRef<HTMLDivElement>(null);
+  const compareHandleRef = useRef<HTMLButtonElement>(null);
+  const badgeBeforeRef = useRef<HTMLSpanElement>(null);
+  const badgeAfterRef = useRef<HTMLSpanElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const lastTriggerRef = useRef<HTMLElement | null>(null);
   const draggingRef = useRef(false);
@@ -100,7 +103,6 @@ const Gallery: React.FC = () => {
 
   const [activeCategory, setActiveCategory] = useState<GalleryCategory>('All');
   const [pairIdx, setPairIdx] = useState(0);
-  const [wipePct, setWipePct] = useState(50);
   const [isDragging, setIsDragging] = useState(false);
   const [isKeyHold, setIsKeyHold] = useState(false);
   const [isTabControlsPaused, setIsTabControlsPaused] = useState(false);
@@ -162,6 +164,20 @@ const Gallery: React.FC = () => {
     return () => io.disconnect();
   }, []);
 
+  // The wipe position never goes through React state: the auto-sweep runs every
+  // frame, and re-rendering this whole page 60 times a second kept the main
+  // thread busy. It is written straight to the stage as `--wipe` (0-100),
+  // which the CSS turns into transforms, so each frame is composite-only.
+  // `announce` updates the slider's aria-valuenow (user moves only, so a
+  // focused slider doesn't chatter while it sweeps on its own).
+  const applyWipe = useCallback((pct: number, announce: boolean) => {
+    wipeRef.current = pct;
+    compareStageRef.current?.style.setProperty('--wipe', pct.toFixed(2));
+    badgeBeforeRef.current?.classList.toggle('is-dimmed', pct < 18);
+    badgeAfterRef.current?.classList.toggle('is-dimmed', pct > 82);
+    if (announce) compareHandleRef.current?.setAttribute('aria-valuenow', String(Math.round(pct)));
+  }, []);
+
   const syncPhaseFromWipe = useCallback((pct: number) => {
     const amp = 22;
     const norm = Math.max(-1, Math.min(1, (pct - 50) / amp));
@@ -194,14 +210,16 @@ const Gallery: React.FC = () => {
       const blend = 1 - Math.exp(-5.5 * dt);
       const nextPct = wipeRef.current + (targetPct - wipeRef.current) * blend;
 
-      wipeRef.current = nextPct;
-      setWipePct(nextPct);
+      applyWipe(nextPct, false);
       rafId = window.requestAnimationFrame(tick);
     };
 
     rafId = window.requestAnimationFrame(tick);
-    return () => window.cancelAnimationFrame(rafId);
-  }, [heroInView, isDragging, isKeyHold, isLightboxOpen]);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      applyWipe(wipeRef.current, true); // settle: report where the sweep stopped
+    };
+  }, [heroInView, isDragging, isKeyHold, isLightboxOpen, applyWipe]);
 
   useEffect(() => {
     if (isTabSwitchPaused) return;
@@ -302,9 +320,8 @@ const Gallery: React.FC = () => {
     const diff = clamped - wipeRef.current;
     if (diff > 0.15) lastDirRef.current = 1;
     else if (diff < -0.15) lastDirRef.current = -1;
-    wipeRef.current = clamped;
-    setWipePct(clamped);
-  }, []);
+    applyWipe(clamped, true);
+  }, [applyWipe]);
 
   const updateWipeFromClientX = useCallback(
     (clientX: number) => {
@@ -468,54 +485,55 @@ const Gallery: React.FC = () => {
                     onLoad={() => prefetchPair(pairIdx + 1)}
                   />
 
-                  {/* Clipped Top Layer: Built Site Execution (Right Side) */}
-                  <img
-                    key={`after-${afterPlate.id}`}
-                    src={afterPlate.image}
-                    srcSet={afterPlate.srcSet}
-                    sizes={COMPARE_SIZES}
-                    alt={afterPlate.alt}
-                    width={1440}
-                    height={810}
-                    className="gp-compare-img gp-compare-img--after"
-                    style={{ clipPath: `inset(0 0 0 ${wipePct}%)` }}
-                    draggable={false}
-                    decoding="async"
-                  />
+                  {/* Revealed Top Layer: Built Site Execution (Right Side).
+                      A window slides right by --wipe while the image inside slides
+                      back left by the same amount: a composited wipe, no repaint. */}
+                  <div className="gp-compare-reveal">
+                    <div className="gp-compare-reveal-inner">
+                      <img
+                        key={`after-${afterPlate.id}`}
+                        src={afterPlate.image}
+                        srcSet={afterPlate.srcSet}
+                        sizes={COMPARE_SIZES}
+                        alt={afterPlate.alt}
+                        width={1440}
+                        height={810}
+                        className="gp-compare-img gp-compare-img--after"
+                        draggable={false}
+                        decoding="async"
+                      />
+                    </div>
+                  </div>
 
                   <div className="gp-compare-scrim" aria-hidden="true" />
 
-                  <span
-                    className={`gp-compare-badge gp-compare-badge--before${wipePct < 18 ? ' is-dimmed' : ''}`}
-                  >
+                  <span ref={badgeBeforeRef} className="gp-compare-badge gp-compare-badge--before">
                     <span className="gp-compare-dot" aria-hidden="true" />
                     BEFORE
                   </span>
 
-                  <span
-                    className={`gp-compare-badge gp-compare-badge--after${wipePct > 82 ? ' is-dimmed' : ''}`}
-                  >
+                  <span ref={badgeAfterRef} className="gp-compare-badge gp-compare-badge--after">
                     AFTER
                     <span className="gp-compare-dot is-accent" aria-hidden="true" />
                   </span>
 
                   {/* Interactive Brass/Orange Drafting Rule & Handle */}
-                  <div
-                    className="gp-compare-divider"
-                    style={{ left: `${wipePct}%` }}
-                  >
-                    <button
-                      type="button"
-                      role="slider"
-                      className="gp-compare-handle"
-                      aria-label={`Compare ${beforePlate.title} against ${afterPlate.title}`}
-                      aria-valuemin={0}
-                      aria-valuemax={100}
-                      aria-valuenow={Math.round(wipePct)}
-                      onKeyDown={handleHandleKeyDown}
-                    >
-                      <ArrowLeftRight size={17} strokeWidth={2.2} aria-hidden="true" />
-                    </button>
+                  <div className="gp-compare-track">
+                    <div className="gp-compare-divider">
+                      <button
+                        ref={compareHandleRef}
+                        type="button"
+                        role="slider"
+                        className="gp-compare-handle"
+                        aria-label={`Compare ${beforePlate.title} against ${afterPlate.title}`}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-valuenow={50}
+                        onKeyDown={handleHandleKeyDown}
+                      >
+                        <ArrowLeftRight size={17} strokeWidth={2.2} aria-hidden="true" />
+                      </button>
+                    </div>
                   </div>
                 </div>
 

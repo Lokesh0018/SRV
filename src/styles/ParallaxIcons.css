@@ -14,11 +14,6 @@
 }
 
 
-/* Contact Page specific layout */
-.px-icon-contact-1 { top: 10%; right: -5%; width: 350px; transform: rotate(-10deg); }
-.px-icon-contact-2 { top: 50%; left: -10%; width: 450px; transform: rotate(20deg); }
-.px-icon-contact-3 { top: 80%; right: 10%; width: 300px; transform: rotate(-5deg); }
-
 /* Services Page specific layout */
 .px-icon-services-1 { top: 5%; left: -5%; width: 350px; transform: rotate(15deg); }
 .px-icon-services-2 { top: 25%; right: -5%; width: 280px; transform: rotate(-25deg); }

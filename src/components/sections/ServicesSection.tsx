@@ -3,7 +3,19 @@ import { Link, useNavigate } from 'react-router';
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { SERVICES, serviceImage } from '../../data/services';
 import { prefersReducedMotion } from '../../lib/motion';
+import FloatingProps, { type FloatingProp } from '../FloatingProps';
+import imgGlasses from '../../assets/construction-glasses.webp';
+import imgMegaphone from '../../assets/construction-megaphone.webp';
+import imgVest from '../../assets/construction-vest.webp';
 import '../../styles/ServicesSection.css';
+
+/* Floating site props behind the showcase, continuing into the FAQ below
+   (which carries the tape, hammer, helmet and cones). */
+const floaters: FloatingProp[] = [
+  { src: imgGlasses, className: 'services-obj-glasses', travel: 50, turn: -35 },
+  { src: imgMegaphone, className: 'services-obj-megaphone', travel: -55, turn: -45 },
+  { src: imgVest, className: 'services-obj-vest', travel: 60, turn: 25 },
+];
 
 const CYCLE_MS = 3200;
 
@@ -57,6 +69,7 @@ const ServicesSection: React.FC = () => {
       aria-labelledby="services-heading"
     >
       <div className="services-bg-grid" aria-hidden="true" />
+      <FloatingProps props={floaters} />
 
       <div className="services-inner">
         <header className="services-header">

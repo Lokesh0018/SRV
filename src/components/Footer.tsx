@@ -71,8 +71,13 @@ const Footer: React.FC = () => {
     };
   }, []);
 
-  // The divider's looping glows pause while the footer is off-screen.
+  // Looping animations pause while they can't be seen. The footer as a whole
+  // pauses when it is off-screen; the divider is watched on its own too,
+  // because on tall footers (phones) it scrolls out of view while the rest of
+  // the footer is still on screen. The seam sweep along the top edge follows
+  // the divider (Footer.css). The scene runs its own clock (FooterAnimation).
   useOffscreenPause(footerRef);
+  useOffscreenPause(dividerRef);
 
   const toTop = () => {
     const reduce = prefersReducedMotion();

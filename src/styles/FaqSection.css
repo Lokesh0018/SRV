@@ -1,0 +1,126 @@
+.srv-faq {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden; /* the floating props drift past the section edges */
+  background: var(--color-surface);
+  padding: clamp(3.5rem, 7vw, 7rem) var(--hp-gutter);
+  scroll-margin-top: 6rem;
+}
+
+/* ---- floating site props (see FloatingProps.css) ---- */
+/* phones: small props hugging the edges, clear of the question text */
+.faq-obj-tape { top: 4%; right: -6%; width: 100px; transform: rotate(-12deg); }
+.faq-obj-hammer { top: 38%; left: -8%; width: 110px; transform: rotate(18deg); }
+.faq-obj-helmet { bottom: 8%; right: -4%; width: 120px; transform: rotate(-6deg); }
+.faq-obj-cones { bottom: 30%; left: -6%; width: 90px; opacity: 0.22; transform: rotate(10deg); }
+@media (min-width: 851px) {
+  /* desktop: two props under the heading column, two framing the list */
+  .faq-obj-tape { top: auto; right: auto; bottom: 12%; left: 6%; width: 200px; }
+  .faq-obj-hammer { top: 6%; left: auto; right: -2%; width: 190px; }
+  .faq-obj-helmet { bottom: -6%; right: 18%; width: 200px; }
+  .faq-obj-cones { bottom: auto; top: 46%; left: -1%; width: 150px; }
+}
+/* Home: no tape, so the helmet takes the bottom-left corner */
+.srv-faq--home .faq-obj-helmet { right: auto; bottom: 10%; left: -4%; }
+@media (min-width: 851px) {
+  .srv-faq--home .faq-obj-helmet { right: auto; bottom: 10%; left: 3%; }
+}
+/* Blended ground (Home, Services): the FAQ opens and closes on the colour of
+   the sections around it, so neither edge shows a seam, and lifts to a lighter
+   warm paper in the middle, where the questions sit.
+   Home: Services ends on #f5f3ef and Contact starts on it.
+   Services page: the catalogue above and the caution tape below sit on the
+   page canvas. */
+.srv-faq--home { --faq-edge: #f5f3ef; }
+.srv-faq--services { --faq-edge: var(--color-canvas); }
+.srv-faq--blend {
+  background-color: var(--faq-edge);
+  background-image:
+    radial-gradient(ellipse 38% 50% at 12% 30%, rgba(243, 106, 22, 0.06) 0%, transparent 70%),
+    linear-gradient(180deg, var(--faq-edge) 0%, #faf9f6 28%, #faf9f6 72%, var(--faq-edge) 100%);
+}
+/* Contact: no ground of its own, so it shares the page canvas (and the
+   page-wide floating props behind it) with the sections above */
+.srv-faq--blend.srv-faq--contact { background: transparent; }
+/* Faint blueprint grid, same pitch as Services, kept behind the heading
+   column so the answers stay on a clean ground. */
+.srv-faq--blend::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(17, 17, 17, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(17, 17, 17, 0.035) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 60% 75% at 18% 45%, #000 0%, transparent 72%);
+  -webkit-mask-image: radial-gradient(ellipse 60% 75% at 18% 45%, #000 0%, transparent 72%);
+}
+.srv-faq--blend details,
+.srv-faq--blend details:first-child { border-color: rgba(17, 17, 17, 0.1); }
+.srv-faq--blend summary { transition: color 0.2s ease; }
+.srv-faq--blend summary:hover { color: #bf4800; }
+.srv-faq--blend summary:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 4px; }
+@media (max-width: 850px) {
+  .srv-faq--blend::before {
+    mask-image: radial-gradient(ellipse 90% 40% at 30% 20%, #000 0%, transparent 72%);
+    -webkit-mask-image: radial-gradient(ellipse 90% 40% at 30% 20%, #000 0%, transparent 72%);
+  }
+}
+.srv-faq-inner {
+  position: relative;
+  z-index: 1; /* keep the questions above the floating props */
+  display: grid;
+  max-width: 86rem;
+  margin: auto;
+  grid-template-columns: 2fr 3fr;
+  gap: clamp(2rem, 6vw, 6rem);
+  color: var(--color-ink-strong);
+}
+.srv-faq h2 {
+  max-width: 14ch;
+  font: 500 clamp(2.25rem, 4vw, 4.25rem)/1 var(--font-display);
+  letter-spacing: -0.055em;
+}
+.srv-faq em { font: italic 400 1.1em/1 var(--font-serif); }
+.srv-faq p { color: var(--color-ink); line-height: 1.65; margin-top: 1rem; overflow-wrap: anywhere; }
+.srv-faq a { color: inherit; text-decoration: underline; text-underline-offset: 4px; }
+.srv-faq-inner > div > a {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  margin-top: 1.5rem;
+  font-weight: 600;
+  text-decoration-color: var(--color-accent);
+}
+.srv-faq details { border-bottom: 1px solid var(--color-border); }
+.srv-faq details:first-child { border-top: 1px solid var(--color-border); }
+.srv-faq summary {
+  display: grid;
+  grid-template-columns: 2rem 1fr auto;
+  align-items: center;
+  gap: .5rem;
+  padding: 1.4rem 0;
+  cursor: pointer;
+  font: 550 clamp(1rem, 1.3vw, 1.2rem)/1.35 var(--font-primary);
+  letter-spacing: -.025em;
+}
+.srv-faq summary::-webkit-details-marker { display: none; }
+.srv-faq summary span { color: #686864; font: 400 .8rem var(--font-mono); }
+.srv-faq summary svg {
+  color: #bf4800;
+  transition: transform 0.4s var(--ease-quiet);
+}
+/* data-state flips on click, so the icon turns back as the answer starts closing */
+.srv-faq details[data-state='open'] svg { transform: rotate(45deg); }
+/* The outer box is the one that animates; the inner one keeps the answer's
+   natural height (spacing as padding, so it is measured too). */
+.srv-faq-answer-inner { padding: 0 1rem 1.5rem 2.5rem; }
+@media (prefers-reduced-motion: reduce) {
+  .srv-faq summary svg { transition: none; }
+}
+.srv-faq details p { margin: 0; max-width: 65ch; }
+@media (max-width: 850px) {
+  .srv-faq-inner { grid-template-columns: minmax(0, 1fr); }
+}

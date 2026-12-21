@@ -22,6 +22,14 @@ export function serviceImage(slug: string) {
   };
 }
 
+/**
+ * `sizes` prefix for phones. It deliberately under-states the width: at 3x
+ * density a ~350 px image would ask for ~1050 px and so pick the 1440 file
+ * (~190 KB), although the 960 file looks identical at phone size. 74vw keeps
+ * every phone up to 480 px wide on the 960 file (430 px x 0.74 x 3 = 955).
+ */
+export const PHONE_SIZES = '(max-width: 480px) 74vw';
+
 /** The smallest file, for images that are mostly hidden (sheets stacked out of view). */
 export const serviceImageSmall = (slug: string) => `/media/services/${slug}-640.webp`;
 

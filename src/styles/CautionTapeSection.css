@@ -20,6 +20,15 @@
   z-index: calc(var(--z-content) + 2);
 }
 
+/* Flat canvas ground, for pages where the sections on both sides sit on the
+   canvas (Services, Gallery): no gradient, so no seam above or below. */
+.caution-tape-section.tape--canvas { background: var(--color-canvas); }
+/* White section above (e.g. the FAQ), canvas below: the ground fades from one
+   to the other behind the crossed tapes, so neither edge shows a seam. */
+.caution-tape-section.tape--surface-to-canvas {
+  background: linear-gradient(180deg, var(--color-surface) 0%, var(--color-surface) 22%, var(--color-canvas) 78%, var(--color-canvas) 100%);
+}
+
 @media (min-width: 640px) {
   .caution-tape-section {
     --tape-angle: 7deg;

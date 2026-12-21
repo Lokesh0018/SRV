@@ -1,3 +1,4 @@
+import FaqSection from '../components/sections/FaqSection';
 import React, { useRef, useLayoutEffect } from 'react';
 import { ScrollTrigger, requestRefresh } from '../lib/scrollTrigger';
 import { useLocation } from 'react-router';
@@ -73,6 +74,7 @@ const Home: React.FC = () => {
       <IdeaSection />
       <CautionTapeSection />
       <ServicesSection />
+      <FaqSection page="home" />
       <MeasuringTapeDivider />
       <ContactSection />
     </main>
