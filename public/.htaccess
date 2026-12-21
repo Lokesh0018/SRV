@@ -54,6 +54,11 @@ ErrorDocument 404 /404.html
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
+
+  # one host: srvassociate.com redirects to https://www.srvassociate.com, path kept
+  RewriteCond %{HTTP_HOST} ^srvassociate\.com$ [NC]
+  RewriteRule ^ https://www.srvassociate.com%{REQUEST_URI} [R=301,L]
+
   RewriteRule ^(index|404)\.html$ - [L]
 
   # one address per page: /about.html and /about/ redirect to /about
