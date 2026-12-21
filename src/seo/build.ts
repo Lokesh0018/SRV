@@ -21,7 +21,7 @@ import { CONTACT, MAPS_DIRECTIONS_URL } from '../data/contact.ts';
 import { SERVICES } from '../data/services.ts';
 import { FAQ_QUESTIONS, FAQ_TOPICS, type FaqTopic } from '../data/faq.ts';
 import { GALLERY_ITEMS } from '../data/gallery.ts';
-import { PAGE_KEYWORDS, SERVICE_KEYWORDS } from './keywords.ts';
+import { BRAND_ALIASES, PAGE_KEYWORDS, SERVICE_KEYWORDS } from './keywords.ts';
 import { PAGES, ROUTES, SITE_NAME, SITE_URL, NOT_FOUND_META, absoluteUrl, type RoutePath } from './meta.ts';
 
 /* ---------- helpers ---------- */
@@ -52,6 +52,7 @@ function businessNode() {
     '@type': ['GeneralContractor', 'ProfessionalService'],
     '@id': BUSINESS_ID,
     name: SITE_NAME,
+    alternateName: BRAND_ALIASES,
     slogan: 'From ground to sky',
     description:
       'Structural engineering, architecture and construction firm in Visakhapatnam, Andhra Pradesh. Services: ' +
@@ -86,7 +87,7 @@ function businessNode() {
     ],
     founder: { '@id': FOUNDER_ID },
     knowsAbout: SERVICES.map((s) => s.title),
-    keywords: PAGE_KEYWORDS['/'].filter((k) => k !== SITE_NAME).join(', '),
+    keywords: PAGE_KEYWORDS['/'].join(', '),
     contactPoint: {
       '@type': 'ContactPoint',
       contactType: 'customer service',
@@ -123,6 +124,7 @@ function websiteNode() {
     '@id': WEBSITE_ID,
     url: `${SITE_URL}/`,
     name: SITE_NAME,
+    alternateName: BRAND_ALIASES,
     inLanguage: 'en-IN',
     publisher: { '@id': BUSINESS_ID },
   };
@@ -423,6 +425,8 @@ export function llmsTxt() {
     `# ${SITE_NAME}`,
     '',
     `> Structural engineering, architecture and construction firm in Visakhapatnam (Vizag), Andhra Pradesh, India. Founded and led by ${CONTACT.founder}, ${CONTACT.credentials}, with over 20 years of experience. 15+ years in practice, 100+ projects. The first consultation is free.`,
+    '',
+    `Also known as: ${BRAND_ALIASES.join(', ')}.`,
     '',
     '## Contact',
     '',

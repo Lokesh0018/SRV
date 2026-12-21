@@ -18,7 +18,16 @@
  */
 import type { RoutePath } from './meta.ts';
 
-export const PAGE_KEYWORDS: Record<RoutePath, string[]> = {
+/**
+ * The firm's name as people type it: the full name, the singular form and the
+ * short form. Search engines ignore capitals, so "srv" and "SRV" are the same
+ * search. Listed first on every page, and given as the business's and the
+ * website's alternateName in the structured data (src/seo/build.ts).
+ */
+export const BRAND_KEYWORDS = ['SRV Associates', 'SRV Associate', 'SRV'];
+export const BRAND_ALIASES = BRAND_KEYWORDS.slice(1);
+
+const TOPIC_KEYWORDS: Record<RoutePath, string[]> = {
   '/': [
     'structural engineer in Visakhapatnam',
     'construction company in Vizag',
@@ -27,7 +36,6 @@ export const PAGE_KEYWORDS: Record<RoutePath, string[]> = {
     'house construction in Vizag',
     'civil engineer in Visakhapatnam',
     'turnkey construction Visakhapatnam',
-    'SRV Associates',
   ],
   '/services': [
     'construction services in Visakhapatnam',
@@ -63,6 +71,11 @@ export const PAGE_KEYWORDS: Record<RoutePath, string[]> = {
     'construction company contact Vizag',
   ],
 };
+
+/** Every page: the brand names first, then that page's topic phrases. */
+export const PAGE_KEYWORDS = Object.fromEntries(
+  Object.entries(TOPIC_KEYWORDS).map(([path, topics]) => [path, [...BRAND_KEYWORDS, ...topics]]),
+) as Record<RoutePath, string[]>;
 
 /** Everyday names for each service, keyed by service slug (src/data/services.ts). */
 export const SERVICE_KEYWORDS: Record<string, string[]> = {
