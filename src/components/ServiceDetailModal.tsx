@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { Link } from 'react-router';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, X } from 'lucide-react';
 import { SERVICES, serviceImage } from '../data/services';
+import Picture from './Picture';
 import type { ModalDirection } from '../hooks/useServiceModal';
 import '../styles/ServiceDetailModal.css';
 
@@ -72,9 +73,10 @@ const ServiceDetailModal: React.FC<ServiceDetailModalProps> = ({
               className={`sp-modal-photo sp-modal-photo--out is-${modalDir}`}
               aria-hidden="true"
             >
-              <img
+              <Picture
                 src={prevModalMedia.src}
                 srcSet={prevModalMedia.srcSet}
+                avifSrcSet={prevModalMedia.avifSrcSet}
                 sizes="(max-width: 900px) 100vw, 50vw"
                 alt=""
                 width={1440}
@@ -87,9 +89,10 @@ const ServiceDetailModal: React.FC<ServiceDetailModalProps> = ({
             key={`media-in-${modalService.slug}`}
             className={`sp-modal-photo sp-modal-photo--in is-${modalDir}`}
           >
-            <img
+            <Picture
               src={modalMedia.src}
               srcSet={modalMedia.srcSet}
+              avifSrcSet={modalMedia.avifSrcSet}
               sizes="(max-width: 900px) 100vw, 50vw"
               alt={modalService.title}
               width={1440}

@@ -13,12 +13,16 @@ import {
   Trees,
 } from 'lucide-react';
 
-/** Each service photo ships at 640, 960 and 1440 px wide (16:9 WebP in public/media/services). */
+/**
+ * Each service photo ships at 640, 960 and 1440 px wide (16:9, in
+ * public/media/services) as WebP, plus AVIF copies for <Picture>.
+ */
 export function serviceImage(slug: string) {
   const base = `/media/services/${slug}`;
   return {
     src: `${base}-1440.webp`,
     srcSet: `${base}-640.webp 640w, ${base}-960.webp 960w, ${base}-1440.webp 1440w`,
+    avifSrcSet: `${base}-640.avif 640w, ${base}-960.avif 960w, ${base}-1440.avif 1440w`,
   };
 }
 
@@ -32,6 +36,7 @@ export const PHONE_SIZES = '(max-width: 480px) 74vw';
 
 /** The smallest file, for images that are mostly hidden (sheets stacked out of view). */
 export const serviceImageSmall = (slug: string) => `/media/services/${slug}-640.webp`;
+export const serviceImageSmallAvif = (slug: string) => `/media/services/${slug}-640.avif`;
 
 export type Service = {
   id: string;

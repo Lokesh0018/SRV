@@ -4,6 +4,7 @@ import { Check, Handshake, Lightbulb, Trophy } from 'lucide-react';
 import { gsap } from '../../lib/scrollTrigger';
 import { playOnEnter } from '../../lib/reveal';
 import { serviceImage } from '../../data/services';
+import Picture from '../Picture';
 import '../../styles/AboutWhy.css';
 
 const PILLARS = [
@@ -88,7 +89,7 @@ const AboutWhy: React.FC = () => {
 
         <div className="aw-body">
           <figure className="aw-photo">
-            <img {...serviceImage('elevations')} sizes="(min-width: 1024px) 42vw, 100vw" alt="" loading="lazy" decoding="async" />
+            <Picture {...serviceImage('elevations')} sizes="(min-width: 1024px) 42vw, 100vw" alt="" loading="lazy" decoding="async" />
             <span className="aw-photo-shade" aria-hidden="true" />
 
             {/* rotating seal */}

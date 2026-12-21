@@ -1,25 +1,46 @@
 import FaqSection from '../components/sections/FaqSection';
-import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { gsap } from '../lib/scrollTrigger';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Maximize2 } from 'lucide-react';
-import { PHONE_SIZES, SERVICES, serviceImage, serviceImageSmall } from '../data/services';
-import ParallaxIcons from '../components/ParallaxIcons';
-import ServiceDetailModal from '../components/ServiceDetailModal';
+import { PHONE_SIZES, SERVICES, serviceImage, serviceImageSmall, serviceImageSmallAvif } from '../data/services';
+import Picture from '../components/Picture';
+import FloatingProps, { type FloatingProp } from '../components/FloatingProps';
 import { ProjectCta } from '../components/cta';
 import CautionTapeSection from '../components/sections/CautionTapeSection';
 import { useServiceModal } from '../hooks/useServiceModal';
-import iconTape from '../assets/construction-measuring-tape.webp';
-import iconHelmet from '../assets/construction-helmet.webp';
-import iconCones from '../assets/construction-cones.webp';
-import iconGlasses from '../assets/construction-glasses.webp';
-import iconHammer from '../assets/construction-hammer.webp';
+import imgVest from '../assets/construction-vest.webp';
+import imgGlasses from '../assets/construction-glasses.webp';
+import imgMegaphone from '../assets/construction-megaphone.webp';
+import imgTape from '../assets/construction-measuring-tape.webp';
 import { prefersReducedMotion } from '../lib/motion';
 import '../styles/ServicesPage.css';
 
 const CONTACT_HREF = '/contact';
 
 const CYCLE_MS = 2800;
+
+
+/* The detail modal only runs once a card is opened, so its code (about a third
+   of this page's chunk) loads on demand. It is fetched on intent: hovering,
+   focusing or touching a card, or picking a service in the deck. import() is
+   cached, so the open itself costs nothing more. */
+const loadServiceModal = () => import('../components/ServiceDetailModal');
+const ServiceDetailModal = lazy(loadServiceModal);
+const prefetchServiceModal = () => {
+  loadServiceModal().catch(() => {}); // a failed prefetch is retried by the open
+};
+
+/* Construction props floating in colour down the catalogue's gutters, scrubbed
+   with scroll. The FAQ right below floats the hammer, helmet, cones and tape,
+   so this list leads with the other props and keeps the tape up at the top,
+   well away from the FAQ's. Module-level so FloatingProps sets them up once. */
+const CATALOGUE_PROPS: FloatingProp[] = [
+  { src: imgVest, className: 'sp-obj-vest', travel: 50, turn: 20 },
+  { src: imgGlasses, className: 'sp-obj-glasses', travel: -55, turn: -35 },
+  { src: imgMegaphone, className: 'sp-obj-megaphone', travel: 55, turn: 30 },
+  { src: imgTape, className: 'sp-obj-tape', travel: -45, turn: -25 },
+];
 
 const Services: React.FC = () => {
   const location = useLocation();
@@ -56,6 +77,7 @@ const Services: React.FC = () => {
     (idx: number) => {
       const target = SERVICES[idx];
       if (!target) return;
+      prefetchServiceModal(); // it opens after the scroll below
       selectIndex(idx);
 
       if (scrollOpenTimerRef.current !== null) {
@@ -311,9 +333,10 @@ const Services: React.FC = () => {
                                 Only the front sheet is high priority: the neighbours
                                 peek out beside it and come next, so they load right
                                 after it rather than competing with it. */}
-                            <img
+                            <Picture
                               src={Math.abs(delta) <= 1 ? img.src : serviceImageSmall(sheet.slug)}
                               srcSet={Math.abs(delta) <= 1 ? img.srcSet : undefined}
+                              avifSrcSet={Math.abs(delta) <= 1 ? img.avifSrcSet : serviceImageSmallAvif(sheet.slug)}
                               sizes={`${PHONE_SIZES}, (max-width: 960px) 100vw, 44vw`}
                               alt={isFront ? sheet.title : ''}
                               loading={Math.abs(delta) <= 1 ? 'eager' : 'lazy'}
@@ -426,16 +449,7 @@ const Services: React.FC = () => {
 
       {/* ---------- architectural service catalog grid ---------- */}
       <section ref={listRef} className="sp-list" aria-label="Service specifications">
-        <ParallaxIcons
-          containerRef={listRef}
-          icons={[
-            { src: iconTape, className: 'px-icon-services-1' },
-            { src: iconHelmet, className: 'px-icon-services-2' },
-            { src: iconCones, className: 'px-icon-services-3' },
-            { src: iconGlasses, className: 'px-icon-services-4' },
-            { src: iconHammer, className: 'px-icon-services-5' },
-          ]}
-        />
+        <FloatingProps props={CATALOGUE_PROPS} />
         <div className="sp-container">
           <header className="sp-list-head">
             <div>
@@ -465,10 +479,12 @@ const Services: React.FC = () => {
                     type="button"
                     className="sp-card-trigger"
                     onClick={() => openModal(i)}
+                    onPointerEnter={prefetchServiceModal}
+                    onFocus={prefetchServiceModal}
                     aria-label={`Inspect ${s.title} details`}
                   >
                     <div className="sp-card-media">
-                      <img
+                      <Picture
                         {...serviceImage(s.slug)}
                         sizes={`${PHONE_SIZES}, ${isFeatured ? '(max-width: 900px) 100vw, 45vw' : '(max-width: 760px) 100vw, 33vw'}`}
                         alt=""
@@ -515,20 +531,25 @@ const Services: React.FC = () => {
       </section>
 
       <FaqSection page="services" />
-      {/* ---------- site-perimeter tapes: hand-off from the catalogue to the CTA ---------- */}
-      <CautionTapeSection className="tape--surface-to-canvas" />
+      {/* ---------- site-perimeter tapes: hand-off from the FAQ to the CTA, all on the canvas ---------- */}
+      <CautionTapeSection className="tape--canvas" />
 
       {/* ---------- CTA: shared crane banner ---------- */}
       <ProjectCta background="canvas" secondaryHref="/gallery" secondaryLabel="See our projects" />
 
-      <ServiceDetailModal
-        modalIndex={modalIndex}
-        prevModalIndex={prevModalIndex}
-        modalDir={modalDir}
-        onClose={closeModal}
-        onStep={stepModal}
-        contactHref={CONTACT_HREF}
-      />
+      {/* the modal renders nothing while closed, so it mounts only when open */}
+      {modalIndex !== null && (
+        <Suspense fallback={null}>
+          <ServiceDetailModal
+            modalIndex={modalIndex}
+            prevModalIndex={prevModalIndex}
+            modalDir={modalDir}
+            onClose={closeModal}
+            onStep={stepModal}
+            contactHref={CONTACT_HREF}
+          />
+        </Suspense>
+      )}
     </main>
   );
 };

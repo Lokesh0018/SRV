@@ -1,7 +1,9 @@
 import React, { useRef, useLayoutEffect } from 'react';
-import { gsap } from '../../lib/scrollTrigger';
+import { gsap, setupWhenNear } from '../../lib/scrollTrigger';
 import { ArrowUpRight } from 'lucide-react';
 import poster from '../../assets/home-about.webp';
+import posterAvif from '../../assets/home-about.avif';
+import Picture from '../Picture';
 import imgCones from '../../assets/construction-cones.webp';
 import imgGlasses from '../../assets/construction-glasses.webp';
 import imgHelmet from '../../assets/construction-helmet.webp';
@@ -28,24 +30,28 @@ const AboutSection: React.FC = () => {
     const el = root.current;
     if (!el) return;
 
-    const ctx = gsap.context(() => {
-      gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
-        gsap.to('.about-media img', {
-          scrollTrigger: { trigger: '.about-media', start: 'top bottom', end: 'bottom top', scrub: true },
-          yPercent: -12,
-          ease: 'none'
-        });
+    // triggers are created only once the section nears the screen (it sits
+    // below the pinned hero)
+    return setupWhenNear(el, () => {
+      const ctx = gsap.context(() => {
+        gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+          gsap.to('.about-media img', {
+            scrollTrigger: { trigger: '.about-media', start: 'top bottom', end: 'bottom top', scrub: true },
+            yPercent: -12,
+            ease: 'none'
+          });
 
-        // Parallax floating objects - increased distance for noticeable effect
-        const parallaxConfig = { trigger: el, start: 'top bottom', end: 'bottom top', scrub: 1, invalidateOnRefresh: true };
-        gsap.to('.obj-cones', { y: '-70vh', rotation: 45, ease: 'none', scrollTrigger: parallaxConfig });
-        gsap.to('.obj-glasses', { y: '90vh', rotation: -40, ease: 'none', scrollTrigger: parallaxConfig });
-        gsap.to('.obj-helmet', { y: '-50vh', rotation: 20, ease: 'none', scrollTrigger: parallaxConfig });
-        gsap.to('.obj-megaphone', { y: '100vh', rotation: -60, ease: 'none', scrollTrigger: parallaxConfig });
-        gsap.to('.obj-vest', { y: '-80vh', rotation: 30, ease: 'none', scrollTrigger: parallaxConfig });
-      });
-    }, el);
-    return () => ctx.revert();
+          // Parallax floating objects - increased distance for noticeable effect
+          const parallaxConfig = { trigger: el, start: 'top bottom', end: 'bottom top', scrub: 1, invalidateOnRefresh: true };
+          gsap.to('.obj-cones', { y: '-70vh', rotation: 45, ease: 'none', scrollTrigger: parallaxConfig });
+          gsap.to('.obj-glasses', { y: '90vh', rotation: -40, ease: 'none', scrollTrigger: parallaxConfig });
+          gsap.to('.obj-helmet', { y: '-50vh', rotation: 20, ease: 'none', scrollTrigger: parallaxConfig });
+          gsap.to('.obj-megaphone', { y: '100vh', rotation: -60, ease: 'none', scrollTrigger: parallaxConfig });
+          gsap.to('.obj-vest', { y: '-80vh', rotation: 30, ease: 'none', scrollTrigger: parallaxConfig });
+        });
+      }, el);
+      return () => ctx.revert();
+    });
   }, []);
 
   return (
@@ -89,7 +95,7 @@ const AboutSection: React.FC = () => {
 
         <div className="about-body">
           <figure className="about-media about-reveal">
-            <img src={poster} alt="Concrete structure under construction on an SRV Associates site" loading="lazy" />
+            <Picture src={poster} avifSrcSet={posterAvif} alt="Concrete structure under construction on an SRV Associates site" loading="lazy" />
             <figcaption>
               <span className="about-media-tag">On site</span>
               Visakhapatnam, Andhra Pradesh

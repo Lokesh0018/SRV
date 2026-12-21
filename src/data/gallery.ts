@@ -29,6 +29,7 @@ export function plateThumb(image: string) {
   return {
     src: `${base}-960.webp`,
     srcSet: `${base}-480.webp 480w, ${base}-960.webp 960w`,
+    avifSrcSet: `${base}-480.avif 480w, ${base}-960.avif 960w`,
   };
 }
 

@@ -3,6 +3,7 @@ import HeroVideo from './HeroVideo';
 import HeroContent from './HeroContent';
 import { useHeroAnimations } from './useHeroAnimations';
 import { revealHero } from './heroLoader';
+import { isSlowConnection } from '../../lib/network';
 import '../../styles/SRVHero.css';
 
 const SRVHero: React.FC = () => {
@@ -51,10 +52,28 @@ const SRVHero: React.FC = () => {
     v.muted = true;
     v.defaultMuted = true;
     v.setAttribute('muted', '');
+    // On a slow connection a paused video keeps buffering, several MB that
+    // compete with the images the visitor has scrolled down to. So once the
+    // hero leaves the screen there, the video is "parked": reloaded without
+    // autoplay, which stops the download (only metadata is kept). Back on
+    // screen it plays again from the start; the poster is the first frame, so
+    // the restart doesn't show, and the opening bytes are already cached.
+    let parked = false;
+    const park = () => {
+      if (parked || !v.currentSrc || !isSlowConnection()) return;
+      parked = true;
+      v.autoplay = false;
+      v.load();
+    };
     const sync = () => {
       if (userChoice.current) return;
-      if (inView.current && !document.hidden) v.play().catch(() => {});
-      else v.pause();
+      if (inView.current && !document.hidden) {
+        parked = false;
+        v.play().catch(() => {});
+      } else {
+        v.pause();
+        if (!inView.current) park();
+      }
     };
     // Coming back from another page, the window is still scrolled down for a moment, so one batch
     // can hold a stale "off-screen" entry and the fresh "on-screen" one: act on the latest.

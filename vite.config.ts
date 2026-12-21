@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin, type Rollup } from 'vite'
 
@@ -24,6 +24,67 @@ function preloadFonts(): Plugin {
             attrs: { rel: 'preload', as: 'font', type: 'font/woff2', href: `/${file}`, crossorigin: '' },
             injectTo: 'head-prepend' as const,
           }))
+      },
+    },
+  }
+}
+
+/*
+ * Route chunks are loaded with import() once the entry bundle has run, so on
+ * a first visit a page's own JS and CSS were only requested after the entry
+ * and vendor bundles had downloaded and executed: a waterfall that kept every
+ * page but Home blank until then. This writes a tiny inline script into
+ * index.html that looks at the URL and preloads that route's files at once,
+ * in parallel with the entry. The path-to-page map is read from src/routes.ts
+ * (its `'/path': () => import('./pages/Page')` lines), so it can't drift.
+ */
+const ROUTE_LINE = /'(\/[\w-]*)'\s*:\s*\(\)\s*=>\s*import\('\.\/pages\/(\w+)'\)/g
+
+function preloadRouteChunk(): Plugin {
+  return {
+    name: 'srv-preload-route-chunk',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(_html, ctx) {
+        if (!ctx.bundle) return
+        const pages = [...readFileSync('src/routes.ts', 'utf8').matchAll(ROUTE_LINE)]
+        if (!pages.length) throw new Error('srv-preload-route-chunk: no routes found in src/routes.ts')
+
+        const chunks = Object.values(ctx.bundle).filter((c): c is Rollup.OutputChunk => c.type === 'chunk')
+        const byFile = new Map(chunks.map((c) => [c.fileName, c]))
+        const closure = (file: string, seen = new Set<string>()) => {
+          if (seen.has(file)) return seen
+          seen.add(file)
+          byFile.get(file)?.imports.forEach((dep) => closure(dep, seen))
+          return seen
+        }
+        const cssOf = (files: Set<string>) =>
+          new Set([...files].flatMap((f) => [...(byFile.get(f)?.viteMetadata?.importedCss ?? [])]))
+
+        const entry = chunks.find((c) => c.isEntry)
+        if (!entry) return
+        // the entry's own files are already in index.html
+        const entryJs = closure(entry.fileName)
+        const entryCss = cssOf(entryJs)
+
+        const map: Record<string, [string[], string[]]> = {}
+        for (const [, path, page] of pages) {
+          const chunk = chunks.find((c) => c.isDynamicEntry && c.facadeModuleId?.replace(/\\/g, '/').endsWith(`/src/pages/${page}.tsx`))
+          if (!chunk) throw new Error(`srv-preload-route-chunk: no chunk for ${path} (src/pages/${page}.tsx)`)
+          const js = closure(chunk.fileName)
+          map[path] = [
+            [...js].filter((f) => !entryJs.has(f)).map((f) => `/${f}`),
+            [...cssOf(js)].filter((f) => !entryCss.has(f)).map((f) => `/${f}`),
+          ]
+        }
+
+        // crossorigin '' matches the requests Vite's import() preloader makes,
+        // so the browser reuses these downloads instead of fetching twice
+        const script = `(function(){var m=${JSON.stringify(map)};var p=location.pathname.replace(/\\/+$/,'')||'/';var f=m[p];if(!f)return;` +
+          `function a(h,r){var l=document.createElement('link');l.rel=r;l.href=h;l.crossOrigin='';if(r==='preload')l.as='style';document.head.appendChild(l)}` +
+          `f[1].forEach(function(h){a(h,'preload')});f[0].forEach(function(h){a(h,'modulepreload')})})()`
+        return [{ tag: 'script', children: script, injectTo: 'head' as const }]
       },
     },
   }
@@ -65,23 +126,34 @@ function firstLoadReport(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), preloadFonts(), firstLoadReport()],
+  plugins: [react(), preloadFonts(), preloadRouteChunk(), firstLoadReport()],
   server: {
     port: 5174,
   },
   build: {
     rollupOptions: {
       output: {
-        // Libraries change far less often than app code; separate chunks keep
-        // them cached across deploys.
-        manualChunks(id) {
-          if (!id.includes('node_modules')) return;
-          // checked first: 'lucide-react' would also match the react test below
-          if (id.includes('lucide-react')) return 'vendor-icons';
-          if (id.includes('gsap')) return 'vendor-gsap';
-          if (/[\\/]node_modules[\\/](react|react-dom|react-router|scheduler)[\\/]/.test(id)) {
-            return 'vendor-react';
-          }
+        codeSplitting: {
+          groups: [
+            // Libraries change far less often than app code; separate chunks
+            // keep them cached across deploys.
+            { name: 'vendor-icons', test: /[\\/]node_modules[\\/]lucide-react[\\/]/, priority: 3 },
+            { name: 'vendor-gsap', test: /[\\/]node_modules[\\/]gsap[\\/]/, priority: 3 },
+            { name: 'vendor-react', test: /[\\/]node_modules[\\/](react|react-dom|react-router|scheduler)[\\/]/, priority: 3 },
+            // (Rolldown always emits its runtime helpers, 0.6 KB, as their own
+            // file; it is listed in index.html, so it loads with the entry.)
+            // App modules used by two or more pages (FAQ, caution tape, CTA,
+            // service data, the prop images, office hours...) were each their
+            // own small chunk, so a page made up to 7 extra requests for them.
+            // They go into one chunk instead; the pages that use fewer of them
+            // load a few KB they don't need, which costs less than the round trips.
+            {
+              name: 'shared',
+              test: (id) => /[\\/]src[\\/]/.test(id) && !/[\\/]src[\\/]pages[\\/]/.test(id),
+              minShareCount: 2,
+              priority: 2,
+            },
+          ],
         },
       },
     },

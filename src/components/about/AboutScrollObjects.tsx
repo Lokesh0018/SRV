@@ -1,5 +1,5 @@
 import React, { useLayoutEffect, useRef } from 'react';
-import { gsap } from '../../lib/scrollTrigger';
+import { gsap, setupWhenNear } from '../../lib/scrollTrigger';
 import '../../styles/AboutScrollObjects.css';
 
 /*
@@ -27,21 +27,23 @@ const AboutScrollObjects: React.FC<{ items: ScrollObject[] }> = ({ items }) => {
     const section = el?.parentElement;
     if (!el || !section) return;
 
-    const ctx = gsap.context(() => {
-      gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
-        const objects = gsap.utils.toArray<HTMLElement>('.aso-obj');
-        objects.forEach((obj, i) => {
-          gsap.to(obj, {
-            y: items[i].y,
-            rotation: `+=${items[i].rotation}`,
-            ease: 'none',
-            scrollTrigger: { trigger: section, start: 'top bottom', end: 'bottom top', scrub: 1, invalidateOnRefresh: true },
+    // triggers are created only once the section nears the screen
+    return setupWhenNear(section, () => {
+      const ctx = gsap.context(() => {
+        gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+          const objects = gsap.utils.toArray<HTMLElement>('.aso-obj');
+          objects.forEach((obj, i) => {
+            gsap.to(obj, {
+              y: items[i].y,
+              rotation: `+=${items[i].rotation}`,
+              ease: 'none',
+              scrollTrigger: { trigger: section, start: 'top bottom', end: 'bottom top', scrub: 1, invalidateOnRefresh: true },
+            });
           });
         });
-      });
-    }, el);
-
-    return () => ctx.revert();
+      }, el);
+      return () => ctx.revert();
+    });
   }, [items]);
 
   return (

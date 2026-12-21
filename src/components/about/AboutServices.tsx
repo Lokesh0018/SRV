@@ -13,6 +13,7 @@ import {
 import { gsap } from '../../lib/scrollTrigger';
 import { playOnEnter } from '../../lib/reveal';
 import { SERVICES as ALL_SERVICES, serviceImage } from '../../data/services';
+import Picture from '../Picture';
 import AboutScrollObjects, { type ScrollObject } from './AboutScrollObjects';
 import imgGlasses from '../../assets/construction-glasses.webp';
 import imgMegaphone from '../../assets/construction-megaphone.webp';
@@ -111,7 +112,7 @@ const AboutServices: React.FC = () => {
             return (
               <li key={s.slug} className={`as-tile as-tile--${i + 1}`}>
                 <Link to={`${SERVICES_HREF}#${s.slug}`} className="as-tile-link">
-                  <img
+                  <Picture
                     {...serviceImage(s.slug)}
                     sizes={i === 0 ? '(min-width: 1024px) 50vw, 100vw' : '(min-width: 1024px) 34vw, (min-width: 640px) 50vw, 100vw'}
                     alt=""

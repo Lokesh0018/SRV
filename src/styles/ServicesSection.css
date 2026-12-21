@@ -32,6 +32,17 @@
   pointer-events: none;
 }
 
+/* floating props (FloatingProps): small at the edges on phones, framing the
+   header and photo stage from the gutters on desktop */
+.services-obj-glasses { top: 4%; right: -5%; width: 90px; transform: rotate(14deg); }
+.services-obj-megaphone { top: 40%; left: -7%; width: 100px; transform: rotate(-18deg); }
+.services-obj-vest { bottom: 6%; right: -8%; width: 120px; transform: rotate(10deg); }
+@media (min-width: 851px) {
+  .services-obj-glasses { top: 6%; right: 3%; width: 150px; }
+  .services-obj-megaphone { top: 42%; left: -1%; width: 180px; }
+  .services-obj-vest { bottom: 4%; right: -2%; width: 220px; }
+}
+
 .services-inner {
   position: relative;
   z-index: 1;

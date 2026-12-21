@@ -14,7 +14,7 @@ const BUDGETS = {
   jsTotalGzip: 200 * KB, // every JS file of the site together, gzipped (growth alarm)
   jsChunkGzip: 90 * KB, // any single JS chunk, gzipped
   image: 200 * KB, // any single image, except the gallery files below
-  galleryThumb: 180 * KB, // gallery grid sizes (plate-NN-480/960.webp)
+  galleryThumb: 180 * KB, // gallery grid sizes (plate-NN-480/960.webp and .avif)
   galleryFull: 400 * KB, // full gallery photos, opened only in the lightbox
   heroPoster: 240 * KB, // hero posters (the first frame, at high quality)
   // The hero video is encoded for quality by decision (README, "Re-encoding
@@ -50,7 +50,7 @@ for (const f of files) {
     const isGallery = /[\\/]media[\\/]gallery[\\/]/.test(f);
     const limit = name.startsWith('hero-poster-')
       ? BUDGETS.heroPoster
-      : !isGallery ? BUDGETS.image : /-(480|960)\.webp$/.test(name) ? BUDGETS.galleryThumb : BUDGETS.galleryFull;
+      : !isGallery ? BUDGETS.image : /-(480|960)\.(webp|avif)$/.test(name) ? BUDGETS.galleryThumb : BUDGETS.galleryFull;
     if (size > limit) failures.push(`${f}: ${fmt(size)} > ${fmt(limit)}`);
   } else if (['.webm', '.mp4'].includes(ext)) {
     if (size > BUDGETS.video) failures.push(`${f}: ${fmt(size)} > ${fmt(BUDGETS.video)}`);

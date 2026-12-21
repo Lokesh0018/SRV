@@ -33,7 +33,9 @@ export function useHeroAnimations(root: RefObject<HTMLElement | null>, revealed:
               scrollTrigger: { trigger: el, start: 'top top', end: 'bottom top', scrub: true },
             })
               .to('.srv-content', { autoAlpha: 0, duration: 0.35 }, 0)
-              .to('.srv-dissolve', { opacity: 1, duration: 0.3 }, 0.4);
+              // holds the timeline at its original length, so the copy still
+              // fades over the first half of the scroll
+              .set({}, {}, 0.7);
             return;
           }
 
@@ -49,14 +51,10 @@ export function useHeroAnimations(root: RefObject<HTMLElement | null>, revealed:
               defaults: { ease: 'none' },
               scrollTrigger: { trigger: el, start: 'top top', end: '+=45%', pin: true, scrub: 0.6 },
             });
-            clear
-              .to('.srv-content', { autoAlpha: 0, y: -70, duration: 1 }, 0)
-              // with the copy gone the footage no longer needs the tint
-              .to('.srv-tint', { opacity: 0.35, duration: 1 }, 0);
+            clear.to('.srv-content', { autoAlpha: 0, y: -70, duration: 1 }, 0);
 
             // Beat 2 (unpinned): the hero scrolls away with the footage lagging behind
             // it (parallax: it sinks within the frame, so no edge ever shows below)
-            // and the lower edge dissolves into the next section
             gsap.timeline({
               defaults: { ease: 'none' },
               scrollTrigger: {
@@ -67,9 +65,7 @@ export function useHeroAnimations(root: RefObject<HTMLElement | null>, revealed:
                 invalidateOnRefresh: true,
               },
             })
-              .to('.srv-video-wrap', { yPercent: 24, scale: 1.04 }, 0)
-              .to('.srv-chapters', { autoAlpha: 0, y: -30, duration: 0.3 }, 0)
-              .to('.srv-dissolve', { opacity: 1, duration: 0.45 }, 0.05);
+              .to('.srv-video-wrap', { yPercent: 24, scale: 1.04 }, 0);
           } else {
             // Stacked (phones / portrait tablets): same two beats, unpinned
             gsap.timeline({
@@ -77,10 +73,7 @@ export function useHeroAnimations(root: RefObject<HTMLElement | null>, revealed:
               scrollTrigger: { trigger: el, start: 'top top', end: 'bottom top', scrub: true },
             })
               .to('.srv-content', { autoAlpha: 0, y: -50, duration: 0.35 }, 0)
-              .to('.srv-tint', { opacity: 0.4, duration: 0.35 }, 0)
-              .to('.srv-video-wrap', { yPercent: 16, duration: 0.65 }, 0.35)
-              .to('.srv-chapters', { autoAlpha: 0, duration: 0.2 }, 0.35)
-              .to('.srv-dissolve', { opacity: 1, duration: 0.3 }, 0.4);
+              .to('.srv-video-wrap', { yPercent: 16, duration: 0.65 }, 0.35);
           }
         },
       );

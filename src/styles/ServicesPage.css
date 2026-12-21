@@ -751,6 +751,24 @@
   overflow: hidden;
 }
 
+.sp-list > .sp-container {
+  position: relative;
+  z-index: 1; /* the catalogue sits above its floating props */
+}
+
+/* floating props (FloatingProps) down the catalogue: tucked into the edges on
+   phones, floating in the gutters and slipping behind the cards on desktop */
+.sp-obj-tape { top: 7%; left: -8%; width: 104px; transform: rotate(-14deg); }
+.sp-obj-vest { top: 30%; right: -9%; width: 112px; transform: rotate(10deg); }
+.sp-obj-glasses { top: 56%; left: -7%; width: 92px; transform: rotate(16deg); }
+.sp-obj-megaphone { bottom: 15%; right: -8%; width: 104px; transform: rotate(-18deg); }
+@media (min-width: 851px) {
+  .sp-obj-tape { left: -1%; width: 200px; }
+  .sp-obj-vest { right: -1.5%; width: 220px; }
+  .sp-obj-glasses { left: -1%; width: 170px; }
+  .sp-obj-megaphone { right: -1%; width: 190px; }
+}
+
 .sp-list-head {
   display: grid;
   grid-template-columns: 1fr;

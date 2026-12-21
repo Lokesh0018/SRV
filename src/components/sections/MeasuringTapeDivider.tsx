@@ -1,5 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { gsap } from '../../lib/scrollTrigger';
+import { gsap, setupWhenNear } from '../../lib/scrollTrigger';
 import '../../styles/MeasuringTapeDivider.css';
 
 const getMarkCount = (width: number) => Math.max(4, Math.floor(width / 108));
@@ -32,37 +32,39 @@ const MeasuringTapeDivider: React.FC<MeasuringTapeDividerProps> = ({ direction =
     const el = root.current;
     if (!el) return;
 
-    const ctx = gsap.context(() => {
-      gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: el,
-            start: 'top 90%',
-            end: 'top 28%',
-            scrub: 1,
-            invalidateOnRefresh: true,
-          },
+    // the trigger is created only once the divider nears the screen
+    return setupWhenNear(el, () => {
+      const ctx = gsap.context(() => {
+        gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+          const tl = gsap.timeline({
+            scrollTrigger: {
+              trigger: el,
+              start: 'top 90%',
+              end: 'top 28%',
+              scrub: 1,
+              invalidateOnRefresh: true,
+            },
+          });
+
+          // Unroll the millimeter-marked steel blade across the full screen width
+          tl.fromTo(
+            '.mtd-blade-track',
+            { xPercent: -98 },
+            { xPercent: 0, ease: 'none' },
+            0,
+          );
+
+          // Internal turbine spool dial inside the housing unwinds in sync
+          tl.fromTo(
+            '.mtd-spool-dial',
+            { rotation: 0 },
+            { rotation: -720, svgOrigin: '52 46', ease: 'none' },
+            0,
+          );
         });
-
-        // Unroll the millimeter-marked steel blade across the full screen width
-        tl.fromTo(
-          '.mtd-blade-track',
-          { xPercent: -98 },
-          { xPercent: 0, ease: 'none' },
-          0,
-        );
-
-        // Internal turbine spool dial inside the housing unwinds in sync
-        tl.fromTo(
-          '.mtd-spool-dial',
-          { rotation: 0 },
-          { rotation: -720, svgOrigin: '52 46', ease: 'none' },
-          0,
-        );
-      });
-    }, el);
-
-    return () => ctx.revert();
+      }, el);
+      return () => ctx.revert();
+    });
   }, []);
 
   // Real tape measure: 0 starts at the right end-hook and counts up toward the housing

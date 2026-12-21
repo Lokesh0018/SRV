@@ -5,6 +5,8 @@ import { SERVICES } from '../../data/services';
 import { gsap } from '../../lib/scrollTrigger';
 import { playOnEnter } from '../../lib/reveal';
 import imgFounder from '../../assets/srv-founder.webp';
+import imgFounderAvif from '../../assets/srv-founder.avif';
+import Picture from '../Picture';
 import imgCones from '../../assets/construction-cones.webp';
 import imgHelmet from '../../assets/construction-helmet.webp';
 import imgVest from '../../assets/construction-vest.webp';
@@ -101,8 +103,9 @@ const AboutFounder: React.FC = () => {
           {/* ---------- portrait ---------- */}
           <aside className="af-side">
             <figure className="af-portrait">
-              <img
+              <Picture
                 src={imgFounder}
+                avifSrcSet={imgFounderAvif}
                 alt="P. Narasimha Murthy at his desk in the SRV Associates office"
                 width={800}
                 height={800}

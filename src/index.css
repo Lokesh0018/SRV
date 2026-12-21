@@ -111,6 +111,9 @@ h1, h2, h3, h4, h5, h6 {
   line-height: 1.15;
 }
 
+/* <Picture>: the wrapper adds an AVIF <source> but no box of its own */
+picture.pic { display: contents; }
+
 /* Sections */
 section {
   position: relative;

@@ -22,6 +22,7 @@ import iconCones from '../assets/construction-cones.webp';
 import iconGlasses from '../assets/construction-glasses.webp';
 import { ProjectCta } from '../components/cta';
 import CautionTapeSection from '../components/sections/CautionTapeSection';
+import Picture from '../components/Picture';
 import { prefersReducedMotion } from '../lib/motion';
 import '../styles/GalleryPage.css';
 
@@ -33,6 +34,7 @@ function comparison(id: string, tab: string, discipline: string, specs: string[]
       id: `${id}-${phase.toLowerCase()}`,
       image: `/media/compare/${id}-${phase.toLowerCase()}.webp`,
       srcSet: `/media/compare/${id}-${phase.toLowerCase()}-960.webp 960w, /media/compare/${id}-${phase.toLowerCase()}.webp 1440w`,
+      avifSrcSet: `/media/compare/${id}-${phase.toLowerCase()}-960.avif 960w, /media/compare/${id}-${phase.toLowerCase()}.avif 1440w`,
       title, alt, phase, discipline, specs,
       caption: alt,
       location: 'AI visualization',
@@ -66,12 +68,17 @@ function prefetchPair(idx: number) {
   const pair = COMPARE_PAIRS[idx % COMPARE_PAIRS.length];
   if (prefetchedPairs.has(pair.id)) return;
   prefetchedPairs.add(pair.id);
+  // the stage shows the AVIF, so that is what gets fetched ahead. A preload
+  // with type="image/avif" is skipped by browsers that can't use AVIF; they
+  // simply load their WebP when the pair is shown.
   for (const plate of pair.plates) {
-    const img = new Image();
-    img.decoding = 'async';
-    img.sizes = COMPARE_SIZES;
-    img.srcset = plate.srcSet;
-    img.src = plate.image;
+    const link = document.createElement('link');
+    link.rel = 'preload';
+    link.as = 'image';
+    link.type = 'image/avif';
+    link.imageSrcset = plate.avifSrcSet;
+    link.imageSizes = COMPARE_SIZES;
+    document.head.appendChild(link);
   }
 }
 
@@ -470,10 +477,11 @@ const Gallery: React.FC = () => {
                   onLostPointerCapture={handleStagePointerEnd}
                 >
                   {/* Base Layer: Blueprint / Design Concept (Left Side) */}
-                  <img
+                  <Picture
                     key={`before-${beforePlate.id}`}
                     src={beforePlate.image}
                     srcSet={beforePlate.srcSet}
+                    avifSrcSet={beforePlate.avifSrcSet}
                     sizes={COMPARE_SIZES}
                     alt={beforePlate.alt}
                     width={1440}
@@ -490,10 +498,11 @@ const Gallery: React.FC = () => {
                       back left by the same amount: a composited wipe, no repaint. */}
                   <div className="gp-compare-reveal">
                     <div className="gp-compare-reveal-inner">
-                      <img
+                      <Picture
                         key={`after-${afterPlate.id}`}
                         src={afterPlate.image}
                         srcSet={afterPlate.srcSet}
+                        avifSrcSet={afterPlate.avifSrcSet}
                         sizes={COMPARE_SIZES}
                         alt={afterPlate.alt}
                         width={1440}
@@ -674,7 +683,7 @@ const Gallery: React.FC = () => {
                   aria-label={`Inspect plate ${item.id}: ${item.title}`}
                 >
                   <div className={`gp-card-media${item.fit === 'contain' ? ' is-contain' : ''}`}>
-                    <img
+                    <Picture
                       {...plateThumb(item.image)}
                       sizes="(min-width: 1024px) 58vw, (min-width: 768px) 50vw, 100vw"
                       alt={item.alt}

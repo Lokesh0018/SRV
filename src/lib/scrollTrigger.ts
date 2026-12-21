@@ -57,4 +57,69 @@ export function refreshOnLayoutChange(target: Element = document.body): () => vo
   };
 }
 
+/*
+ * Defers a section's ScrollTrigger setup until the section comes near the
+ * viewport. Creating a trigger measures the page (a forced layout), and doing
+ * that at mount for every scrubbed section, most of them far below the fold,
+ * was the largest JS cost of a phone page load. `margin` is how far beyond the
+ * screen (in viewport heights, above and below) the section must come before
+ * its triggers are created: far enough that a scrubbed tween has already
+ * applied its start state before anything is visible. Triggers created after
+ * load measure only themselves, and the layout-change refresh still keeps them
+ * in place. `setup` may return a cleanup (e.g. ctx.revert). One observer is
+ * shared per margin. Returns a cleanup that cancels or undoes the setup.
+ */
+type Pending = Map<Element, Array<() => void>>;
+const nearObservers = new Map<number, { io: IntersectionObserver; pending: Pending }>();
+
+function nearObserver(margin: number) {
+  let o = nearObservers.get(margin);
+  if (!o) {
+    const pending: Pending = new Map();
+    const io = new IntersectionObserver(
+      (records) => {
+        for (const r of records) {
+          if (!r.isIntersecting) continue;
+          io.unobserve(r.target);
+          const run = pending.get(r.target);
+          pending.delete(r.target);
+          run?.forEach((fn) => fn());
+        }
+      },
+      { rootMargin: `${margin * 100}% 0px` },
+    );
+    o = { io, pending };
+    nearObservers.set(margin, o);
+  }
+  return o;
+}
+
+export function setupWhenNear(el: Element, setup: () => (() => void) | void, margin = 1.5): () => void {
+  if (!('IntersectionObserver' in window)) return setup() ?? (() => {});
+
+  let undo: (() => void) | void;
+  let done = false;
+  const run = () => {
+    if (!done) undo = setup();
+  };
+  const { io, pending } = nearObserver(margin);
+  const list = pending.get(el);
+  if (list) list.push(run);
+  else {
+    pending.set(el, [run]);
+    io.observe(el);
+  }
+
+  return () => {
+    done = true;
+    const rest = pending.get(el)?.filter((fn) => fn !== run);
+    if (rest?.length) pending.set(el, rest);
+    else if (pending.has(el)) {
+      pending.delete(el);
+      io.unobserve(el);
+    }
+    undo?.();
+  };
+}
+
 export { gsap, ScrollTrigger };

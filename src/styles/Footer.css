@@ -95,6 +95,11 @@
   pointer-events: none;
   animation: footer-seam-sweep 6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
+/* the sweep runs along the footer's top edge, just above the divider: once
+   the divider is scrolled out of view (data-offscreen), so is the sweep */
+.footer-main:has(> .footer-divider[data-offscreen])::after {
+  animation-play-state: paused;
+}
 
 .footer-divider-line {
   position: relative;

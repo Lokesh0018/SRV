@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { SERVICES, serviceImage } from '../../data/services';
+import Picture from '../Picture';
 import { prefersReducedMotion } from '../../lib/motion';
 import FloatingProps, { type FloatingProp } from '../FloatingProps';
 import imgGlasses from '../../assets/construction-glasses.webp';
@@ -117,7 +118,7 @@ const ServicesSection: React.FC = () => {
             }}
           >
             <div className="services-stage-media">
-              <img
+              <Picture
                 key={active.id}
                 {...serviceImage(active.slug)} sizes="(max-width: 760px) 100vw, 50vw"
                 alt={active.title}

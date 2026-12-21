@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
-import { gsap } from '../lib/scrollTrigger';
+import { gsap, setupWhenNear } from '../lib/scrollTrigger';
 import '../styles/FloatingProps.css';
 
 export type FloatingProp = {
@@ -25,26 +25,29 @@ export default function FloatingProps({ props, className }: { props: FloatingPro
   useLayoutEffect(() => {
     const el = root.current;
     if (!el) return;
-    const ctx = gsap.context(() => {
-      gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
-        el.querySelectorAll<HTMLElement>(':scope > .fp-prop').forEach((spot, i) => {
-          const { travel, turn } = props[i];
-          gsap.fromTo(
-            spot.firstElementChild,
-            { y: `${travel / 2}vh`, rotation: -turn / 2 },
-            {
-              y: `${-travel / 2}vh`,
-              rotation: turn / 2,
-              ease: 'none',
-              // the static spot is the trigger, so the moving image never
-              // shifts its own start and end points
-              scrollTrigger: { trigger: spot, start: 'top bottom', end: 'bottom top', scrub: 1, invalidateOnRefresh: true },
-            },
-          );
+    // triggers are created only once the section nears the screen
+    return setupWhenNear(el, () => {
+      const ctx = gsap.context(() => {
+        gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+          el.querySelectorAll<HTMLElement>(':scope > .fp-prop').forEach((spot, i) => {
+            const { travel, turn } = props[i];
+            gsap.fromTo(
+              spot.firstElementChild,
+              { y: `${travel / 2}vh`, rotation: -turn / 2 },
+              {
+                y: `${-travel / 2}vh`,
+                rotation: turn / 2,
+                ease: 'none',
+                // the static spot is the trigger, so the moving image never
+                // shifts its own start and end points
+                scrollTrigger: { trigger: spot, start: 'top bottom', end: 'bottom top', scrub: 1, invalidateOnRefresh: true },
+              },
+            );
+          });
         });
-      });
-    }, el);
-    return () => ctx.revert();
+      }, el);
+      return () => ctx.revert();
+    });
   }, [props]);
 
   return (
