@@ -21,6 +21,7 @@ import iconHelmet from '../assets/construction-helmet.webp';
 import iconCones from '../assets/construction-cones.webp';
 import iconGlasses from '../assets/construction-glasses.webp';
 import { ProjectCta } from '../components/cta';
+import CautionTapeSection from '../components/sections/CautionTapeSection';
 import { prefersReducedMotion } from '../lib/motion';
 import '../styles/GalleryPage.css';
 
@@ -702,6 +703,9 @@ const Gallery: React.FC = () => {
           </div>
         </div>
       </section>
+
+      {/* ---------- site-perimeter tapes: hand-off from the archive to the CTA ---------- */}
+      <CautionTapeSection className="tape--canvas" />
 
       {/* ---------- CTA: shared crane banner ---------- */}
       <ProjectCta background="canvas" />

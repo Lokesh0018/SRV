@@ -6,6 +6,7 @@ import { SERVICES, serviceImage, serviceImageSmall } from '../data/services';
 import ParallaxIcons from '../components/ParallaxIcons';
 import ServiceDetailModal from '../components/ServiceDetailModal';
 import { ProjectCta } from '../components/cta';
+import CautionTapeSection from '../components/sections/CautionTapeSection';
 import { useServiceModal } from '../hooks/useServiceModal';
 import iconTape from '../assets/construction-measuring-tape.webp';
 import iconHelmet from '../assets/construction-helmet.webp';
@@ -508,6 +509,9 @@ const Services: React.FC = () => {
           </div>
         </div>
       </section>
+
+      {/* ---------- site-perimeter tapes: hand-off from the catalogue to the CTA ---------- */}
+      <CautionTapeSection className="sp-tape" />
 
       {/* ---------- CTA: shared crane banner ---------- */}
       <ProjectCta background="canvas" secondaryHref="/gallery" secondaryLabel="See our projects" />

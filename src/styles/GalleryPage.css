@@ -596,6 +596,8 @@
   overflow-x: clip;
   padding-block: clamp(2.5rem, 6vh, 4.5rem) clamp(4rem, 9vh, 6rem);
 }
+/* the caution tapes below already open up space before the CTA */
+.gp-showcase:has(+ .caution-tape-section) { padding-bottom: clamp(1.5rem, 4vh, 2.5rem); }
 
 .gp-controls-bar {
   display: flex;

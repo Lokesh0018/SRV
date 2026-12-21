@@ -750,6 +750,12 @@
   position: relative;
   overflow: hidden;
 }
+/* the caution tapes below already open up space before the CTA */
+.sp-list:has(+ .caution-tape-section) { padding-bottom: clamp(1.5rem, 4vh, 2.5rem); }
+
+/* Caution tapes between the catalogue and the CTA: flat canvas, the same
+   ground as both neighbours, so the strip has no seam on either side. */
+.caution-tape-section.sp-tape { background: var(--color-canvas); }
 
 .sp-list-head {
   display: grid;
