@@ -43,7 +43,7 @@ const AboutHero: React.FC = () => {
           src={PHOTO_LG}
           srcSet={`${PHOTO_SM} 640w, ${PHOTO_MD} 960w, ${PHOTO_LG} 1440w`}
           avifSrcSet={PHOTO_AVIF}
-          sizes="(max-width: 1023px) 178vh, 100vw"
+          sizes="(max-width: 640px) 82svh, (max-width: 1023px) 178vh, 100vw"
           alt=""
           width={1440}
           height={810}

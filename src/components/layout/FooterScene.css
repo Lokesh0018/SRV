@@ -5,7 +5,7 @@
    SVGs (viewBox height 180, ground at y 170) dropped from the edges as the
    screen narrows. Motion: transform / opacity / stroke-dashoffset only,
    timed by useSceneClock in FooterAnimation.tsx (30 fps, stopped off-screen).
-   [data-still] (phones, Data Saver) and reduced motion show the finished frame.
+   [data-still] (Data Saver) and reduced motion show the finished frame.
    ===================================================================== */
 
 .footer-animation-wrapper {

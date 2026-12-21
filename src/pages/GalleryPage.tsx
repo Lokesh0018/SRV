@@ -95,6 +95,9 @@ function prefetchPair(idx: number) {
 
 type LightboxDir = 'open' | 'next' | 'prev';
 
+/** Minimum horizontal travel, in px, for a swipe to step the lightbox. */
+const LB_SWIPE_PX = 48;
+
 interface LightboxState {
   id: string | null;
   prevId: string | null;
@@ -110,6 +113,7 @@ const GalleryPage: React.FC = () => {
   const badgeAfterRef = useRef<HTMLSpanElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const lastTriggerRef = useRef<HTMLElement | null>(null);
+  const lbTouchRef = useRef<{ x: number; y: number } | null>(null);
   const draggingRef = useRef(false);
   const wipeRef = useRef(50);
   const phaseRef = useRef(0);
@@ -732,7 +736,23 @@ const GalleryPage: React.FC = () => {
               if (e.target === e.currentTarget) closeLightbox();
             }}
           >
-            <div className="gp-lightbox-panel">
+            <div
+              className="gp-lightbox-panel"
+              onTouchStart={(e) => {
+                const t = e.touches[0];
+                lbTouchRef.current = { x: t.clientX, y: t.clientY };
+              }}
+              onTouchEnd={(e) => {
+                // a horizontal swipe steps between plates (phones)
+                const start = lbTouchRef.current;
+                lbTouchRef.current = null;
+                if (!start) return;
+                const t = e.changedTouches[0];
+                const dx = t.clientX - start.x;
+                const dy = t.clientY - start.y;
+                if (Math.abs(dx) > LB_SWIPE_PX && Math.abs(dx) > Math.abs(dy) * 1.5) stepLightbox(dx < 0 ? 1 : -1);
+              }}
+            >
               <div className="gp-lightbox-media">
                 {prevSelectedItem && lightboxDir !== 'open' && (
                   <div
@@ -749,15 +769,26 @@ const GalleryPage: React.FC = () => {
                 >
                   <img src={selectedItem.image} alt={selectedItem.alt} decoding="async" />
                 </div>
-                <span key={`lb-cnt-${selectedItem.id}`} className="gp-lightbox-counter">
-                  PLATE {selectedItem.id} · {selectedIndex + 1} / {lightboxItems.length}
-                </span>
+                <div className="gp-lb-progress" aria-hidden="true">
+                  <span key={`lb-cnt-${selectedItem.id}`} className="gp-lb-count">
+                    <b>{String(selectedIndex + 1).padStart(2, '0')}</b> /{' '}
+                    {String(lightboxItems.length).padStart(2, '0')}
+                  </span>
+                  <span className="gp-lb-track">
+                    {lightboxItems.map((item, i) => (
+                      <i
+                        key={item.id}
+                        className={i === selectedIndex ? 'is-active' : i < selectedIndex ? 'is-done' : undefined}
+                      />
+                    ))}
+                  </span>
+                </div>
               </div>
 
               <div className="gp-lightbox-side">
                 <div className="gp-lightbox-top">
                   <span className="gp-lightbox-discipline">
-                    {selectedItem.discipline} · PLATE {selectedItem.id}
+                    {selectedItem.discipline} <span>· Plate {selectedItem.id}</span>
                   </span>
                   <button
                     ref={closeBtnRef}
@@ -797,15 +828,20 @@ const GalleryPage: React.FC = () => {
                   </dl>
 
                   <div className="gp-lightbox-specs">
-                    <p className="gp-lightbox-specs-label">Scope Highlights</p>
-                    <ul>
-                      {selectedItem.specs.map((spec) => (
+                    <p className="gp-lightbox-specs-label">Scope highlights</p>
+                    <ol>
+                      {selectedItem.specs.map((spec, i) => (
                         <li key={spec}>
-                          <Check size={14} strokeWidth={2.5} aria-hidden="true" />
-                          <span>{spec}</span>
+                          <span className="gp-lb-spec-num" aria-hidden="true">
+                            {String(i + 1).padStart(2, '0')}
+                          </span>
+                          <span className="gp-lb-spec-name">{spec}</span>
+                          <span className="gp-lb-spec-tick" aria-hidden="true">
+                            <Check size={13} strokeWidth={3} />
+                          </span>
                         </li>
                       ))}
-                    </ul>
+                    </ol>
                   </div>
                 </div>
 
@@ -814,7 +850,7 @@ const GalleryPage: React.FC = () => {
                     <button
                       type="button"
                       className="gp-lightbox-step"
-                      aria-label="Previous plate"
+                      aria-label={`Previous plate: ${lightboxItems[(selectedIndex - 1 + lightboxItems.length) % lightboxItems.length].title}`}
                       onClick={() => stepLightbox(-1)}
                     >
                       <ArrowLeft size={17} strokeWidth={2} />
@@ -823,7 +859,7 @@ const GalleryPage: React.FC = () => {
                     <button
                       type="button"
                       className="gp-lightbox-step"
-                      aria-label="Next plate"
+                      aria-label={`Next plate: ${lightboxItems[(selectedIndex + 1) % lightboxItems.length].title}`}
                       onClick={() => stepLightbox(1)}
                     >
                       <span>Next</span>

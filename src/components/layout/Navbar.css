@@ -194,36 +194,186 @@ nav.scrolled .logo img,
   cursor: pointer;
 }
 
+/* the phone menu's extras; hidden on the desktop bar */
+.nav-scrim,
+.nav-menu-contact {
+  display: none;
+}
+
+/* ---------------------------------------------------------------------
+   Phone/tablet menu: a sheet that drops from under the bar over a dimmed
+   page. Big numbered rows, the CTA, then call/email shortcuts.
+   --------------------------------------------------------------------- */
 @media (max-width: 900px) {
   .nav-toggle { display: inline-flex; }
+
+  .nav-scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: calc(var(--z-nav) - 1);
+    background: rgba(10, 10, 10, 0.55);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0s linear 0.3s;
+  }
+  .nav-scrim.is-open {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.3s ease, visibility 0s;
+  }
+
   .nav-links {
-    display: none;
+    display: flex;
     position: absolute;
     top: 100%;
     left: 0;
     right: 0;
     flex-direction: column;
-    align-items: flex-start;
+    align-items: stretch;
     gap: 0;
     margin: 0;
-    padding: 0.75rem var(--hp-gutter) 1.5rem;
+    padding: 0.5rem var(--hp-gutter) calc(1.5rem + env(safe-area-inset-bottom));
+    max-height: calc(100dvh - 100%);
+    overflow-y: auto;
+    overscroll-behavior: contain;
     background: #121212;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 0 0 1.5rem 1.5rem;
+    box-shadow: 0 32px 60px -24px rgba(0, 0, 0, 0.7);
+    counter-reset: nav-item;
+    /* closed: hidden from view, taps and the tab order */
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-0.75rem);
+    transition: opacity 0.22s ease, transform 0.3s var(--ease-quiet), visibility 0s linear 0.3s;
   }
-  nav.is-open .nav-links,
-  .site-nav.is-open .nav-links { display: flex; }
-  .nav-links .nav-link { display: block; padding: 0.85rem 0; }
+  .site-nav.is-open .nav-links {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.22s ease, transform 0.3s var(--ease-quiet), visibility 0s;
+  }
+
+  /* rows rise in one after another as the sheet opens */
+  .nav-links > li {
+    opacity: 0;
+    transform: translateY(0.5rem);
+    transition: opacity 0.2s ease, transform 0.3s var(--ease-quiet);
+  }
+  .site-nav.is-open .nav-links > li {
+    opacity: 1;
+    transform: none;
+    transition-delay: calc(60ms + var(--i, 0) * 40ms);
+  }
+
+  .nav-links > li:not(.nav-links-cta):not(.nav-menu-contact) {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  /* "01  Home  >" */
+  .nav-links .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-height: 60px;
+    padding: 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    text-transform: none;
+    color: rgba(255, 255, 255, 0.82);
+  }
+  .nav-links .nav-link::before {
+    counter-increment: nav-item;
+    content: counter(nav-item, decimal-leading-zero);
+    min-width: 1.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.45);
+  }
+  /* the desktop underline becomes a chevron at the row's end */
+  .nav-links .nav-link::after {
+    position: static;
+    width: 8px;
+    height: 8px;
+    margin-left: auto;
+    margin-right: 4px;
+    border-radius: 0;
+    background: none;
+    border-top: 2px solid currentColor;
+    border-right: 2px solid currentColor;
+    transform: rotate(45deg);
+    opacity: 0.35;
+    transition: opacity 0.2s ease, transform 0.2s var(--ease-quiet);
+  }
+  .nav-links .nav-link:hover::after {
+    transform: rotate(45deg);
+  }
+  .nav-links .nav-link.is-active {
+    color: #ffffff;
+  }
+  .nav-links .nav-link.is-active::before,
+  .nav-links .nav-link.is-active::after {
+    color: var(--color-accent);
+    opacity: 1;
+  }
+  .nav-links .nav-link:active {
+    color: #ffffff;
+  }
+  .nav-links .nav-link:focus-visible {
+    outline-offset: -2px;
+  }
+
   .nav-links-cta {
     width: 100%;
-    margin: 0.875rem 0 0;
-    padding-top: 0.875rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    margin: 1.25rem 0 0;
   }
   .nav-cta {
     width: 100%;
     justify-content: space-between;
-    min-height: 44px;
-    padding: 0.3125rem 0.375rem 0.3125rem 1.25rem;
+    min-height: 54px;
+    padding: 0.375rem 0.4375rem 0.375rem 1.375rem;
+    font-size: 0.8125rem;
+  }
+  .nav-cta-icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .nav-menu-contact {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.625rem;
+    margin-top: 0.75rem;
+  }
+  .nav-menu-contact a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 48px;
+    padding: 0 0.75rem;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.86);
+    white-space: nowrap;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+  .nav-menu-contact a:active {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.28);
+  }
+  .nav-menu-contact svg {
+    color: var(--color-accent);
+  }
+  .nav-menu-contact a:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
   }
 }
 
@@ -274,7 +424,8 @@ body[data-hero-dark] .site-nav:not(.scrolled):not(.is-open) .nav-toggle {
 @media (prefers-reduced-motion: reduce) {
   .site-nav,
   .site-nav *,
-  .site-nav *::after {
+  .site-nav *::after,
+  .nav-scrim {
     transition: none !important;
   }
 }

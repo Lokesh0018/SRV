@@ -459,7 +459,25 @@
 }
 
 .footer-contact address {
+  display: grid;
   font-style: normal;
+}
+
+.footer-contact address > span {
+  text-wrap: pretty;
+}
+
+/* hours as a small table: days, then times, one row per day range */
+.footer-hours {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: start;
+  gap: 0 1rem;
+}
+
+.footer-hours-time {
+  color: var(--footer-text);
+  white-space: nowrap;
 }
 
 /* ---------- CTA card ---------- */
@@ -708,37 +726,166 @@
 }
 
 @media (max-width: 560px) {
+  .footer-main {
+    padding-top: 3.5rem;
+  }
+
   .footer-grid {
     grid-template-columns: minmax(0, 1fr);
-    gap: 1.75rem;
+    gap: 2rem;
   }
-  /* Explore as a two-column list of comfortable tap targets */
+
+  /* brand: logo and social icons share a row, the line about SRV below */
+  .brand-col {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-areas:
+      'logo social'
+      'desc desc';
+    align-items: center;
+    gap: 1rem;
+  }
+  .footer-logo {
+    grid-area: logo;
+    margin: 0;
+  }
+  .footer-logo img {
+    height: 46px;
+  }
+  .footer-social {
+    grid-area: social;
+    justify-self: end;
+  }
+  .footer-desc {
+    grid-area: desc;
+    margin: 0;
+    max-width: none;
+  }
+
+  .footer-heading {
+    margin-bottom: 0.5rem;
+  }
+
+  /* Explore: two columns of ruled rows, each a full-width tap target */
   .footer-links {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    column-gap: 1rem;
+    column-gap: 1.25rem;
+  }
+  .footer-links li {
+    border-bottom: 1px solid var(--footer-line);
   }
   .footer-links a {
     display: flex;
     align-items: center;
-    min-height: 44px;
+    justify-content: space-between;
+    min-height: 48px;
     padding: 0;
-    background-position: 0 calc(100% - 10px);
+    background: none;
   }
-  .footer-contact li { font-size: 1rem; }
-  .footer-btn { width: 100%; }
+  .footer-links a::after {
+    content: '';
+    width: 6px;
+    height: 6px;
+    margin-right: 3px;
+    border-top: 1.5px solid currentColor;
+    border-right: 1.5px solid currentColor;
+    transform: rotate(45deg);
+    opacity: 0.4;
+  }
+  .footer-links a:active {
+    color: var(--footer-accent-soft);
+  }
+
+  /* Contact: one card of rows with icon tiles; each row with a link is
+     tappable end to end (the link's ::after covers the row) */
+  .footer-contact {
+    gap: 0;
+    border: 1px solid var(--footer-line);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.03);
+    overflow: hidden;
+  }
+  .footer-contact li {
+    position: relative;
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 0.875rem;
+    align-items: center;
+    min-height: 60px;
+    padding: 0.75rem 1rem;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    border-bottom: 1px solid var(--footer-line);
+    transition: background-color 0.15s ease;
+  }
+  .footer-contact li:last-child {
+    border-bottom: 0;
+  }
+  .footer-contact svg {
+    width: 36px;
+    height: 36px;
+    margin: 0;
+    padding: 10px;
+    border-radius: 10px;
+    background: rgba(243, 106, 22, 0.12);
+    color: var(--footer-accent-soft);
+  }
+  /* too narrow for days and times side by side: times under their days */
+  .footer-hours {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .footer-hours-time:not(:last-child) {
+    margin-bottom: 0.25rem;
+  }
+  .footer-contact a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .footer-contact li:has(a):active {
+    background: rgba(255, 255, 255, 0.05);
+  }
+  /* the stretched link's own outline would hug the text: ring the row */
+  .footer-contact a:focus-visible {
+    outline: none;
+  }
+  .footer-contact li:has(a:focus-visible) {
+    box-shadow: inset 0 0 0 2px var(--color-accent);
+  }
+
+  .footer-cta {
+    padding: 1.25rem;
+  }
+  .footer-btn {
+    width: 100%;
+    min-height: 48px;
+  }
+
+  /* bottom bar: legal links and back-to-top first, copyright and credit
+     beneath, clear of the home indicator on notched phones */
   .footer-bottom-content {
-    flex-direction: column;
+    flex-direction: column-reverse;
     justify-content: center;
+    gap: 0.25rem;
     text-align: center;
-    padding-block: 0.75rem 0.25rem;
+    padding-top: 0.5rem;
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
   }
   .footer-legal {
     justify-content: center;
+    gap: 0 1.25rem;
+    width: 100%;
+    border-bottom: 1px solid var(--footer-line);
   }
   .footer-meta {
     flex-direction: column;
-    padding-top: 0.25rem;
+    gap: 0;
+    padding-top: 0.5rem;
+    font-size: 0.75rem;
+    color: rgba(255, 255, 255, 0.6);
+  }
+  .footer-credit a {
+    min-height: 36px;
   }
   .footer-credit::before { display: none; }
 }

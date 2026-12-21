@@ -152,7 +152,11 @@ const Footer: React.FC = () => {
               <li>
                 <MapPin size={16} strokeWidth={1.75} aria-hidden="true" />
                 <a href={MAPS_DIRECTIONS_URL} target="_blank" rel="noopener noreferrer">
-                  <address>{CONTACT.addressLines.join(', ')}</address>
+                  <address>
+                    {CONTACT.addressLines.map((l) => (
+                      <span key={l}>{l}</span>
+                    ))}
+                  </address>
                 </a>
               </li>
               <li>
@@ -165,7 +169,14 @@ const Footer: React.FC = () => {
               </li>
               <li>
                 <Clock size={16} strokeWidth={1.75} aria-hidden="true" />
-                <span>{CONTACT.hours.map((h) => `${h.days}: ${h.time}`).join(' · ')}</span>
+                <span className="footer-hours">
+                  {CONTACT.hours.map((h) => (
+                    <React.Fragment key={h.days}>
+                      <span>{h.days}</span>
+                      <span className="footer-hours-time">{h.time}</span>
+                    </React.Fragment>
+                  ))}
+                </span>
               </li>
             </ul>
           </div>

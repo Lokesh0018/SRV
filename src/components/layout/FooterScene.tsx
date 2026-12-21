@@ -1233,15 +1233,19 @@ const Bridge: React.FC = () => {
  * hand to the GPU: every frame restyles and repaints the scene on the main
  * thread. To keep that affordable this clock owns their timing:
  *   - it advances them FPS times a second instead of on every display frame
- *     (the motions are slow, so 30 fps reads the same and costs half);
+ *     (the motions are slow, so 30 fps reads the same and costs half); on
+ *     phones, where the strip is small and only two or three worksites fit,
+ *     it runs at PHONE_FPS;
  *   - it stops while the scene is off-screen or the tab is hidden;
- *   - on phones and under Data Saver it never starts: the wrapper gets
- *     data-still and CSS shows the finished frame (as for reduced motion).
+ *   - under Data Saver it never starts: the wrapper gets data-still and CSS
+ *     shows the finished frame (as for reduced motion).
  */
 const FPS = 30;
-const STILL_QUERY = '(max-width: 767px)';
+const PHONE_FPS = 20;
+const PHONE_QUERY = '(max-width: 767px)';
 
-const wantsStill = () => prefersLightData() || window.matchMedia(STILL_QUERY).matches;
+const wantsStill = () => prefersLightData();
+const frameMs = () => 1000 / (window.matchMedia(PHONE_QUERY).matches ? PHONE_FPS : FPS);
 
 function useSceneClock(rootRef: React.RefObject<HTMLDivElement | null>) {
   useEffect(() => {
@@ -1254,6 +1258,7 @@ function useSceneClock(rootRef: React.RefObject<HTMLDivElement | null>) {
     let timer = 0;
     let frame = 0;
     let inView = false;
+    let stepMs = frameMs();
     const start = new WeakMap<Animation, { base: number; at: number }>();
     // CSS cancels an animation when its module is hidden; setting a time would revive it.
     const cancelled = new WeakSet<Animation>();
@@ -1284,7 +1289,7 @@ function useSceneClock(rootRef: React.RefObject<HTMLDivElement | null>) {
       sceneTime += Math.min(now - lastWall, 250); // no jump after a stall
       lastWall = now;
       if (!frame) frame = requestAnimationFrame(apply);
-      timer = window.setTimeout(tick, 1000 / FPS);
+      timer = window.setTimeout(tick, stepMs);
     };
 
     const stop = () => {
@@ -1311,6 +1316,7 @@ function useSceneClock(rootRef: React.RefObject<HTMLDivElement | null>) {
     const onResize = () => {
       window.clearTimeout(resizeTimer);
       resizeTimer = window.setTimeout(() => {
+        stepMs = frameMs();
         update();
         if (timer) collect();
       }, 200);

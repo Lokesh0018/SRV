@@ -209,20 +209,90 @@
   .ah-cred:nth-child(n + 3) { border-top: 1px solid rgba(255, 255, 255, 0.12); }
 }
 
-/* ---------- mobile: photo behind the top, copy over a deeper shade ---------- */
+/* ---------- mobile: the photo is a clear band at the top, the copy sits
+   below it on the dark ground (never over the engineer's face), the two
+   buttons share a row and the credentials become a 2x2 grid. ---------- */
 @media (max-width: 640px) {
-  .ah { min-height: 100svh; }
-  .ah-photo { object-position: 64% 22%; }
+  .ah {
+    display: block;
+    min-height: 0;
+  }
+
+  .ah-media {
+    bottom: auto;
+    height: clamp(17rem, 46svh, 24rem);
+  }
+  .ah-photo { object-position: 60% 26%; }
   .ah-shade {
     background:
-      linear-gradient(180deg, rgba(15, 14, 13, 0.6) 0%, rgba(15, 14, 13, 0.25) 18%, rgba(15, 14, 13, 0.82) 46%, rgba(15, 14, 13, 0.96) 70%);
+      linear-gradient(180deg, rgba(15, 14, 13, 0.62) 0%, rgba(15, 14, 13, 0) 26%),
+      linear-gradient(0deg, #0f0e0d 0%, #0f0e0d 10%, rgba(15, 14, 13, 0.88) 26%, rgba(15, 14, 13, 0.45) 46%, rgba(15, 14, 13, 0) 66%);
   }
-  .ah-inner { padding-top: 12rem; }
-  .ah-tag { font-size: 0.6875rem; }
-  .ah-actions .ap-btn { flex: 1 1 100%; }
-  .ah-creds { grid-template-columns: 1fr; }
-  .ah-cred { padding: 0.875rem 1.125rem; }
-  .ah-cred + .ah-cred { border-left: 0; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+
+  /* copy starts where the photo begins to dissolve */
+  .ah-inner {
+    padding-top: calc(clamp(17rem, 46svh, 24rem) - 4.5rem);
+    padding-bottom: 2rem;
+  }
+
+  .ah-tag {
+    padding: 0.4rem 0.8rem 0.4rem 0.7rem;
+    font-size: 0.6875rem;
+    background: rgba(15, 14, 13, 0.55);
+  }
+
+  .ah-title {
+    margin-top: 1rem;
+    font-size: clamp(2.125rem, 10vw, 2.625rem);
+    line-height: 1.02;
+  }
+
+  .ah-lede {
+    margin-top: 1rem;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.78);
+  }
+
+  .ah-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.625rem;
+    margin-top: 1.5rem;
+  }
+  .ah-actions .ap-btn {
+    padding-inline: 0.75rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+  }
+
+  /* 2x2: each cell is icon on top, label, then value */
+  .ah-creds {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 1fr;
+    margin-top: 2rem;
+    border-radius: 0.875rem;
+  }
+  .ah-cred,
+  .ah-cred--founder {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.625rem;
+    padding: 0.9rem 0.9rem 1rem;
+  }
+  .ah-cred + .ah-cred { border-left: 0; border-top: 0; }
+  .ah-cred:nth-child(even) { border-left: 1px solid rgba(255, 255, 255, 0.12); }
+  .ah-cred:nth-child(n + 3) { border-top: 1px solid rgba(255, 255, 255, 0.12); }
+
+  .ah-cred-icon { width: 36px; height: 36px; }
+  .ah-avatar { width: 36px; height: 36px; }
+  .ah-cred-label { font-size: 0.625rem; }
+  .ah-cred-value {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

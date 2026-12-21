@@ -385,9 +385,85 @@
 .ac-board-link:hover { text-decoration: underline; }
 .ac-board-link:focus-visible { outline: 2px solid var(--site-ink); outline-offset: 2px; border-radius: 4px; }
 
+/* Below the full crane scene the sign still hangs: a short cable, the striped
+   hook block and two slings sit above it, so it reads as the crane's load. */
+@media (max-width: 1359px) {
+  .ac-cable,
+  .ac-hook,
+  .ac-slings { display: block; }
+  /* The sign sways gently on its cable, pivoting at the cable's top. It is a
+     CSS loop, so the section's data-offscreen pause (global.css) stops it
+     whenever the banner is out of view. It holds still while the pointer is
+     on it or a link inside has focus, so the rows are steady to tap. */
+  .ac-load {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transform-origin: 50% 0;
+    animation: ac-sway 3.6s ease-in-out infinite alternate;
+  }
+  .ac-load:hover,
+  .ac-load:focus-within { animation-play-state: paused; }
+  /* the cable fades in from above, as if the crane is just out of frame */
+  .ac-cable { height: 26px; background: linear-gradient(rgba(217, 217, 217, 0), #b5b5b5); }
+  .ac-slings { width: 86%; height: 16px; }
+}
+
+@keyframes ac-sway {
+  from { transform: rotate(-1.6deg); }
+  to { transform: rotate(1.6deg); }
+}
+
+/* ---------- phones ---------- */
 @media (max-width: 639px) {
+  .ac { padding-block: 2.5rem 3rem; }
+
+  .ac-card {
+    gap: 1.5rem;
+    padding: 2.25rem 1.25rem 1.75rem;
+    border-radius: 1.375rem;
+  }
+  .ac-mark--tl,
+  .ac-mark--tr { top: 20px; }
+
+  /* the kicker stays on one line */
+  .ac-kicker {
+    gap: 0.5rem;
+    padding: 0.4rem 0.75rem;
+    font-size: 0.625rem;
+    letter-spacing: 0.12em;
+    white-space: nowrap;
+  }
+
+  .ac-title { margin-top: 0.9rem; font-size: clamp(2rem, 9vw, 2.375rem); }
+  .ac-text { margin-top: 0.75rem; font-size: 1rem; line-height: 1.6; }
+
+  .ac-actions { gap: 0.625rem; margin-top: 1.5rem; }
   .ac-btn { flex: 1 1 100%; }
   .ac-btn--primary { justify-content: space-between; }
+  .ac-btn--ghost { min-height: 48px; }
+
+  /* sign: contact rows become full-width 48px tap rows, ruled like a form */
+  .ac-board { padding: 0.875rem 1rem 1.375rem; }
+  .ac-board-name { font-size: 1.125rem; }
+  .ac-board-list { margin-top: 0.625rem; padding-top: 0; }
+  .ac-board-list li + li { border-top: 1px dashed rgba(18, 19, 21, 0.3); }
+  .ac-board-link,
+  .ac-board-hours { min-height: 48px; }
+  .ac-board-link { width: 100%; }
+  .ac-board-link::after {
+    content: '';
+    flex: none;
+    width: 7px;
+    height: 7px;
+    margin-left: auto;
+    margin-right: 4px;
+    border-top: 2px solid currentColor;
+    border-right: 2px solid currentColor;
+    transform: rotate(45deg);
+    opacity: 0.7;
+  }
+  .ac-board-link:active { background: rgba(18, 19, 21, 0.06); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -396,7 +472,8 @@
   .ac-avi,
   .ac-win,
   .ac-spark,
-  .ac-spark-glow { animation: none; }
+  .ac-spark-glow,
+  .ac-load { animation: none; }
   .ac-btn-arrow { transition: none; }
 }
 

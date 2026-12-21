@@ -7,6 +7,9 @@ import Picture from '../shared/Picture';
 import type { ModalDirection } from '../../hooks/useServiceModal';
 import './ServiceDetailModal.css';
 
+/** Minimum horizontal travel, in px, for a swipe to step. */
+const SWIPE_PX = 48;
+
 interface ServiceDetailModalProps {
   modalIndex: number | null;
   prevModalIndex: number | null;
@@ -26,6 +29,7 @@ const ServiceDetailModal: React.FC<ServiceDetailModalProps> = ({
   contactHref = '/contact',
 }) => {
   const modalCloseRef = useRef<HTMLButtonElement>(null);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
   const isModalOpen = modalIndex !== null;
 
   useEffect(() => {
@@ -53,7 +57,27 @@ const ServiceDetailModal: React.FC<ServiceDetailModalProps> = ({
     prevModalIndex !== null && prevModalIndex !== modalIndex ? SERVICES[prevModalIndex] : null;
   const prevModalMedia = prevModalService ? serviceImage(prevModalService.slug) : null;
 
-  if (!modalService || !ModalIcon || !modalMedia) return null;
+  if (!modalService || !ModalIcon || !modalMedia || modalIndex === null) return null;
+
+  const total = SERVICES.length;
+  const totalLabel = String(total).padStart(2, '0');
+  const nextService = SERVICES[(modalIndex + 1) % total];
+  const prevService = SERVICES[(modalIndex - 1 + total) % total];
+
+  // A horizontal swipe on the panel steps between disciplines (phones).
+  const onTouchStart = (e: React.TouchEvent) => {
+    const t = e.touches[0];
+    touchStart.current = { x: t.clientX, y: t.clientY };
+  };
+  const onTouchEnd = (e: React.TouchEvent) => {
+    const start = touchStart.current;
+    touchStart.current = null;
+    if (!start) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    if (Math.abs(dx) > SWIPE_PX && Math.abs(dx) > Math.abs(dy) * 1.5) onStep(dx < 0 ? 1 : -1);
+  };
 
   return createPortal(
     <div
@@ -65,7 +89,7 @@ const ServiceDetailModal: React.FC<ServiceDetailModalProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="sp-modal-panel">
+      <div className="sp-modal-panel" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
         <div className="sp-modal-media">
           {prevModalService && prevModalMedia && modalDir !== 'open' && (
             <div
@@ -100,9 +124,19 @@ const ServiceDetailModal: React.FC<ServiceDetailModalProps> = ({
               decoding="async"
             />
           </div>
-          <span key={`counter-${modalService.slug}`} className="sp-modal-counter">
-            SHEET {modalService.id} · {(modalIndex ?? 0) + 1} / {SERVICES.length}
-          </span>
+          <div className="sp-modal-progress" aria-hidden="true">
+            <span key={`counter-${modalService.slug}`} className="sp-modal-count">
+              <b>{modalService.id}</b> / {totalLabel}
+            </span>
+            <span className="sp-modal-track">
+              {SERVICES.map((s, i) => (
+                <i
+                  key={s.slug}
+                  className={i === modalIndex ? 'is-active' : i < modalIndex ? 'is-done' : undefined}
+                />
+              ))}
+            </span>
+          </div>
         </div>
 
         <div className="sp-modal-side">
@@ -111,7 +145,9 @@ const ServiceDetailModal: React.FC<ServiceDetailModalProps> = ({
               <span key={`icon-${modalService.slug}`} className="sp-modal-icon" aria-hidden="true">
                 <ModalIcon size={18} strokeWidth={1.9} />
               </span>
-              <span className="sp-modal-eyebrow">SRV Associates // Specification</span>
+              <span className="sp-modal-eyebrow">
+                Discipline {modalService.id} <span>of {totalLabel}</span>
+              </span>
             </div>
             <button
               ref={modalCloseRef}
@@ -129,29 +165,28 @@ const ServiceDetailModal: React.FC<ServiceDetailModalProps> = ({
               {modalService.title}
             </h2>
             <p className="sp-modal-desc">{modalService.desc}</p>
-            {modalService.detail && <p className="sp-modal-detail">{modalService.detail}</p>}
-
-            <dl className="sp-modal-specs">
-              <div>
-                <dt>Primary Focus</dt>
-                <dd>{modalService.scope[0]}</dd>
+            {modalService.detail && (
+              <div className="sp-modal-detail">
+                <p className="sp-modal-label">How we deliver</p>
+                <p>{modalService.detail}</p>
               </div>
-              <div>
-                <dt>Execution Phase</dt>
-                <dd>Concept → Handover</dd>
-              </div>
-            </dl>
+            )}
 
             <div className="sp-modal-scope">
-              <p className="sp-modal-scope-label">Included Deliverables</p>
-              <ul>
-                {modalService.scope.map((item) => (
+              <p className="sp-modal-label">Included deliverables</p>
+              <ol>
+                {modalService.scope.map((item, i) => (
                   <li key={item}>
-                    <Check size={15} strokeWidth={2.5} aria-hidden="true" />
-                    <span>{item}</span>
+                    <span className="sp-modal-scope-num" aria-hidden="true">
+                      {String(i + 1).padStart(2, '0')}
+                    </span>
+                    <span className="sp-modal-scope-name">{item}</span>
+                    <span className="sp-modal-scope-tick" aria-hidden="true">
+                      <Check size={13} strokeWidth={3} />
+                    </span>
                   </li>
                 ))}
-              </ul>
+              </ol>
             </div>
           </div>
 
@@ -160,7 +195,8 @@ const ServiceDetailModal: React.FC<ServiceDetailModalProps> = ({
               <button
                 type="button"
                 className="sp-modal-step"
-                aria-label="Previous discipline"
+                aria-label={`Previous discipline: ${prevService.title}`}
+                title={prevService.title}
                 onClick={() => onStep(-1)}
               >
                 <ArrowLeft size={17} strokeWidth={2} />
@@ -169,7 +205,8 @@ const ServiceDetailModal: React.FC<ServiceDetailModalProps> = ({
               <button
                 type="button"
                 className="sp-modal-step"
-                aria-label="Next discipline"
+                aria-label={`Next discipline: ${nextService.title}`}
+                title={nextService.title}
                 onClick={() => onStep(1)}
               >
                 <span>Next</span>
