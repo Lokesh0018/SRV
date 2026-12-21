@@ -16,7 +16,7 @@ vp9 () { # graded input, crf, output  (constant quality, two passes)
 for spec in "1920 36" "1280 38"; do
   set -- $spec
   python scripts/hero-video/grade.py y4m $1 "$TMP/graded-$1.mkv"
-  vp9 "$TMP/graded-$1.mkv" $2 src/assets/hero-$1.webm
+  vp9 "$TMP/graded-$1.mkv" $2 src/assets/video/hero-$1.webm
   python scripts/hero-video/grade.py png $1 "$TMP/poster-$1.png"
   python -c "from PIL import Image; Image.open('$TMP/poster-$1.png').save('public/media/hero-poster-$1.webp', 'WEBP', quality=80, method=6)"
 done

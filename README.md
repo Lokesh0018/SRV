@@ -20,16 +20,26 @@ Deploy by uploading the contents of `dist/`. It includes `.htaccess` (SPA routin
 
 ```
 src/
-  pages/        Home, About, Services, Gallery, Contact (lazy-loaded routes; see src/routes.ts)
-  components/   Navbar, Footer, FooterAnimation, hero/, sections/, about/, cta/
-  hooks/        useOfficeStatus, useServiceModal, useOffscreenPause
+  main.tsx, App.tsx, routes.ts (lazy-loaded routes and their prefetching)
+  pages/        HomePage, AboutPage, ServicesPage, GalleryPage, ContactPage (each with its CSS)
+  components/   each component sits next to its own CSS file
+    layout/     Navbar, Footer, FooterScene (the footer's animated skyline, lazy-loaded)
+    home/       hero/ (HomeHero and its loader, video, copy, scroll animation),
+                HomeAbout, HomeServices, HomeIdea, HomeMarquee, HomeContact
+    about/      AboutHero, AboutFounder, AboutServices, AboutWhy
+    services/   ServiceDetailModal (lazy-loaded)
+    shared/     used on several pages: FloatingProps, CautionTapeSection,
+                MeasuringTapeDivider, FaqSection, ProjectCta, Picture
+  hooks/        useMotionScene (every GSAP scene), usePageEntry, useOffscreenPause,
+                useOfficeStatus, useServiceModal
   lib/          scrollTrigger.ts: the one place GSAP and ScrollTrigger are set up (import gsap from here)
                 motion.ts: prefersReducedMotion()
                 network.ts: prefersLightData() (Data Saver, 2G/3G)
                 reveal.ts: playOnEnter(), one-time entrances without ScrollTrigger
   data/         services, gallery and contact content
-  styles/       one CSS file per component/page
-  assets/       images and hero video (imported, so Vite hashes and caches them)
+  styles/       global.css: tokens, base styles and the shared .section-label
+  assets/       imported, so Vite hashes and caches them:
+                images/, props/ (the floating construction props), video/ (hero)
 public/
   media/        logos, favicons, hero posters, services/, gallery/ and compare/ photos
   .htaccess
@@ -51,6 +61,8 @@ The site went from a Lighthouse mobile score of 3 to 69 on the home page. `Impro
 - **Hero video:** encoded for quality (see above), with `preload="metadata"` so it streams in behind the poster and never delays the first paint. The poster must be the video's first frame. On Data Saver or 2G/3G only the poster is shown (`src/lib/network.ts`).
 - **Looping animations** pause off-screen: give the section's root to `useOffscreenPause` (`src/hooks`).
 - **Scroll animations:** a one-time entrance uses `playOnEnter` (`src/lib/reveal.ts`), not a ScrollTrigger. Use ScrollTrigger only for pins and scrubs, and ask for refreshes through `requestRefresh` (`src/lib/scrollTrigger.ts`), never `ScrollTrigger.refresh()` directly.
+- **GSAP scenes:** build them with `useMotionScene(ref, scene, { lazy })` (`src/hooks`): it scopes selectors to the section, skips the scene under reduced motion and reverts it on unmount. Pass `lazy: true` for scroll-scrubbed scenes below the fold, so their triggers are created only as the section nears the screen.
+- **Floating props:** use `FloatingProps` (`src/components/shared`) and position each prop with a class in the section's CSS.
 
 ## Design masters
 
@@ -62,8 +74,8 @@ The hero is encoded for **quality first**: the result should be indistinguishabl
 
 | File | Used by | Size |
 |---|---|---|
-| `src/assets/hero-1920.webm` | larger screens | ~15 MB |
-| `src/assets/hero-1280.webm` | phones (≤ 800 px) | ~6.3 MB |
+| `src/assets/video/hero-1920.webm` | larger screens | ~15 MB |
+| `src/assets/video/hero-1280.webm` | phones (≤ 800 px) | ~6.3 MB |
 
 WebM (VP9) only, no MP4. Chrome, Edge, Firefox and current Safari (macOS Big Sur+, iOS 17.4+) play it; older Safari keeps showing the poster.
 
@@ -75,4 +87,4 @@ The script bakes the hero's colour grade into the frames first (`scripts/hero-vi
 
 AV1 was tested and was no smaller than VP9 at this quality, so it is not used. Posters (`public/media/hero-poster-{1280,1920}.webp`) are the master's graded first frame, saved as WebP at quality 80.
 
-On the page the video loads last: the poster carries the hero until the page has loaded and the intro has lifted, then the sources are attached (`SRVHero.tsx`). It pauses when the hero is scrolled away or the tab is hidden.
+On the page the video loads last: the poster carries the hero until the page has loaded and the intro has lifted, then the sources are attached (`HomeHero.tsx`). It pauses when the hero is scrolled away or the tab is hidden.

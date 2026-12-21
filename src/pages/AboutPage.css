@@ -1,0 +1,94 @@
+/* About page — shares tokens with the home sections (canvas, ink, accent,
+   Space Grotesk display + Instrument Serif accents). Prefix: ap- */
+
+.about-page {
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  position: relative;
+}
+
+/* in-page anchors (#founder, #expertise) clear the fixed navbar */
+.about-page section[id] { scroll-margin-top: 5.5rem; }
+
+.ap-container {
+  width: 100%;
+  max-width: 75rem;
+  margin: 0 auto;
+  padding-inline: var(--hp-gutter);
+}
+
+/* ---------- shared type ---------- */
+
+.ap-index { margin-bottom: 1.5rem; } /* .section-label in global.css */
+
+.ap-h2 {
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 4.2vw, 3.75rem);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  color: var(--color-ink-strong);
+}
+
+.ap-h2 em {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: var(--color-accent);
+}
+
+
+/* ---------- buttons ---------- */
+
+.ap-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0.75rem 1.5rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ap-btn svg { flex-shrink: 0; transition: transform 0.2s var(--ease-quiet); }
+.ap-btn:hover svg { transform: translateX(3px); }
+
+.ap-btn-primary { background: var(--color-accent); color: var(--color-ink-strong); }
+.ap-btn-primary:hover { background: #ff7d2e; box-shadow: 0 10px 24px -10px rgba(243, 106, 22, 0.6); }
+
+.ap-btn-ghost { border-color: rgba(17, 17, 17, 0.18); color: var(--color-ink-strong); }
+.ap-btn-ghost:hover { border-color: var(--color-ink-strong); background: rgba(17, 17, 17, 0.04); }
+
+.ap-btn:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+/* Section styles live with their components: AboutHero.css, AboutFounder.css,
+   AboutWhy.css, AboutServices.css and components/cta/ProjectCta.css. */
+
+/* ---------- services ---------- */
+
+.ap-services {
+  position: relative;
+  padding-block: clamp(5rem, 12vh, 8rem);
+  /* sits after the dark "why choose us" section, so a clean white surface */
+  background: var(--color-surface);
+}
+
+/* tape divider between 03 what we do and the CTA: white, so the three read as one surface */
+.caution-tape-section.ap-tape--surface { background: var(--color-surface); }
+
+@media (prefers-reduced-motion: reduce) {
+  .about-page *, .about-page *::before { transition: none !important; }
+}

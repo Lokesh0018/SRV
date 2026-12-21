@@ -2,11 +2,11 @@ import { prefersLightData } from './lib/network';
 // Route chunks, shared by the lazy() routes in App.tsx and the prefetching below.
 // import() is cached by the browser, so prefetching then navigating costs one fetch.
 const loaders = {
-  '/': () => import('./pages/Home'),
-  '/about': () => import('./pages/About'),
-  '/services': () => import('./pages/Services'),
-  '/gallery': () => import('./pages/Gallery'),
-  '/contact': () => import('./pages/Contact'),
+  '/': () => import('./pages/HomePage'),
+  '/about': () => import('./pages/AboutPage'),
+  '/services': () => import('./pages/ServicesPage'),
+  '/gallery': () => import('./pages/GalleryPage'),
+  '/contact': () => import('./pages/ContactPage'),
 } as const;
 
 type RoutePath = keyof typeof loaders;

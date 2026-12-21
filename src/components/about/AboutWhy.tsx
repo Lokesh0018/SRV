@@ -1,11 +1,12 @@
-import React, { useLayoutEffect, useRef } from 'react';
+import React, { useRef } from 'react';
 import { useOffscreenPause } from '../../hooks/useOffscreenPause';
 import { Check, Handshake, Lightbulb, Trophy } from 'lucide-react';
 import { gsap } from '../../lib/scrollTrigger';
 import { playOnEnter } from '../../lib/reveal';
 import { serviceImage } from '../../data/services';
-import Picture from '../Picture';
-import '../../styles/AboutWhy.css';
+import Picture from '../shared/Picture';
+import { useMotionScene } from '../../hooks/useMotionScene';
+import './AboutWhy.css';
 
 const PILLARS = [
   { title: 'Industry Leader', text: 'Recognized as one of the leading structural engineering consultants in Visakhapatnam with a proven track record of excellence.', icon: Trophy },
@@ -26,45 +27,38 @@ const AboutWhy: React.FC = () => {
   const root = useRef<HTMLElement>(null);
   useOffscreenPause(root);
 
-  useLayoutEffect(() => {
-    const el = root.current;
-    if (!el) return;
-    const ctx = gsap.context(() => {
-      gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
-        const stops: Array<() => void> = [];
-        stops.push(playOnEnter(el.querySelector('.aw-head'), gsap.from('.aw-reveal', {
-          y: 28,
-          opacity: 0,
-          duration: 0.9,
-          ease: 'power3.out',
-          stagger: 0.08,
-          paused: true,
-        }), 85));
-        stops.push(playOnEnter(el.querySelector('.aw-body'), gsap.from('.aw-photo', {
-          clipPath: 'inset(18% 10% 18% 10% round 1.25rem)',
-          duration: 1.4,
-          ease: 'power3.inOut',
-          paused: true,
-        }), 80));
-        stops.push(playOnEnter(el.querySelector('.aw-body'), gsap.from('.aw-photo img', {
-          scale: 1.3,
-          duration: 1.8,
-          ease: 'power3.out',
-          paused: true,
-        }), 80));
-        stops.push(playOnEnter(el.querySelector('.aw-pillars'), gsap.from('.aw-pillar, .aw-reasons', {
-          y: 36,
-          opacity: 0,
-          duration: 0.9,
-          ease: 'power3.out',
-          stagger: 0.12,
-          paused: true,
-        }), 82));
-        return () => stops.forEach((stop) => stop());
-      });
-    }, el);
-    return () => ctx.revert();
-  }, []);
+  useMotionScene(root, (el) => {
+    const stops: Array<() => void> = [];
+    stops.push(playOnEnter(el.querySelector('.aw-head'), gsap.from('.aw-reveal', {
+      y: 28,
+      opacity: 0,
+      duration: 0.9,
+      ease: 'power3.out',
+      stagger: 0.08,
+      paused: true,
+    }), 85));
+    stops.push(playOnEnter(el.querySelector('.aw-body'), gsap.from('.aw-photo', {
+      clipPath: 'inset(18% 10% 18% 10% round 1.25rem)',
+      duration: 1.4,
+      ease: 'power3.inOut',
+      paused: true,
+    }), 80));
+    stops.push(playOnEnter(el.querySelector('.aw-body'), gsap.from('.aw-photo img', {
+      scale: 1.3,
+      duration: 1.8,
+      ease: 'power3.out',
+      paused: true,
+    }), 80));
+    stops.push(playOnEnter(el.querySelector('.aw-pillars'), gsap.from('.aw-pillar, .aw-reasons', {
+      y: 36,
+      opacity: 0,
+      duration: 0.9,
+      ease: 'power3.out',
+      stagger: 0.12,
+      paused: true,
+    }), 82));
+    return () => stops.forEach((stop) => stop());
+  });
 
   return (
     <section ref={root} className="aw" aria-labelledby="aw-title">
@@ -72,9 +66,9 @@ const AboutWhy: React.FC = () => {
       <div className="ap-container">
         <header className="aw-head">
           <div>
-            <div className="ap-index aw-reveal">
-              <span className="ap-index-num">02</span>
-              <span className="ap-index-sep" aria-hidden="true" />
+            <div className="section-label ap-index aw-reveal">
+              <span className="section-label-num">02</span>
+              <span className="section-label-sep" aria-hidden="true" />
               <span>Why choose us</span>
             </div>
             <h2 id="aw-title" className="ap-h2 aw-reveal">

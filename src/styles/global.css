@@ -1,0 +1,171 @@
+:root {
+  /* Warm monochrome canvas */
+  --color-canvas: #F7F6F3;
+  --color-surface: #FFFFFF;
+  --color-ink: #2F3437;
+  --color-ink-strong: #111111;
+  --color-ink-muted: #787774;
+  --color-border: #EAEAEA;
+
+  /* Scarce brand accent */
+  --color-accent: #F36A16;
+  --color-accent-deep: #F26B18;
+
+  --font-primary: 'Geist Variable', 'SF Pro Display', 'Helvetica Neue', sans-serif;
+  --font-serif: 'Instrument Serif', 'Newsreader', Georgia, serif;
+  --font-display: 'Space Grotesk Variable', 'Geist Variable', 'Helvetica Neue', sans-serif;
+  --font-mono: 'Geist Mono Variable', 'SF Mono', 'JetBrains Mono', monospace;
+
+  --ease-quiet: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* z-index scale */
+  --z-content: 10;
+  --z-nav: 50;
+
+  --hp-gutter: clamp(1.25rem, 5.2vw, 5.5rem);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Scrollbars hidden site-wide; scrolling by wheel, touch, keyboard and
+   trackpad still works. */
+html,
+body,
+* {
+  scrollbar-width: none; /* Firefox, Chromium 121+ */
+  -ms-overflow-style: none; /* legacy Edge */
+}
+
+::-webkit-scrollbar {
+  display: none; /* Safari, older Chromium */
+  width: 0;
+  height: 0;
+}
+
+body {
+  font-family: var(--font-primary);
+  font-weight: 400;
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
+}
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
+}
+
+.app-main {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.page-loading-skeleton {
+  flex: 1 0 auto;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background-color: var(--color-canvas);
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+ul {
+  list-style: none;
+}
+
+/* Typography */
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+/* <Picture>: the wrapper adds an AVIF <source> but no box of its own */
+picture.pic { display: contents; }
+
+/* Sections */
+section {
+  position: relative;
+  z-index: var(--z-content);
+}
+
+/* Section label above a section heading: "01 — Who we are". A section can
+   add its own class for spacing or colour (e.g. .services-index). */
+.section-label {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: clamp(1.5rem, 3.5vh, 2.25rem);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #55534f;
+}
+.section-label-num { color: var(--color-accent); }
+.section-label-sep {
+  width: 2rem;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.5;
+}
+
+/* Focus visibility (keyboard nav) */
+:focus-visible {
+  outline: 2px solid var(--color-ink-strong);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* set by useOffscreenPause (src/hooks): a section's looping animations stop
+   while it is off-screen */
+[data-offscreen],
+[data-offscreen] *,
+[data-offscreen] *::before,
+[data-offscreen] *::after {
+  animation-play-state: paused !important;
+}

@@ -1,17 +1,17 @@
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router';
 import { Suspense, lazy, useEffect } from 'react';
-import Navbar from './components/Navbar';
+import Navbar from './components/layout/Navbar';
 
-import Footer from './components/Footer';
+import Footer from './components/layout/Footer';
 import { loadRoute, prefetchAllWhenIdle } from './routes';
 import { refreshOnLayoutChange } from './lib/scrollTrigger';
 
 // Lazy load pages for performance; the other pages are prefetched once idle
-const Home = lazy(loadRoute['/']);
-const About = lazy(loadRoute['/about']);
-const Services = lazy(loadRoute['/services']);
-const Gallery = lazy(loadRoute['/gallery']);
-const Contact = lazy(loadRoute['/contact']);
+const HomePage = lazy(loadRoute['/']);
+const AboutPage = lazy(loadRoute['/about']);
+const ServicesPage = lazy(loadRoute['/services']);
+const GalleryPage = lazy(loadRoute['/gallery']);
+const ContactPage = lazy(loadRoute['/contact']);
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
@@ -41,11 +41,11 @@ function App() {
         <main className="app-main">
           <Suspense fallback={<div className="page-loading-skeleton" aria-hidden="true" />}>
             <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/about" element={<About />} />
-              <Route path="/services" element={<Services />} />
-              <Route path="/gallery" element={<Gallery />} />
-              <Route path="/contact" element={<Contact />} />
+              <Route path="/" element={<HomePage />} />
+              <Route path="/about" element={<AboutPage />} />
+              <Route path="/services" element={<ServicesPage />} />
+              <Route path="/gallery" element={<GalleryPage />} />
+              <Route path="/contact" element={<ContactPage />} />
             </Routes>
           </Suspense>
         </main>

@@ -1,29 +1,30 @@
-import React, { useLayoutEffect, useRef } from 'react';
+import React, { useRef } from 'react';
 import { Link } from 'react-router';
 import { ArrowRight, ArrowUpRight, BadgeCheck, GraduationCap, Quote } from 'lucide-react';
 import { SERVICES } from '../../data/services';
 import { gsap } from '../../lib/scrollTrigger';
 import { playOnEnter } from '../../lib/reveal';
-import imgFounder from '../../assets/srv-founder.webp';
-import imgFounderAvif from '../../assets/srv-founder.avif';
-import Picture from '../Picture';
-import imgCones from '../../assets/construction-cones.webp';
-import imgHelmet from '../../assets/construction-helmet.webp';
-import imgVest from '../../assets/construction-vest.webp';
-import imgTape from '../../assets/construction-measuring-tape.webp';
-import AboutScrollObjects, { type ScrollObject } from './AboutScrollObjects';
-import '../../styles/AboutFounder.css';
+import imgFounder from '../../assets/images/srv-founder.webp';
+import imgFounderAvif from '../../assets/images/srv-founder.avif';
+import Picture from '../shared/Picture';
+import imgCones from '../../assets/props/cones.webp';
+import imgHelmet from '../../assets/props/helmet.webp';
+import imgVest from '../../assets/props/vest.webp';
+import imgTape from '../../assets/props/measuring-tape.webp';
+import FloatingProps, { type FloatingProp } from '../shared/FloatingProps';
+import { useMotionScene } from '../../hooks/useMotionScene';
+import './AboutFounder.css';
 
 const CONTACT_HREF = '/contact';
 const SERVICES_HREF = '/services';
 
 
 /* Scroll-driven props, same motion as the home page's "Who we are" section. */
-const OBJECTS: ScrollObject[] = [
-  { src: imgCones, className: 'aso-founder-cones', y: '-70vh', rotation: 45 },
-  { src: imgHelmet, className: 'aso-founder-helmet', y: '90vh', rotation: -40 },
-  { src: imgVest, className: 'aso-founder-vest', y: '-80vh', rotation: 30 },
-  { src: imgTape, className: 'aso-founder-tape', y: '60vh', rotation: -45 },
+const OBJECTS: FloatingProp[] = [
+  { src: imgCones, className: 'af-obj-cones', travel: 70, turn: 45 },
+  { src: imgHelmet, className: 'af-obj-helmet', travel: -90, turn: -40 },
+  { src: imgVest, className: 'af-obj-vest', travel: 80, turn: 30 },
+  { src: imgTape, className: 'af-obj-tape', travel: -60, turn: -45 },
 ];
 
 const STATS = [
@@ -35,63 +36,53 @@ const STATS = [
 const AboutFounder: React.FC = () => {
   const root = useRef<HTMLElement>(null);
 
-  useLayoutEffect(() => {
-    const el = root.current;
-    if (!el) return;
+  useMotionScene(root, (el) => {
+    const stops: Array<() => void> = [];
+    // portrait opens upward like a revealed drawing
+    stops.push(playOnEnter(el.querySelector('.af-portrait'), gsap.from('.af-portrait', {
+      clipPath: 'inset(100% 0 0 0 round 1.25rem)',
+      duration: 1.2,
+      ease: 'power4.inOut',
+      paused: true,
+    }), 82));
+    // settles onto the CSS zoom (1.32)
+    stops.push(playOnEnter(el.querySelector('.af-portrait'), gsap.from('.af-portrait img', {
+      scale: 1.5,
+      duration: 1.6,
+      ease: 'power3.out',
+      paused: true,
+    }), 82));
 
-    const ctx = gsap.context(() => {
-      const mm = gsap.matchMedia();
-      mm.add('(prefers-reduced-motion: no-preference)', () => {
-        const stops: Array<() => void> = [];
-        // portrait opens upward like a revealed drawing
-        stops.push(playOnEnter(el.querySelector('.af-portrait'), gsap.from('.af-portrait', {
-          clipPath: 'inset(100% 0 0 0 round 1.25rem)',
-          duration: 1.2,
-          ease: 'power4.inOut',
-          paused: true,
-        }), 82));
-        // settles onto the CSS zoom (1.32)
-        stops.push(playOnEnter(el.querySelector('.af-portrait'), gsap.from('.af-portrait img', {
-          scale: 1.5,
-          duration: 1.6,
-          ease: 'power3.out',
-          paused: true,
-        }), 82));
+    gsap.utils.toArray<HTMLElement>('.af-reveal').forEach((node) => {
+      stops.push(playOnEnter(node, gsap.from(node, {
+        y: 28,
+        opacity: 0,
+        duration: 0.9,
+        ease: 'power3.out',
+        paused: true,
+      }), 88));
+    });
 
-        gsap.utils.toArray<HTMLElement>('.af-reveal').forEach((node) => {
-          stops.push(playOnEnter(node, gsap.from(node, {
-            y: 28,
-            opacity: 0,
-            duration: 0.9,
-            ease: 'power3.out',
-            paused: true,
-          }), 88));
-        });
-
-        stops.push(playOnEnter(el.querySelector('.af-disciplines'), gsap.from('.af-discipline', {
-          y: 14,
-          opacity: 0,
-          duration: 0.6,
-          stagger: 0.05,
-          ease: 'power3.out',
-          paused: true,
-        }), 85));
-        return () => stops.forEach((stop) => stop());
-      });
-    }, el);
-
-    return () => ctx.revert();
-  }, []);
+    stops.push(playOnEnter(el.querySelector('.af-disciplines'), gsap.from('.af-discipline', {
+      y: 14,
+      opacity: 0,
+      duration: 0.6,
+      stagger: 0.05,
+      ease: 'power3.out',
+      paused: true,
+    }), 85));
+    return () => stops.forEach((stop) => stop());
+  });
 
   return (
     <section ref={root} id="founder" className="af" aria-labelledby="af-title">
-      <AboutScrollObjects items={OBJECTS} />
+      <FloatingProps props={OBJECTS} mode="section" />
       <div className="ap-container">
         {/* ---------- heading ---------- */}
         <header className="af-head af-reveal">
-          <div className="ap-index">
-            <span className="ap-index-num">01</span>
-            <span className="ap-index-sep" aria-hidden="true" />
+          <div className="section-label ap-index">
+            <span className="section-label-num">01</span>
+            <span className="section-label-sep" aria-hidden="true" />
             <span>Meet the founder</span>
           </div>
           <h2 id="af-title" className="af-title">

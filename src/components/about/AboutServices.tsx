@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useRef } from 'react';
+import React, { useRef } from 'react';
 import { Link } from 'react-router';
 import {
   ArrowRight,
@@ -13,20 +13,21 @@ import {
 import { gsap } from '../../lib/scrollTrigger';
 import { playOnEnter } from '../../lib/reveal';
 import { SERVICES as ALL_SERVICES, serviceImage } from '../../data/services';
-import Picture from '../Picture';
-import AboutScrollObjects, { type ScrollObject } from './AboutScrollObjects';
-import imgGlasses from '../../assets/construction-glasses.webp';
-import imgMegaphone from '../../assets/construction-megaphone.webp';
-import imgHammer from '../../assets/construction-hammer.webp';
-import '../../styles/AboutServices.css';
+import Picture from '../shared/Picture';
+import FloatingProps, { type FloatingProp } from '../shared/FloatingProps';
+import imgGlasses from '../../assets/props/glasses.webp';
+import imgMegaphone from '../../assets/props/megaphone.webp';
+import imgHammer from '../../assets/props/hammer.webp';
+import { useMotionScene } from '../../hooks/useMotionScene';
+import './AboutServices.css';
 
 const SERVICES_HREF = '/services';
 
 /* Scroll-driven props, same motion as the home page's "Who we are" section. */
-const OBJECTS: ScrollObject[] = [
-  { src: imgGlasses, className: 'aso-services-glasses', y: '-70vh', rotation: -35 },
-  { src: imgMegaphone, className: 'aso-services-megaphone', y: '80vh', rotation: -50 },
-  { src: imgHammer, className: 'aso-services-hammer', y: '-90vh', rotation: 40 },
+const OBJECTS: FloatingProp[] = [
+  { src: imgGlasses, className: 'as-obj-glasses', travel: 70, turn: -35 },
+  { src: imgMegaphone, className: 'as-obj-megaphone', travel: -80, turn: -50 },
+  { src: imgHammer, className: 'as-obj-hammer', travel: 90, turn: 40 },
 ];
 
 /* Bento order: the first tile is the large feature tile. */
@@ -48,50 +49,43 @@ const pad = (n: number) => String(n).padStart(2, '0');
 const AboutServices: React.FC = () => {
   const root = useRef<HTMLElement>(null);
 
-  useLayoutEffect(() => {
-    const el = root.current;
-    if (!el) return;
-    const ctx = gsap.context(() => {
-      gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
-        const stops: Array<() => void> = [];
-        stops.push(playOnEnter(el.querySelector('.as-head'), gsap.from('.as-reveal', {
-          y: 28,
-          opacity: 0,
-          duration: 0.9,
-          ease: 'power3.out',
-          stagger: 0.08,
-          paused: true,
-        }), 85));
-        stops.push(playOnEnter(el.querySelector('.as-bento'), gsap.from('.as-tile', {
-          y: 48,
-          opacity: 0,
-          duration: 1,
-          ease: 'power3.out',
-          stagger: 0.09,
-          paused: true,
-        }), 82));
-        stops.push(playOnEnter(el.querySelector('.as-bento'), gsap.from('.as-tile img', {
-          scale: 1.25,
-          duration: 1.6,
-          ease: 'power3.out',
-          stagger: 0.09,
-          paused: true,
-        }), 82));
-        return () => stops.forEach((stop) => stop());
-      });
-    }, el);
-    return () => ctx.revert();
-  }, []);
+  useMotionScene(root, (el) => {
+    const stops: Array<() => void> = [];
+    stops.push(playOnEnter(el.querySelector('.as-head'), gsap.from('.as-reveal', {
+      y: 28,
+      opacity: 0,
+      duration: 0.9,
+      ease: 'power3.out',
+      stagger: 0.08,
+      paused: true,
+    }), 85));
+    stops.push(playOnEnter(el.querySelector('.as-bento'), gsap.from('.as-tile', {
+      y: 48,
+      opacity: 0,
+      duration: 1,
+      ease: 'power3.out',
+      stagger: 0.09,
+      paused: true,
+    }), 82));
+    stops.push(playOnEnter(el.querySelector('.as-bento'), gsap.from('.as-tile img', {
+      scale: 1.25,
+      duration: 1.6,
+      ease: 'power3.out',
+      stagger: 0.09,
+      paused: true,
+    }), 82));
+    return () => stops.forEach((stop) => stop());
+  });
 
   return (
     <section id="expertise" ref={root} className="ap-services as" aria-labelledby="as-title">
-      <AboutScrollObjects items={OBJECTS} />
+      <FloatingProps props={OBJECTS} mode="section" />
       <div className="ap-container">
         <header className="as-head">
           <div>
-            <div className="ap-index as-reveal">
-              <span className="ap-index-num">03</span>
-              <span className="ap-index-sep" aria-hidden="true" />
+            <div className="section-label ap-index as-reveal">
+              <span className="section-label-num">03</span>
+              <span className="section-label-sep" aria-hidden="true" />
               <span>What we do</span>
             </div>
             <h2 id="as-title" className="ap-h2 as-reveal">

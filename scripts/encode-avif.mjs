@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /*
  * Writes AVIF copies of the site photos next to their WebP files, for
- * <picture> to serve with the WebP as fallback (see src/components/Picture.tsx).
+ * <picture> to serve with the WebP as fallback (see src/components/shared/Picture.tsx).
  *
  *   node scripts/encode-avif.mjs          encode what is missing or out of date
  *   node scripts/encode-avif.mjs --force  re-encode everything
@@ -59,8 +59,8 @@ for (const plate of PLATES) {
     }
   }
 }
-jobs.push({ src: 'design-source/images-original/srv-founder.webp', out: 'src/assets/srv-founder.avif', width: 800 });
-jobs.push({ src: 'design-source/images-original/home-about.webp', out: 'src/assets/home-about.avif', width: 736 });
+jobs.push({ src: 'design-source/images-original/srv-founder.webp', out: 'src/assets/images/srv-founder.avif', width: 800 });
+jobs.push({ src: 'design-source/images-original/home-about.webp', out: 'src/assets/images/home-about.avif', width: 736 });
 
 // an output is current when it is newer than both its source and this script
 // (so changing a quality setting here re-encodes)

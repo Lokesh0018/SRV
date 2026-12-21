@@ -1,11 +1,12 @@
-import React, { useLayoutEffect, useRef } from 'react';
+import React, { useRef } from 'react';
 import { gsap } from '../../lib/scrollTrigger';
 import { ArrowDownRight, BadgeCheck, GraduationCap, MapPin } from 'lucide-react';
-import imgFounder from '../../assets/srv-founder.webp';
-import imgFounderAvif from '../../assets/srv-founder.avif';
-import Picture from '../Picture';
+import imgFounder from '../../assets/images/srv-founder.webp';
+import imgFounderAvif from '../../assets/images/srv-founder.avif';
+import Picture from '../shared/Picture';
 import { serviceImage } from '../../data/services';
-import '../../styles/AboutHero.css';
+import { useMotionScene } from '../../hooks/useMotionScene';
+import './AboutHero.css';
 
 /* Engineers reviewing a plan on site, Visakhapatnam coastline behind. */
 const PHOTO_SM = '/media/services/civil-consultant-640.webp';
@@ -22,26 +23,16 @@ const CREDENTIALS = [
 const AboutHero: React.FC = () => {
   const root = useRef<HTMLElement>(null);
 
-  useLayoutEffect(() => {
-    const el = root.current;
-    if (!el) return;
-
-    const ctx = gsap.context(() => {
-      const mm = gsap.matchMedia();
-      mm.add('(prefers-reduced-motion: no-preference)', () => {
-        const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-        tl.from('.ah-photo', { scale: 1.12, duration: 2.4, ease: 'power2.out' }, 0)
-          .from('.ah-shade', { opacity: 0.6, duration: 1.6 }, 0)
-          .from('.ah-tag', { y: 16, opacity: 0, duration: 0.7 }, 0.25)
-          .from('.ah-line-inner', { yPercent: 110, duration: 1.1, stagger: 0.12, ease: 'power4.out' }, 0.35)
-          .from('.ah-lede, .ah-actions', { y: 20, opacity: 0, duration: 0.8, stagger: 0.1 }, 0.75)
-          .from('.ah-creds', { y: 24, opacity: 0, duration: 0.9 }, 1)
-          .from('.ah-cred', { opacity: 0, x: -10, duration: 0.6, stagger: 0.08 }, 1.15);
-      });
-    }, el);
-
-    return () => ctx.revert();
-  }, []);
+  useMotionScene(root, () => {
+    const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+    tl.from('.ah-photo', { scale: 1.12, duration: 2.4, ease: 'power2.out' }, 0)
+      .from('.ah-shade', { opacity: 0.6, duration: 1.6 }, 0)
+      .from('.ah-tag', { y: 16, opacity: 0, duration: 0.7 }, 0.25)
+      .from('.ah-line-inner', { yPercent: 110, duration: 1.1, stagger: 0.12, ease: 'power4.out' }, 0.35)
+      .from('.ah-lede, .ah-actions', { y: 20, opacity: 0, duration: 0.8, stagger: 0.1 }, 0.75)
+      .from('.ah-creds', { y: 24, opacity: 0, duration: 0.9 }, 1)
+      .from('.ah-cred', { opacity: 0, x: -10, duration: 0.6, stagger: 0.08 }, 1.15);
+  });
 
   return (
     <section ref={root} className="ah" aria-labelledby="ah-title">
