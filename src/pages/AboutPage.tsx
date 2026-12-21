@@ -12,7 +12,7 @@ import { usePageEntry } from '../hooks/usePageEntry';
 
 const AboutPage: React.FC = () => {
 
-  usePageEntry('About | SRV Associates – Structural Engineering Experts');
+  usePageEntry();
 
   return (
     <main className="about-page">

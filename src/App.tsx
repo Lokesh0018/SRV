@@ -5,6 +5,7 @@ import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
 import { loadRoute, prefetchAllWhenIdle } from './routes';
 import { refreshOnLayoutChange } from './lib/scrollTrigger';
+import RouteMeta from './seo/RouteMeta';
 
 // Lazy load pages for performance; the other pages are prefetched once idle
 const HomePage = lazy(loadRoute['/']);
@@ -12,6 +13,7 @@ const AboutPage = lazy(loadRoute['/about']);
 const ServicesPage = lazy(loadRoute['/services']);
 const GalleryPage = lazy(loadRoute['/gallery']);
 const ContactPage = lazy(loadRoute['/contact']);
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
@@ -36,6 +38,7 @@ function App() {
   return (
     <Router>
       <ScrollToTop />
+      <RouteMeta />
       <div className="app-shell">
         <Navbar />
         <main className="app-main">
@@ -46,6 +49,7 @@ function App() {
               <Route path="/services" element={<ServicesPage />} />
               <Route path="/gallery" element={<GalleryPage />} />
               <Route path="/contact" element={<ContactPage />} />
+              <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </Suspense>
         </main>

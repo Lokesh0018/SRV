@@ -141,7 +141,7 @@ const ContactPage: React.FC = () => {
   const [sent, setSent] = useState(false);
   const status = useOfficeStatus();
 
-  usePageEntry('Contact | SRV Associates');
+  usePageEntry();
 
   const set = (key: keyof Fields, value: string) => {
     setFields((f) => ({ ...f, [key]: value }));
@@ -219,8 +219,8 @@ const ContactPage: React.FC = () => {
                 <em>something real.</em>
               </h1>
               <p className="cp-lede cp-rise">
-                From conceptual architecture to structural execution, partner with SRV Associates to bring your next
-                vision to life. Tell us about your project and we&rsquo;ll get back to you.
+                From conceptual architecture to structural execution, partner with SRV Associates, structural
+                engineers and builders in Visakhapatnam, to bring your next vision to life. Tell us about your project and we&rsquo;ll get back to you.
               </p>
               <div className="cp-hero-actions cp-rise">
                 <a href="#cp-enquiry" className="cp-btn">
@@ -245,7 +245,7 @@ const ContactPage: React.FC = () => {
                 </div>
                 <div>
                   <dt>Hours</dt>
-                  <dd>Mon – Sat</dd>
+                  <dd>7 days a week</dd>
                 </div>
               </dl>
             </div>
@@ -319,7 +319,7 @@ const ContactPage: React.FC = () => {
                 </li>
               </ul>
 
-              <div className="cp-week" aria-label={`Open ${CONTACT.hours[0].days}, ${CONTACT.hours[0].time}. Sunday closed.`}>
+              <div className="cp-week" aria-label={`Open ${CONTACT.hours[0].days}, ${CONTACT.hours[0].time}.`}>
                 <ol className="cp-week-days" aria-hidden="true">
                   {DAY_LETTERS.map((_, i) => {
                     const i2 = (i + 1) % 7; // start the week on Monday
@@ -619,7 +619,7 @@ const ContactPage: React.FC = () => {
                 </div>
                 <dl className="cp-hours">
                   {CONTACT.hours.map((h) => {
-                    // hours[0] is the working-day row, the last row is the closed day
+                    // hours[0] is the working-day row; any later row is a closed day
                     const today = (h === CONTACT.hours[0]) === CONTACT.schedule.days.includes(status.day);
                     return (
                       <div key={h.days} className={today ? 'is-today' : undefined}>

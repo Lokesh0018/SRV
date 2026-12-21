@@ -13,14 +13,14 @@ export const CONTACT = {
   /** The office (the only one), in Arilova. Also the Google Maps pin location. */
   addressLines: [
     '13-460, Parvathinagar, Sector-2',
-    'Arilova, Visakhapatnam, Andhra Pradesh',
+    'Arilova, Visakhapatnam',
+    'Andhra Pradesh 530057',
   ],
   hours: [
-    { days: 'Monday – Saturday', time: '9:00 AM – 6:00 PM' },
-    { days: 'Sunday', time: 'Closed' },
+    { days: 'Monday – Sunday', time: '9:00 AM – 7:00 PM' },
   ],
   /** Same hours, machine-readable, for the contact page's open/closed status. Days: 0 = Sunday. Minutes from midnight, IST. */
-  schedule: { days: [1, 2, 3, 4, 5, 6], open: 9 * 60, close: 18 * 60, timeZone: 'Asia/Kolkata' },
+  schedule: { days: [0, 1, 2, 3, 4, 5, 6], open: 9 * 60, close: 19 * 60, timeZone: 'Asia/Kolkata' },
 };
 
 export const MAPS_DIRECTIONS_URL =

@@ -44,12 +44,28 @@
   AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css text/javascript application/javascript application/json application/xml image/svg+xml
 </IfModule>
 
+# Every page has its own HTML file, written by the build with that page's
+# title, description, canonical link and structured data (src/seo):
+# / is index.html, /about is about.html, and so on. Addresses that aren't a
+# page get 404.html with a real 404 status, so search engines don't index
+# them as copies of the home page.
+ErrorDocument 404 /404.html
+
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
-  RewriteRule ^index\.html$ - [L]
+  RewriteRule ^(index|404)\.html$ - [L]
+
+  # one address per page: /about.html and /about/ redirect to /about
+  RewriteCond %{THE_REQUEST} \s/(about|services|gallery|contact)\.html[\s?]
+  RewriteRule ^ /%1 [R=301,L]
+  RewriteRule ^(about|services|gallery|contact)/$ /$1 [R=301,L]
+
+  RewriteRule ^(about|services|gallery|contact)$ /$1.html [L]
+
+  # anything else that isn't a real file or folder: not found
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteCond %{REQUEST_FILENAME} !-l
-  RewriteRule . /index.html [L]
+  RewriteRule . - [R=404,L]
 </IfModule>

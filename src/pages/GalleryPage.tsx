@@ -138,7 +138,7 @@ const GalleryPage: React.FC = () => {
   const activePair = COMPARE_PAIRS[pairIdx];
   const [beforePlate, afterPlate] = activePair.plates;
 
-  usePageEntry('Gallery | SRV Associates');
+  usePageEntry();
   useMotionScene(rootRef, () => {
     gsap
       .timeline({ defaults: { ease: 'power3.out' } })

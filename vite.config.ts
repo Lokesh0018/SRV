@@ -1,6 +1,8 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin, type Rollup } from 'vite'
+import { llmsTxt, notFoundDocument, pageDocument, robotsTxt, sitemapXml } from './src/seo/build.ts'
+import { ROUTES } from './src/seo/meta.ts'
 
 /*
  * Headings (Space Grotesk) and body text (Geist) are the largest paint on
@@ -90,6 +92,35 @@ function preloadRouteChunk(): Plugin {
   }
 }
 
+/*
+ * Search / answer-engine output (see src/seo/build.ts): once index.html is
+ * final, write one HTML file per page with its own title, description,
+ * canonical link, social tags, JSON-LD and a text copy of its content
+ * (index.html for /, about.html for /about ...), a 404.html, and
+ * sitemap.xml, robots.txt and llms.txt. public/.htaccess maps /about to
+ * about.html and answers unknown addresses with 404.html and a real 404.
+ */
+function seoPages(): Plugin {
+  return {
+    name: 'srv-seo-pages',
+    apply: 'build',
+    writeBundle(options, bundle) {
+      const dir = options.dir ?? 'dist'
+      const shellAsset = bundle['index.html']
+      if (!shellAsset || shellAsset.type !== 'asset') throw new Error('srv-seo-pages: no index.html in the bundle')
+      const shell = String(shellAsset.source)
+      for (const route of ROUTES) {
+        const file = route === '/' ? 'index.html' : `${route.slice(1)}.html`
+        writeFileSync(`${dir}/${file}`, pageDocument(shell, route))
+      }
+      writeFileSync(`${dir}/404.html`, notFoundDocument(shell))
+      writeFileSync(`${dir}/sitemap.xml`, sitemapXml(new Date().toISOString().slice(0, 10)))
+      writeFileSync(`${dir}/robots.txt`, robotsTxt())
+      writeFileSync(`${dir}/llms.txt`, llmsTxt())
+    },
+  }
+}
+
 // https://vite.dev/config/
 /*
  * Records which JS files each route needs on first load (the entry, the
@@ -126,7 +157,7 @@ function firstLoadReport(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), preloadFonts(), preloadRouteChunk(), firstLoadReport()],
+  plugins: [react(), preloadFonts(), preloadRouteChunk(), firstLoadReport(), seoPages()],
   server: {
     port: 5174,
   },

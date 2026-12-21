@@ -171,7 +171,7 @@ const ServicesPage: React.FC = () => {
     return () => window.clearInterval(interval);
   }, [isCyclingPaused]);
 
-  usePageEntry('Services | SRV Associates');
+  usePageEntry();
   useMotionScene(root, () => {
     gsap.timeline({ defaults: { ease: 'power3.out' } })
       .from('.sp-table-copy > *', { opacity: 0, y: 16, duration: 0.55, stagger: 0.08, clearProps: 'transform,opacity' }, 0.05)
@@ -200,7 +200,7 @@ const ServicesPage: React.FC = () => {
           <div className="sp-table">
             {/* Left: Monumental Type + Active Sheet Readout + Primary Actions */}
             <div className="sp-table-copy">
-              <p className="sp-eyebrow">Engineering &amp; Design Practice</p>
+              <p className="sp-eyebrow">Construction &amp; Design Services · Visakhapatnam</p>
               <h1 id="sp-title" className="sp-title">
                 Eleven disciplines. <em>Engineered on one sheet.</em>
               </h1>

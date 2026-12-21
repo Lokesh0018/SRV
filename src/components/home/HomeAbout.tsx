@@ -64,7 +64,8 @@ const HomeAbout: React.FC = () => {
           </h2>
           <div className="about-content about-reveal">
             <p className="about-text">
-              SRV Associates is a construction and engineering firm dedicated to shaping enduring environments.
+              SRV Associates is a construction and structural engineering firm in Visakhapatnam, dedicated to shaping
+              enduring environments.
               We turn visionary concepts into structural reality through precision, advanced engineering and
               considered architectural design.
             </p>

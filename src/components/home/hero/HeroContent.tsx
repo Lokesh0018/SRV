@@ -23,7 +23,7 @@ const HeroContent: React.FC = () => (
     </h1>
 
     <p className="srv-lede">
-      Structural Engineering &middot; Architecture &middot; Construction &middot; Interiors
+      Structural Engineering &middot; Architecture &middot; Construction &middot; Interiors &middot; Visakhapatnam
     </p>
 
     <div className="srv-actions">

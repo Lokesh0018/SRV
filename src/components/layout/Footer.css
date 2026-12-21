@@ -369,31 +369,6 @@
   max-width: 19rem;
 }
 
-.footer-social {
-  display: flex;
-  gap: 0.5rem;
-}
-
-.footer-social a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  border: 1px solid var(--footer-line);
-  background-color: rgba(255, 255, 255, 0.04);
-  color: var(--footer-text);
-  cursor: pointer;
-  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
-}
-
-.footer-social a:hover {
-  background-color: var(--color-accent);
-  border-color: var(--color-accent);
-  color: #ffffff;
-}
-
 .footer-heading {
   margin: 0 0 0.875rem;
   padding-top: 0.25rem;
@@ -735,14 +710,12 @@
     gap: 2rem;
   }
 
-  /* brand: logo and social icons share a row, the line about SRV below */
+  /* brand: the logo, then the line about SRV */
   .brand-col {
     display: grid;
-    grid-template-columns: auto 1fr;
     grid-template-areas:
-      'logo social'
-      'desc desc';
-    align-items: center;
+      'logo'
+      'desc';
     gap: 1rem;
   }
   .footer-logo {
@@ -751,10 +724,6 @@
   }
   .footer-logo img {
     height: 46px;
-  }
-  .footer-social {
-    grid-area: social;
-    justify-self: end;
   }
   .footer-desc {
     grid-area: desc;

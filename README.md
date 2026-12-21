@@ -36,7 +36,10 @@ src/
                 motion.ts: prefersReducedMotion()
                 network.ts: prefersLightData() (Data Saver, 2G/3G)
                 reveal.ts: playOnEnter(), one-time entrances without ScrollTrigger
-  data/         services, gallery and contact content
+  data/         services, gallery, contact and FAQ content
+  seo/          meta.ts: site URL and each page's title, description and share image
+                build.ts: per-page HTML, JSON-LD, sitemap.xml, robots.txt, llms.txt (run by the build)
+                RouteMeta.tsx: keeps the head in step on in-app navigation
   styles/       global.css: tokens, base styles and the shared .section-label
   assets/       imported, so Vite hashes and caches them:
                 images/, props/ (the floating construction props), video/ (hero)
@@ -49,6 +52,14 @@ scripts/
 ```
 
 Fonts are self-hosted through `@fontsource` packages (imported in `src/main.tsx`). Don't add Google Fonts links. They would duplicate the fonts and block rendering. The build preloads the Latin Space Grotesk and Geist files (`preloadFonts` in `vite.config.ts`). Instrument Serif is only used in italic, so only the italic is imported.
+
+## Search, answer engines and link previews
+
+The build writes one HTML file per page (`index.html`, `about.html`, `services.html`, `gallery.html`, `contact.html`) plus `404.html`, `sitemap.xml`, `robots.txt` and `llms.txt`. Each page file has its own title, description, canonical link, Open Graph/Twitter tags, schema.org JSON-LD (business, founder, services, breadcrumbs, FAQ) and a text copy of the page for crawlers that don't run JavaScript. `.htaccess` serves `/about` from `about.html` and returns a real 404 for unknown addresses.
+
+- Change a page's title, description or share image in `src/seo/meta.ts`. Share images are 1200×630 JPGs in `public/media/og/`.
+- FAQ answers live in `src/data/faq.ts`: the page, the JSON-LD and llms.txt all read them from there.
+- Adding a page: add it to `src/routes.ts`, `src/seo/meta.ts`, `mainHtml()` in `src/seo/build.ts` and the page list in `.htaccess`.
 
 ## Performance rules
 

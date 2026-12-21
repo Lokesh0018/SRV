@@ -21,7 +21,7 @@ const OBJECTS: FloatingProp[] = [
 ];
 
 const weekdayHours = CONTACT.hours[0];
-const shortDays = weekdayHours.days.replace('Monday', 'Mon').replace('Saturday', 'Sat');
+const shortDays = weekdayHours.days.replace('Monday', 'Mon').replace('Saturday', 'Sat').replace('Sunday', 'Sun');
 
 /* ---- site geometry (SVG user units, landscape viewBox 0 0 720 380) ---- */
 const GROUND = 372;
