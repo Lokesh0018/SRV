@@ -36,7 +36,12 @@ const HomePage: React.FC = () => {
   // that section. A fresh page load keeps the original behaviour of starting at the top.
   React.useEffect(() => {
     if (location.key === 'default' || !location.hash) return;
-    const id = decodeURIComponent(location.hash.slice(1));
+    let id: string;
+    try {
+      id = decodeURIComponent(location.hash.slice(1));
+    } catch {
+      return; // malformed hash such as "#%": nothing to scroll to
+    }
     const align = (smooth: boolean) => {
       const reduced = prefersReducedMotion();
       document.getElementById(id)?.scrollIntoView({ behavior: smooth && !reduced ? 'smooth' : 'auto', block: 'start' });

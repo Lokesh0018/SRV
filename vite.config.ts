@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin, type Rollup } from 'vite'
@@ -97,7 +98,7 @@ function preloadRouteChunk(): Plugin {
  * final, write one HTML file per page with its own title, description,
  * canonical link, social tags, JSON-LD and a text copy of its content
  * (index.html for /, about.html for /about ...), a 404.html, and
- * sitemap.xml, robots.txt and llms.txt. public/.htaccess maps /about to
+ * sitemap.xml, robots.txt and llms.txt. server/.htaccess maps /about to
  * about.html and answers unknown addresses with 404.html and a real 404.
  */
 function seoPages(): Plugin {
@@ -117,8 +118,38 @@ function seoPages(): Plugin {
       writeFileSync(`${dir}/sitemap.xml`, sitemapXml(new Date().toISOString().slice(0, 10)))
       writeFileSync(`${dir}/robots.txt`, robotsTxt())
       writeFileSync(`${dir}/llms.txt`, llmsTxt())
+      writeHtaccess(dir, ['index.html', ...ROUTES.slice(1).map((r) => `${r.slice(1)}.html`), '404.html'])
     },
   }
+}
+
+/*
+ * The Apache config lives in server/.htaccess, outside public/, because it
+ * is a template: Vite would copy a public/ file over the finished one.
+ * Its Content-Security-Policy allows only this site's
+ * script files and, by SHA-256 hash, the inline scripts in the pages (theme,
+ * loader, scroll setup). Any other inline script, such as one injected through
+ * an XSS bug, is refused by the browser. The hashes change whenever those
+ * scripts change, so they are computed here from the finished pages and
+ * written over the __CSP_SCRIPT_HASHES__ placeholder as dist/.htaccess is written.
+ * JSON-LD blocks are data, not code, so they need no hash.
+ */
+function writeHtaccess(dir: string, pages: string[]) {
+  const hashes = new Set<string>()
+  for (const page of pages) {
+    const html = readFileSync(`${dir}/${page}`, 'utf8')
+    for (const [, attrs, body] of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) {
+      if (/\bsrc=|application\/ld\+json/.test(attrs)) continue
+      // Browsers hash the script as parsed, where every line break is "\n";
+      // index.html may be saved with Windows "\r\n" line breaks.
+      const parsed = body.replace(/\r\n?/g, '\n')
+      hashes.add(`'sha256-${createHash('sha256').update(parsed, 'utf8').digest('base64')}'`)
+    }
+  }
+  const htaccess = readFileSync('server/.htaccess', 'utf8')
+  if (!htaccess.includes('__CSP_SCRIPT_HASHES__')) throw new Error('srv-seo-pages: no __CSP_SCRIPT_HASHES__ in server/.htaccess')
+  if (!hashes.size) throw new Error('srv-seo-pages: found no inline scripts to hash')
+  writeFileSync(`${dir}/.htaccess`, htaccess.replace('__CSP_SCRIPT_HASHES__', [...hashes].sort().join(' ')))
 }
 
 // https://vite.dev/config/

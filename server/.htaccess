@@ -15,6 +15,23 @@
   SetEnvIfNoCase Request_URI \.(mp4|m4v|webm|webp|avif|jpe?g|png)$ no-gzip dont-vary
 </IfModule>
 
+# Security headers, on every response including error pages ("always").
+# - Content-Security-Policy: scripts only from this site, plus the page's own
+#   inline scripts by hash (the build writes the hashes in, see
+#   writeHtaccess in vite.config.ts); frames only the Google map; no other
+#   site may frame this one (clickjacking).
+# - X-Frame-Options: the same framing ban for older browsers.
+# - HSTS: browsers use HTTPS only for a year.
+<IfModule mod_headers.c>
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' __CSP_SCRIPT_HASHES__; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self'; frame-src https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+  Header always set X-Frame-Options "DENY"
+  Header always set Strict-Transport-Security "max-age=31536000"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
+  Header always set Cross-Origin-Opener-Policy "same-origin"
+</IfModule>
+
 <IfModule mod_headers.c>
   <FilesMatch "\.(mp4|webm)$">
     Header set Accept-Ranges "bytes"

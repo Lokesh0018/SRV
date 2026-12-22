@@ -4,7 +4,7 @@ import { ArrowRight } from 'lucide-react';
 import { usePageEntry } from '../hooks/usePageEntry';
 import './NotFoundPage.css';
 
-/** Any address that isn't a page. The server also answers these with a real 404 (public/.htaccess). */
+/** Any address that isn't a page. The server also answers these with a real 404 (server/.htaccess). */
 const NotFoundPage: React.FC = () => {
   usePageEntry();
   return (

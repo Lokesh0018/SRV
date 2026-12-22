@@ -14,7 +14,7 @@ npm run lint         # oxlint
 npm run check:size   # re-check an existing dist/ against the performance budgets
 ```
 
-Deploy by uploading the contents of `dist/`. It includes `.htaccess` (SPA routing, compression, cache headers, video MIME types).
+Deploy by uploading the contents of `dist/`. It includes `.htaccess` (SPA routing, compression, cache headers, video MIME types, and security headers: a Content-Security-Policy whose inline-script hashes the build fills in, plus X-Frame-Options, HSTS and nosniff).
 
 ## Project layout
 
@@ -45,7 +45,7 @@ src/
                 images/, props/ (the floating construction props), video/ (hero)
 public/
   media/        logos, favicons, hero posters, services/, gallery/ and compare/ photos
-  .htaccess
+  (server/.htaccess is the Apache config template, written into dist by the build)
 scripts/
   check-budgets.mjs
   hero-video/   grade.py + encode.sh: rebuild the hero video and posters from the master
@@ -59,7 +59,7 @@ The build writes one HTML file per page (`index.html`, `about.html`, `services.h
 
 - Change a page's title, description or share image in `src/seo/meta.ts`. Share images are 1200×630 JPGs in `public/media/og/`.
 - FAQ answers live in `src/data/faq.ts`: the page, the JSON-LD and llms.txt all read them from there.
-- Adding a page: add it to `src/routes.ts`, `src/seo/meta.ts`, `mainHtml()` in `src/seo/build.ts` and the page list in `.htaccess`.
+- Adding a page: add it to `src/routes.ts`, `src/seo/meta.ts`, `mainHtml()` in `src/seo/build.ts` and the page list in `server/.htaccess`.
 
 ## Performance rules
 
