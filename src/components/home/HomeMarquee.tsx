@@ -11,7 +11,7 @@ import './HomeMarquee.css';
 const ITEMS: ReadonlyArray<{ label: string; accent?: boolean }> = [
   { label: 'Constructions' },
   { label: 'Structural Designs' },
-  { label: 'Civil Consultant' },
+  { label: 'Civil and Structural Consultant' },
   { label: 'Architecture & 2D / 3D' },
   { label: 'Interior Designs & 3D Walkthrough' },
   { label: 'Landscape & Elevations' },

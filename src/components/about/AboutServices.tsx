@@ -37,7 +37,7 @@ const FEATURED = [
   { title: 'Survey Works', desc: 'Precise land surveys, topographic mapping, boundary staking, and site planning.', icon: MapIcon, slug: 'survey-works' },
   { title: 'Vastu Consultant', desc: 'Traditional Vastu principles, balanced with modern structural engineering.', icon: Compass, slug: 'vastu-consultant' },
   { title: 'Interior Designs & 3D Walkthrough', desc: 'Bespoke interiors and photorealistic 3D walkthrough visualizations.', icon: Sofa, slug: 'interior-designs' },
-  { title: 'Constructions & Civil Consultant', desc: 'End-to-end construction, civil consultancy, and quality-assured execution.', icon: ClipboardCheck, slug: 'constructions' },
+  { title: 'Constructions & Civil and Structural Consultant', desc: 'End-to-end construction, civil consultancy, and quality-assured execution.', icon: ClipboardCheck, slug: 'constructions' },
 ];
 
 /* Everything not featured above, straight from the shared services data. */

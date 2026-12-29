@@ -18,11 +18,11 @@ import './FooterScene.css';
  *   site office ....................... Architecture, Structural Designs,
  *                                       2D & 3D Designs, 3D Walkthrough
  *   high-rise + tower crane + hoist ... Constructions, Structural Designs
- *   highway section + survey .......... Survey Works, Civil Consultant
+ *   highway section + survey .......... Survey Works, Civil and Structural Consultant
  *   villa ............................. Elevations, Interior Designs,
  *                                       Landscape, Vastu Consultant
  *   RC frame + masonry ................ Constructions
- *   bridge + launching gantry ......... Civil Consultant
+ *   bridge + launching gantry ......... Civil and Structural Consultant
  *
  * Motion is CSS transform / opacity / stroke-dashoffset only. Every element's
  * resting style is its finished state, which is what phones, Data Saver and
@@ -847,7 +847,7 @@ const SiteOffice: React.FC = () => {
 };
 
 /* =====================================================================
-   Highway embankment in section + survey · Survey Works · Civil Consultant
+   Highway embankment in section + survey · Survey Works · Civil and Structural Consultant
    ===================================================================== */
 
 const RD = 140; // finished road level
@@ -1144,7 +1144,7 @@ const Masonry: React.FC = () => {
 };
 
 /* =====================================================================
-   Bridge with launching gantry over the river · Civil Consultant
+   Bridge with launching gantry over the river · Civil and Structural Consultant
    ===================================================================== */
 
 const PIERS = [70, 190, 310, 430];

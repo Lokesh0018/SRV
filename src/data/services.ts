@@ -78,8 +78,8 @@ export const SERVICES: Service[] = [
   {
     id: '03',
     slug: 'civil-consultant',
-    title: 'Civil Consultant',
-    short: 'Civil Consultant',
+    title: 'Civil and Structural Consultant',
+    short: 'Civil and Structural Consultant',
     desc: 'Technical civil engineering consultancy covering site feasibility, foundation recommendations, estimation, and execution audits.',
     detail: 'Independent engineering oversight, BOQ preparation, and stage-wise site inspections from excavation to handover.',
     scope: ['Site Feasibility', 'Estimation & BOQ', 'Stage Inspections'],
