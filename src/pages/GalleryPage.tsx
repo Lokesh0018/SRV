@@ -93,6 +93,30 @@ function prefetchPair(idx: number) {
   }
 }
 
+type RowKind = 'pair' | 'triple' | 'single';
+
+/**
+ * Lays plates out in 12-column rows: 7+5, 5+7, 4+4+4, repeating. Near the end
+ * the row size is changed so the last row is never left with an empty slot.
+ */
+function editorialRows(count: number): { span: number; row: RowKind }[] {
+  const cycle = [2, 2, 3];
+  const out: { span: number; row: RowKind }[] = [];
+  let pairs = 0;
+  for (let k = 0, rem = count; rem > 0; k++) {
+    let size = cycle[k % cycle.length];
+    if (size > rem || rem - size === 1) size = rem === 1 ? 1 : rem === 3 ? 3 : 2;
+    if (size === 1) out.push({ span: 12, row: 'single' });
+    else if (size === 3) for (let i = 0; i < 3; i++) out.push({ span: 4, row: 'triple' });
+    else {
+      const [a, b] = pairs++ % 2 === 0 ? [7, 5] : [5, 7];
+      out.push({ span: a, row: 'pair' }, { span: b, row: 'pair' });
+    }
+    rem -= size;
+  }
+  return out;
+}
+
 type LightboxDir = 'open' | 'next' | 'prev';
 
 /** Minimum horizontal travel, in px, for a swipe to step the lightbox. */
@@ -245,6 +269,8 @@ const GalleryPage: React.FC = () => {
     if (activeCategory === 'All') return GALLERY_ITEMS;
     return GALLERY_ITEMS.filter((item) => item.category === activeCategory);
   }, [activeCategory]);
+
+  const gridRows = useMemo(() => editorialRows(filteredItems.length), [filteredItems.length]);
 
   const lightboxItems = activePair.plates.some(({ id }) => id === selectedId)
     ? activePair.plates : filteredItems;
@@ -655,13 +681,16 @@ const GalleryPage: React.FC = () => {
 
           <div
             key={activeCategory}
-            className={`gp-grid${activeCategory === 'All' ? ' gp-grid--editorial' : ' gp-grid--filtered'}`}
+            className="gp-grid gp-grid--rows"
           >
             {filteredItems.map((item, idx) => (
               <article
                 key={item.id}
-                className={`gp-card gp-card--${item.layout}`}
-                style={{ ['--gp-stagger' as string]: `${Math.min(idx, 6) * 45}ms` }}
+                className={`gp-card gp-card--row-${gridRows[idx].row}`}
+                style={{
+                  ['--gp-stagger' as string]: `${Math.min(idx, 6) * 45}ms`,
+                  ['--gp-span' as string]: gridRows[idx].span,
+                }}
               >
                 <button
                   type="button"
@@ -669,10 +698,13 @@ const GalleryPage: React.FC = () => {
                   onClick={(e) => openLightbox(item.id, e.currentTarget)}
                   aria-label={`Inspect plate ${item.id}: ${item.title}`}
                 >
-                  <div className={`gp-card-media${item.fit === 'contain' ? ' is-contain' : ''}`}>
+                  <div
+                    className={`gp-card-media${item.fit === 'contain' ? ' is-contain' : ''}`}
+                    style={{ aspectRatio: item.aspectRatio }}
+                  >
                     <Picture
                       {...plateThumb(item.image)}
-                      sizes="(min-width: 1024px) 58vw, (min-width: 768px) 50vw, 100vw"
+                      sizes={`(min-width: 1024px) ${Math.round((gridRows[idx].span / 12) * 100)}vw, (min-width: 768px) 50vw, 100vw`}
                       alt={item.alt}
                       loading={item.id === '01' || item.id === '02' ? 'eager' : 'lazy'}
                       decoding="async"

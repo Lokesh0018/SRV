@@ -17,6 +17,7 @@ export type GalleryItem = {
   alt: string;
   layout: 'wide' | 'standard';
   fit?: 'cover' | 'contain';
+  aspectRatio?: '16 / 9';
 };
 
 /**
@@ -377,5 +378,33 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     image: '/media/gallery/plate-24.webp',
     alt: 'Under-construction retaining boundary wall showing grey concrete blockwork courses built atop a cast earth-retaining foundation wall',
     layout: 'standard',
+  },
+  {
+    id: '25',
+    title: 'Scaffolding Along the Parapet',
+    category: 'Site & Structural Works',
+    discipline: 'Scaffolding',
+    phase: 'Exterior Works',
+    location: 'Not specified',
+    caption: 'A rooftop view shows how the scaffold runs through the narrow gap between the building and the green mesh screen.',
+    specs: ['Timber poles', 'Rope lashings', 'Mesh screen'],
+    image: '/media/gallery/plate-25.webp',
+    alt: 'Looking down past a concrete parapet at rope-bound scaffold poles and green mesh.',
+    layout: 'standard',
+    aspectRatio: '16 / 9',
+  },
+  {
+    id: '26',
+    title: 'Facade Scaffolding & Mesh Screening',
+    category: 'Site & Structural Works',
+    discipline: 'Scaffolding',
+    phase: 'Exterior Works',
+    location: 'Not specified',
+    caption: 'From ground level, the green mesh extends up the facade with horizontal scaffold poles projecting through the fabric.',
+    specs: ['Facade screening', 'Timber scaffold', 'Mesh ties'],
+    image: '/media/gallery/plate-26.webp',
+    alt: 'Green mesh tied to scaffolding above a narrow passage between buildings.',
+    layout: 'standard',
+    aspectRatio: '16 / 9',
   },
 ];

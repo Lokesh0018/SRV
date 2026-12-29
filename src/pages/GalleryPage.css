@@ -734,44 +734,17 @@
 }
 
 @media (min-width: 1024px) {
-  .gp-grid--editorial {
+  /* 12-column editorial rows: 7+5, 5+7, then 4+4+4, repeating. The spans and
+     row types come from editorialRows() in GalleryPage.tsx, which closes
+     every row for any number of plates, so no filter leaves a half-empty row. */
+  .gp-grid--rows {
+    container-type: inline-size;
     grid-template-columns: repeat(12, minmax(0, 1fr));
     gap: 1.75rem;
   }
 
-  /* 12-column editorial rhythm across all 24 SRV plates:
-     Rows alternate 7+5 / 5+7 / 4+4+4 cleanly with zero gaps */
-  .gp-grid--editorial .gp-card {
-    grid-column: span 4;
-  }
-
-  .gp-grid--editorial .gp-card:nth-child(1),
-  .gp-grid--editorial .gp-card:nth-child(4),
-  .gp-grid--editorial .gp-card:nth-child(8),
-  .gp-grid--editorial .gp-card:nth-child(11),
-  .gp-grid--editorial .gp-card:nth-child(15),
-  .gp-grid--editorial .gp-card:nth-child(18) {
-    grid-column: span 7;
-  }
-
-  .gp-grid--editorial .gp-card:nth-child(2),
-  .gp-grid--editorial .gp-card:nth-child(3),
-  .gp-grid--editorial .gp-card:nth-child(9),
-  .gp-grid--editorial .gp-card:nth-child(10),
-  .gp-grid--editorial .gp-card:nth-child(16),
-  .gp-grid--editorial .gp-card:nth-child(17) {
-    grid-column: span 5;
-  }
-
-  .gp-grid--filtered {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.75rem;
-  }
-}
-
-@media (min-width: 1280px) {
-  .gp-grid--filtered {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+  .gp-grid--rows .gp-card {
+    grid-column: span var(--gp-span, 4);
   }
 }
 
@@ -829,22 +802,19 @@
 }
 
 @media (min-width: 1024px) {
-  .gp-grid--editorial .gp-card:nth-child(1) .gp-card-media,
-  .gp-grid--editorial .gp-card:nth-child(4) .gp-card-media,
-  .gp-grid--editorial .gp-card:nth-child(8) .gp-card-media,
-  .gp-grid--editorial .gp-card:nth-child(11) .gp-card-media,
-  .gp-grid--editorial .gp-card:nth-child(15) .gp-card-media,
-  .gp-grid--editorial .gp-card:nth-child(18) .gp-card-media {
-    aspect-ratio: 16 / 9;
+  /* every image in a row gets the same height (cqi = grid width), so the
+     titles and captions of neighbouring cards start on one line */
+  .gp-grid--rows .gp-card-media {
+    aspect-ratio: auto !important;
+    height: 24cqi;
   }
 
-  .gp-grid--editorial .gp-card:nth-child(2) .gp-card-media,
-  .gp-grid--editorial .gp-card:nth-child(3) .gp-card-media,
-  .gp-grid--editorial .gp-card:nth-child(9) .gp-card-media,
-  .gp-grid--editorial .gp-card:nth-child(10) .gp-card-media,
-  .gp-grid--editorial .gp-card:nth-child(16) .gp-card-media,
-  .gp-grid--editorial .gp-card:nth-child(17) .gp-card-media {
-    aspect-ratio: 16 / 12;
+  .gp-grid--rows .gp-card--row-pair .gp-card-media {
+    height: 30cqi;
+  }
+
+  .gp-grid--rows .gp-card--row-single .gp-card-media {
+    height: 38cqi;
   }
 }
 
